@@ -114,7 +114,12 @@
 
     const sponsorsOn = !!( $("#sponsorsEnabled") && $("#sponsorsEnabled").checked );
 
+    const presetChoice = readPresetChoice();
+    const presetRes =
+      typeof Presets !== "undefined" && model && !baselineMode ? Presets.resolve(presetChoice, model) : null;
+
     return {
+      preset: presetChoice,
       profile: {
         name: $("#festName").value.trim(),
         start_date: $("#startDate").value,
@@ -144,6 +149,9 @@
         wizard: wizard,
         ticketBuild: ticketBuild,
         limit_registrations: limitOn && limitVal > 0 ? limitVal : null,
+        preset: presetRes ? presetRes.patch : null,
+        mc_talent_sigma: presetRes ? presetRes.mc.talent_sigma : undefined,
+        mc_attn_spread: presetRes ? presetRes.mc.attn_spread : undefined,
         tiers: tiersPayload,
         sponsorsBooths: {
           enabled: sponsorsOn,
@@ -165,6 +173,48 @@
       safetyWeather: readSafetyWeatherForm(),
       baselineMode: baselineMode,
     };
+  }
+
+  // ===== Simulator presets (event type × lineup status) =====
+  function readPresetChoice() {
+    return {
+      event_type: $("#presetEventType") ? $("#presetEventType").value : "multiday_camping",
+      lineup_status: $("#presetLineup") ? $("#presetLineup").value : "zero",
+      acts: $("#presetActs") ? $("#presetActs").value : "",
+    };
+  }
+
+  let lastPresetSuggestN = null;
+  /** Event-type change → push the preset's suggested inputs into the form (user can edit after). */
+  function applyPresetSuggestions() {
+    if (typeof Presets === "undefined" || !model) return;
+    const res = Presets.resolve(readPresetChoice(), model);
+    const sg = res.suggest || {};
+    const d = model.defaults;
+    $("#pCamp").value = Math.round((sg.p_camp != null ? sg.p_camp : d.p_camp) * 100);
+    $("#campFee").value = sg.camp_fee != null ? sg.camp_fee : d.camp_fee;
+    if (sg.camping != null) $("#campingOn").checked = !!sg.camping;
+    const curN = Number($("#attendance").value);
+    const untouched = !curN || curN === model.baseline.N0 || curN === lastPresetSuggestN;
+    if (untouched) $("#attendance").value = sg.N != null ? sg.N : model.baseline.N0;
+    lastPresetSuggestN = sg.N != null ? sg.N : null;
+    if (sg.show_days != null && $("#showDays")) $("#showDays").value = sg.show_days;
+    if (sg.end_time && $("#endTime")) $("#endTime").value = sg.end_time;
+  }
+
+  function renderPresetHint() {
+    const hint = $("#presetHint");
+    const ls = $("#presetLineup") ? $("#presetLineup").value : "zero";
+    if ($("#presetActsWrap")) $("#presetActsWrap").hidden = ls === "zero";
+    if (!hint || typeof Presets === "undefined" || !model) return;
+    const res = Presets.resolve(readPresetChoice(), model);
+    const pm = window.PRESETS_MODEL && window.PRESETS_MODEL.event_types[res.event_type];
+    const t = res.talent || {};
+    hint.textContent =
+      (pm ? pm.description + " " : "") +
+      "Talent " + fmtMoney(t.amount) + " (band " + fmtMoney(t.band_p10) + "–" + fmtMoney(t.band_p90) + ")." +
+      (res.warnings.length ? " ⚠ " + res.warnings.join(" ") : "") +
+      " Non-workbook values are marked ASSUMPTION in the ledger.";
   }
 
   function readRfidInt(sel, fallback) {
@@ -322,6 +372,11 @@
         return;
       }
       const data = JSON.parse(raw);
+      if (data.preset) {
+        if ($("#presetEventType") && data.preset.event_type) $("#presetEventType").value = data.preset.event_type;
+        if ($("#presetLineup") && data.preset.lineup_status) $("#presetLineup").value = data.preset.lineup_status;
+        if ($("#presetActs")) $("#presetActs").value = data.preset.acts || "";
+      }
       const p = data.profile || {};
       const o = data.options || {};
       const w = o.wizard || {};
@@ -624,6 +679,11 @@
     if (!model) return;
     applyDefaultsToForm();
     baselineMode = true;
+    if ($("#presetEventType")) $("#presetEventType").value = "multiday_camping";
+    if ($("#presetLineup")) $("#presetLineup").value = "zero";
+    if ($("#presetActs")) $("#presetActs").value = "";
+    lastPresetSuggestN = null;
+    renderPresetHint();
     // Raw sheet: no wizard multipliers, no marketing slider, ancillaries unscaled
     $("#musicFocus").checked = false;
     $("#experienceFocus").checked = false;
@@ -671,6 +731,14 @@
     add("Sponsors / Booths", r.sponsors_booths_enabled, r.sponsors_booths_income ? ("income " + fmtMoney2(r.sponsors_booths_income)) : "", "addon");
     add("Limit Registrations", !!(form && form.options && form.options.limit_registrations), form && form.options && form.options.limit_registrations ? ("cap " + form.options.limit_registrations) : "", "wizard");
     add("Baseline mode (sheet)", baselineMode, "empty wizard; marketing slider ignored", "sheet");
+    if (typeof Presets !== "undefined" && form && form.preset && !baselineMode) {
+      const pres = Presets.resolve(form.preset, model);
+      add("Preset: " + pres.labels.event_type + " · " + pres.labels.lineup_status, !pres.is_default, pres.is_default ? "default = Master Budget" : "", "preset");
+      pres.ledger.forEach(function (row) {
+        add(row.label, true, (row.basis === "ASSUMPTION" ? "ASSUMPTION — " : "WORKBOOK — ") + (row.detail || ""), "preset");
+      });
+      pres.warnings.forEach(function (wmsg) { add("Preset warning", true, wmsg, "preset"); });
+    }
 
     lastLedgerRows = rows.slice();
     const dK22 = r.K22 - sheetBaseline.K22;
@@ -918,6 +986,7 @@
   }
 
   function recalculate() {
+    if (typeof renderPresetHint === "function") renderPresetHint();
     if (!model) return;
     const form = readForm();
     const options = form.options;
@@ -1514,6 +1583,23 @@
     }
     ["#rfidShowDays", "#rfidActiveDays", "#rfidTravelers", "#rfidLocals"].forEach(function (sel) {
       if ($(sel)) $(sel).addEventListener("change", recalculate);
+    });
+    if ($("#presetEventType")) {
+      $("#presetEventType").addEventListener("change", function () {
+        clearBaselineMode();
+        applyPresetSuggestions();
+        renderPresetHint();
+        recalculate();
+      });
+    }
+    ["#presetLineup", "#presetActs"].forEach(function (sel) {
+      if ($(sel)) {
+        $(sel).addEventListener("change", function () {
+          clearBaselineMode();
+          renderPresetHint();
+          recalculate();
+        });
+      }
     });
 
     // ===== BEGIN Safety / Weather listeners =====

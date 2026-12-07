@@ -82,6 +82,29 @@
         <label id="limitRegWrap" hidden>Cap
           <input type="number" id="limitRegistrations" min="1" step="1" placeholder="e.g. 8000" />
         </label>
+        <div class="preset-pick" id="presetPick">
+          <div class="grid-2">
+            <label>Event model <span class="cell-ref" title="Preset — WORKBOOK lines or labelled ASSUMPTION; see Assumption ledger">preset</span>
+              <select id="presetEventType">
+                <option value="multiday_camping" selected>Multi-day camping (Master Budget)</option>
+                <option value="city">City event (big-city venue)</option>
+                <option value="homegrown">Small / medium homegrown</option>
+                <option value="remote_city">Build-a-city (remote camping)</option>
+              </select>
+            </label>
+            <label>Lineup booked <span class="cell-ref" title="Sets talent cost + Monte Carlo talent/draw spread">preset</span>
+              <select id="presetLineup">
+                <option value="zero" selected>0% booked</option>
+                <option value="half">50% known</option>
+                <option value="full">100% known</option>
+              </select>
+            </label>
+          </div>
+          <label id="presetActsWrap" hidden>Known acts + fees <span class="cell-ref" title="One per line: Name, fee (e.g. DJ Example, 25000 or 25k)">name, fee</span>
+            <textarea id="presetActs" rows="3" placeholder="Headliner, 120000&#10;Support act, 25k"></textarea>
+          </label>
+          <p class="footer-note" id="presetHint" style="text-align:left;padding:0.25rem 0;margin:0"></p>
+        </div>
         <div class="ax-nav">
           <span></span>
           <button type="button" class="primary" data-goto="2">Next · Tickets →</button>
@@ -469,7 +492,7 @@
   </div>
 
   <p class="footer-note">
-    Oscar Voigt / Patron Journey · Festival Forecaster v1.4 · autosaved locally · sign-in only to create the event · engine from reconciled budget_model.json
+    Oscar Voigt / Patron Journey · Festival Forecaster v1.5 · autosaved locally · sign-in only to create the event · engine from reconciled budget_model.json
   </p>
 
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
@@ -478,6 +501,7 @@
   <script src="js/ticket_tiers.js"></script>
   <script src="js/sponsors_booths.js"></script>
   <script src="js/monte_carlo.js"></script>
+  <script src="js/presets.js"></script>
   <script src="js/competitor_score.js"></script>
   <script src="js/competitors.js"></script>
   <script src="js/poster.js"></script>
