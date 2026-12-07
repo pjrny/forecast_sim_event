@@ -329,6 +329,11 @@
         N: N,
         enabled: true,
         qtyOverrides: rfidOpts.qtyOverrides || {},
+        show_days: rfidOpts.show_days,
+        active_days: rfidOpts.active_days,
+        travelers: rfidOpts.travelers,
+        locals: rfidOpts.locals,
+        orders: rfidOpts.orders,
       });
     } else if (rfidEnabled) {
       // Fallback if addon script missing — still zero so we don't invent

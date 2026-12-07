@@ -167,14 +167,28 @@
             </select>
           </label>
           <div id="rfidQtyPanel" hidden>
+            <div class="grid-2" style="margin-top:0.5rem">
+              <label>Show days <span class="cell-ref" title="Basic Scenario G6 — multiplies scanners, registration, POS">G6</span>
+                <input type="number" id="rfidShowDays" min="1" step="1" placeholder="auto (event days)" />
+              </label>
+              <label>Active days <span class="cell-ref" title="Basic Scenario H6 — multiplies labor; per diem = 500 + 55×H">H6</span>
+                <input type="number" id="rfidActiveDays" min="1" step="1" placeholder="auto (show + 2)" />
+              </label>
+              <label>Traveling crew <span class="cell-ref" title="Basic Scenario U6 — shipping, traveling labor, per diem">U6</span>
+                <input type="number" id="rfidTravelers" min="0" step="1" placeholder="3" />
+              </label>
+              <label>Local crew <span class="cell-ref" title="Basic Scenario V6 — local labor">V6</span>
+                <input type="number" id="rfidLocals" min="0" step="1" placeholder="2" />
+              </label>
+            </div>
             <div class="rfid-table-wrap">
               <table class="pnl rfid-qty" id="rfidQtyTable">
                 <thead>
-                  <tr><th>Line</th><th class="num">Unit $</th><th class="num">Qty</th><th class="num">Extended</th></tr>
+                  <tr><th>Line</th><th class="num">Unit $</th><th class="num">Qty</th><th class="num">× Days</th><th class="num">Extended</th></tr>
                 </thead>
                 <tbody id="rfidQtyBody"></tbody>
                 <tfoot>
-                  <tr class="total"><td colspan="3">RFID / Cashless subtotal</td><td class="num" id="rfidSubtotal">$0.00</td></tr>
+                  <tr class="total"><td colspan="4">RFID / Cashless subtotal</td><td class="num" id="rfidSubtotal">$0.00</td></tr>
                 </tfoot>
               </table>
             </div>
@@ -238,7 +252,7 @@
             <div class="rfid-table-wrap">
               <table class="pnl rfid-qty" id="safetyWeatherQtyTable">
                 <thead>
-                  <tr><th>Line</th><th class="num">Unit $</th><th class="num">Qty</th><th class="num">Extended</th></tr>
+                  <tr><th>Line</th><th class="num">Unit $</th><th class="num">Qty</th><th class="num">× Days</th><th class="num">Extended</th></tr>
                 </thead>
                 <tbody id="safetyWeatherQtyBody"></tbody>
                 <tfoot>

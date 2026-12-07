@@ -157,10 +157,30 @@
         enabled: !!($("#rfidEnabled") && $("#rfidEnabled").checked),
         cashlessMode: $("#cashlessMode") ? $("#cashlessMode").value : "hybrid",
         qtyOverrides: readRfidQtyOverrides(),
+        show_days: readRfidInt("#rfidShowDays", eventShowDays()),
+        active_days: readRfidInt("#rfidActiveDays", undefined),
+        travelers: readRfidInt("#rfidTravelers", undefined),
+        locals: readRfidInt("#rfidLocals", undefined),
       },
       safetyWeather: readSafetyWeatherForm(),
       baselineMode: baselineMode,
     };
+  }
+
+  function readRfidInt(sel, fallback) {
+    const el = $(sel);
+    if (!el || el.value === "") return fallback;
+    const v = Number(el.value);
+    return Number.isFinite(v) && v >= 0 ? v : fallback;
+  }
+
+  /** Show days from the event dates (end − start + 1); undefined if unknown. */
+  function eventShowDays() {
+    const s = $("#startDate") && $("#startDate").value;
+    const e = $("#endDate") && $("#endDate").value;
+    if (!s || !e) return undefined;
+    const d = Math.round((Date.parse(e) - Date.parse(s)) / 86400000) + 1;
+    return Number.isFinite(d) && d >= 1 && d <= 30 ? d : undefined;
   }
 
   function readRfidQtyOverrides() {
@@ -238,6 +258,7 @@
     $("#city").value = "";
     $("#state").value = "";
     if ($("#rfidEnabled")) $("#rfidEnabled").checked = false;
+    ["#rfidShowDays", "#rfidActiveDays", "#rfidTravelers", "#rfidLocals"].forEach(function (sel) { if ($(sel)) $(sel).value = ""; });
     if ($("#cashlessMode")) $("#cashlessMode").value = "hybrid";
     if ($("#rfidQtyPanel")) $("#rfidQtyPanel").hidden = true;
     // ===== BEGIN Safety / Weather defaults =====
@@ -339,6 +360,10 @@
         if ($("#cashlessMode") && data.rfid.cashlessMode)
           $("#cashlessMode").value = data.rfid.cashlessMode;
         window.__rfidQtyOverrides = data.rfid.qtyOverrides || {};
+        if ($("#rfidShowDays")) $("#rfidShowDays").value = data.rfid.show_days != null ? data.rfid.show_days : "";
+        if ($("#rfidActiveDays")) $("#rfidActiveDays").value = data.rfid.active_days != null ? data.rfid.active_days : "";
+        if ($("#rfidTravelers")) $("#rfidTravelers").value = data.rfid.travelers != null ? data.rfid.travelers : "";
+        if ($("#rfidLocals")) $("#rfidLocals").value = data.rfid.locals != null ? data.rfid.locals : "";
       }
       // ===== BEGIN Safety / Weather draft =====
       if (data.safetyWeather) {
@@ -610,6 +635,7 @@
     if ($("#sponsorsEnabled")) $("#sponsorsEnabled").checked = false;
     if ($("#sponsorsPanel")) $("#sponsorsPanel").hidden = true;
     if ($("#rfidEnabled")) $("#rfidEnabled").checked = false;
+    ["#rfidShowDays", "#rfidActiveDays", "#rfidTravelers", "#rfidLocals"].forEach(function (sel) { if ($(sel)) $(sel).value = ""; });
     if ($("#safetyWeatherEnabled")) $("#safetyWeatherEnabled").checked = false;
     if ($("#limitRegEnabled")) $("#limitRegEnabled").checked = false;
     if ($("#limitRegWrap")) $("#limitRegWrap").hidden = true;
@@ -953,7 +979,16 @@
         window.__rfidQtyOverrides || {},
         readRfidQtyOverrides()
       );
-      est = RfidAddon.computeRfidEstimate({ N: N, enabled: true, qtyOverrides: overrides });
+      const f = readForm();
+      est = RfidAddon.computeRfidEstimate({
+        N: N,
+        enabled: true,
+        qtyOverrides: overrides,
+        show_days: f.rfid.show_days,
+        active_days: f.rfid.active_days,
+        travelers: f.rfid.travelers,
+        locals: f.rfid.locals,
+      });
     }
     const body = $("#rfidQtyBody");
     const prevFocus = document.activeElement && document.activeElement.classList.contains("rfid-qty-input")
@@ -979,11 +1014,17 @@
         "' value='" +
         line.qty +
         "' /></td><td class='num'>" +
+        (line.multiplier && line.multiplier !== 1 ? "×" + line.multiplier : "") +
+        "</td><td class='num'>" +
         fmtMoney2(line.extended) +
         "</td></tr>";
     });
     body.innerHTML = html;
     $("#rfidSubtotal").textContent = fmtMoney2(est.subtotal);
+    if (est.days) {
+      if ($("#rfidShowDays")) $("#rfidShowDays").placeholder = "auto (" + est.days.show_days + ")";
+      if ($("#rfidActiveDays")) $("#rfidActiveDays").placeholder = "auto (" + est.days.active_days + ")";
+    }
     if ($("#rfidAssumption")) {
       $("#rfidAssumption").textContent =
         est.assumption_note ||
@@ -1471,6 +1512,9 @@
     if ($("#cashlessMode")) {
       $("#cashlessMode").addEventListener("change", recalculate);
     }
+    ["#rfidShowDays", "#rfidActiveDays", "#rfidTravelers", "#rfidLocals"].forEach(function (sel) {
+      if ($(sel)) $(sel).addEventListener("change", recalculate);
+    });
 
     // ===== BEGIN Safety / Weather listeners =====
     if ($("#safetyWeatherEnabled")) {
