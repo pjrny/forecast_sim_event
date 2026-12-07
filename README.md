@@ -11,7 +11,7 @@ python3 -m http.server 4173
 # open http://127.0.0.1:4173/
 ```
 
-`festivals.json` (~8MB) loads via `fetch` — static HTTP server required. SheetJS CDN for workbooks.
+`festivals.json` (~6.9MB, no contact fields) loads via `fetch` — static HTTP server required. SheetJS CDN for workbooks.
 
 ## AX stepper (Attendee Patron Journey)
 

@@ -93,5 +93,18 @@ for (const inp of [{ state: "CA", city: "Nowhere", start: "2027-07-01", attendan
   const o = C.match(Object.assign({ nowYear: 2026 }, inp), festivals, cal);
   ok(o.matches.every((m) => Number.isFinite(m.score)), "no NaN for " + JSON.stringify(inp));
 }
+
+// 5) festivals.json — no contact / email / phone fields (client-shipped directory)
+const festPath = path.join(root, "festivals.json");
+const festBytes = fs.statSync(festPath).size;
+const festivalsRaw = fs.readFileSync(festPath, "utf8");
+const festList = JSON.parse(festivalsRaw);
+console.log("INFO festivals.json " + (festBytes / 1024).toFixed(0) + " KB, " + festList.length + " rows");
+ok(Array.isArray(festList) && festList.length === 26780, "festivals.json still has 26,780 listings");
+const festKeys = new Set();
+festList.forEach((r) => Object.keys(r).forEach((k) => festKeys.add(k)));
+ok(![...festKeys].some((k) => /contact|email|phone|url/i.test(k)), "festivals.json keys have no contact/email/phone/url: " + [...festKeys].sort().join(","));
+ok(!festivalsRaw.match(/[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}/i), "festivals.json has no email-like strings");
+
 console.log(fails ? "\nFAILED (" + fails + ")" : "\nALL CALIBRATION CHECKS PASSED");
 process.exit(fails ? 1 : 0);

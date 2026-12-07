@@ -1849,7 +1849,7 @@
         })
         .catch(function () { /* competitor panel falls back to festivals.json only */ });
     } catch (e) { /* ignore */ }
-    // Full festivals.json (~7.7MB, 26,780 rows) via fetch — not baked into HTML.
+    // Full festivals.json (~6.9MB, 26,780 rows; no contact fields) via fetch — not baked into HTML.
     // Requires static server (npx serve, python -m http.server, etc.).
     flash("Loading festivals.json…", "info");
     try {
