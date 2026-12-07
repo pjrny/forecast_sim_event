@@ -1,6 +1,6 @@
 # Reconcile Report — N = 7888
 
-Model: `/workspace/festival-forecaster/budget_model.json`
+Model: `budget_model.json`
 Tolerance: $1.00 absolute on dollar cells; $0.01 on per-ticket fee components.
 
 ## Comparison table
@@ -11,9 +11,9 @@ Tolerance: $1.00 absolute on dollar cells; $0.01 on per-ticket fee components.
 | C48 Talent | 450,000.0000 | 450,000.0000 | 0.0000 | PASS |
 | C49-C48 Production | 222,500.0000 | 222,500.0000 | 0.0000 | PASS |
 | G34 Marketing | 81,900.0000 | 81,900.0000 | 0.0000 | PASS |
-| C58 Ticketing | 61,397.8130 | 61,397.8130 | 0.0000 | PASS |
+| C58 Ticketing | 61,397.8130 | 61,397.8130 | -0.0000 | PASS |
 | C75 Staff | 111,000.0000 | 111,000.0000 | 0.0000 | PASS |
-| C81 Annual ops | 27,013.7586 | 27,013.7586 | -0.0000 | PASS |
+| C81 Annual ops | 27,013.7586 | 27,013.7586 | 0.0000 | PASS |
 | G44+G58 Misc/guest | 115,500.0000 | 115,500.0000 | 0.0000 | PASS |
 | G3 Total opex | 1,210,666.5720 | 1,210,666.5716 | -0.0004 | PASS |
 | K2 Break-even ticket | 168.0930 | 168.0930 | -0.0000 | PASS |
@@ -32,7 +32,7 @@ Tolerance: $1.00 absolute on dollar cells; $0.01 on per-ticket fee components.
 | B75 | 14.072008 | 14.072008 | 0.000000 | PASS |
 | B81 | 1.003271 | 1.003271 | 0.000000 | PASS |
 | F34 | 37.654513 | 37.654513 | 0.000000 | PASS |
-| F44 | 5.850659 | 5.850659 | -0.000000 | PASS |
+| F44 | 5.850659 | 5.850659 | 0.000000 | PASS |
 | F58 | 5.741379 | 5.741379 | 0.000000 | PASS |
 
 ## Department totals (model vs sheet)
@@ -63,6 +63,15 @@ Tolerance: $1.00 absolute on dollar cells; $0.01 on per-ticket fee components.
 - Insurance C8 and several production/marketing lines lack Fixed? mark but are literal dollar amounts — treated as fixed.
 - INCOME & GOALS tracks actuals; scenario P&L uses EXPENSES K-column simulator. Ancillaries K33:K45 and addbacks K27:K28 taken as fixed scenario amounts.
 - K2 formula uses 100%-K8 style; modeled as (1 - p_camp).
+
+## Sheet vs model at other attendance (K1 = N, workbook recalculated)
+
+| N | K2 sheet | K2 model | C81 sheet | C81 model | G3 sheet | G3 model | K24 sheet | K24 model | status |
+|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|
+| 5,000 | 232.7050 | 232.7050 | 24,577.88 | 24,577.88 | 1,157,695.15 | 1,157,695.15 | 92,047.35 | 92,047.35 | PASS |
+| 7,888 | 168.0930 | 168.0930 | 27,013.76 | 27,013.76 | 1,210,666.57 | 1,210,666.57 | 760,927.20 | 760,927.20 | PASS |
+| 12,000 | 129.7612 | 129.7612 | 30,482.03 | 30,482.02 | 1,286,088.49 | 1,286,088.48 | 1,713,293.51 | 1,713,293.52 | PASS |
+| 20,000 | 100.3487 | 100.3487 | 37,229.62 | 37,229.62 | 1,432,823.73 | 1,432,823.73 | 3,566,146.27 | 3,566,146.27 | PASS |
 
 ## Result: PASS
 

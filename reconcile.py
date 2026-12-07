@@ -13,6 +13,11 @@ TOL = 1.00  # dollars
 
 def line_cost(line: dict, N: float, *, revenue: float | None = None, k2: float | None = None) -> float:
     t = line["type"]
+    if isinstance(line.get("formula"), str) and "K22" in line["formula"]:
+        # C54 = B54 * K22 (CC fees follow revenue at any N)
+        if revenue is None:
+            raise ValueError(f"line {line['id']} needs revenue")
+        return float(line.get("be_rate") or 0.03) * revenue
     if t == "fixed":
         return float(line["amount"] or 0.0)
     if t == "per_ticket":
@@ -32,14 +37,21 @@ def line_cost(line: dict, N: float, *, revenue: float | None = None, k2: float |
     raise ValueError(f"unknown type {t} for {line.get('id')}")
 
 
-def dept_be_rate(dept: dict) -> float:
-    """Sum of be_rate on lines. For misc, sheet F58 only sums F47:F53."""
+def line_be_rate(line: dict, N: float) -> float:
+    """Per-ticket fee (B/F cell) at N. be_mode per_N = sheet =C/K1; else hand-typed constant."""
+    if line.get("be_mode") == "per_N" and N > 0 and line["type"] in ("fixed", "per_ticket", "hybrid"):
+        return line_cost(line, N) / N
+    return float(line.get("be_rate") or 0.0)
+
+
+def dept_be_rate(dept: dict, N: float) -> float:
+    """Sum of per-ticket fees at N. For misc, sheet F58 only sums F47:F53."""
     lines = dept["lines"]
     if dept["id"] == "misc":
         # Match sheet F58=SUM(F47:F53): first 7 misc lines (Golf Carts .. EMS)
         # Rows 47-53 inclusive = 7 lines; remaining rows 54-57 excluded from F
-        return sum(float(l.get("be_rate") or 0.0) for l in lines[:7])
-    return sum(float(l.get("be_rate") or 0.0) for l in lines)
+        return sum(line_be_rate(l, N) for l in lines[:7])
+    return sum(line_be_rate(l, N) for l in lines)
 
 
 def compute(model: dict, N: float | None = None) -> dict:
@@ -58,17 +70,16 @@ def compute(model: dict, N: float | None = None) -> dict:
 
     depts = {dep["id"]: dep for dep in model["departments"]}
 
-    # Break-even K2 from be_rates (independent of N for manually set rates;
-    # for C/N-derived rates, be_rate is stored at baseline — correct at N0)
+    # Break-even K2 at N: =C/K1 cells recompute per N; hand-typed constants stay
     be = {
-        "site": dept_be_rate(depts["site"]),
-        "production_incl_talent": dept_be_rate(depts["production"]) + dept_be_rate(depts["talent"]),
-        "ticketing": dept_be_rate(depts["ticketing"]),
-        "staff": dept_be_rate(depts["staff"]),
-        "annual_ops": dept_be_rate(depts["annual_ops"]),
-        "marketing": dept_be_rate(depts["marketing"]),
-        "pre_production": dept_be_rate(depts["pre_production"]),
-        "misc": dept_be_rate(depts["misc"]),
+        "site": dept_be_rate(depts["site"], N),
+        "production_incl_talent": dept_be_rate(depts["production"], N) + dept_be_rate(depts["talent"], N),
+        "ticketing": dept_be_rate(depts["ticketing"], N),
+        "staff": dept_be_rate(depts["staff"], N),
+        "annual_ops": dept_be_rate(depts["annual_ops"], N),
+        "marketing": dept_be_rate(depts["marketing"], N),
+        "pre_production": dept_be_rate(depts["pre_production"], N),
+        "misc": dept_be_rate(depts["misc"], N),
     }
     # Sheet: K2 = F34+F44+F58+B81+B75+B58+B49+B17
     K2 = (
@@ -202,7 +213,7 @@ def main() -> int:
     report_lines = [
         "# Reconcile Report — N = 7888",
         "",
-        f"Model: `{MODEL_PATH}`",
+        f"Model: `{MODEL_PATH.name}`",
         f"Tolerance: ${TOL:.2f} absolute on dollar cells; $0.01 on per-ticket fee components.",
         "",
         "## Comparison table",
@@ -253,6 +264,28 @@ def main() -> int:
     ]
     for a in model.get("assumptions", []):
         report_lines.append(f"- {a}")
+
+    vs_n = model.get("sheet_targets_vs_N", {}).get("cells", {})
+    if vs_n:
+        report_lines += [
+            "",
+            "## Sheet vs model at other attendance (K1 = N, workbook recalculated)",
+            "",
+            "| N | K2 sheet | K2 model | C81 sheet | C81 model | G3 sheet | G3 model | K24 sheet | K24 model | status |",
+            "|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|",
+        ]
+        print("\nSheet vs model at other N:")
+        for key, t in vs_n.items():
+            mn = compute(model, float(key))
+            pairs = [(t["K2"], mn["K2"], 0.01), (t["C81"], mn["C81_annual_ops"], TOL), (t["G3"], mn["G3_total_opex"], TOL), (t["K24"], mn["K24"], TOL), (t["K47"], mn["K47"], TOL)]
+            ok = all(abs(b - a) <= tol for a, b, tol in pairs)
+            all_ok = all_ok and ok
+            if not ok:
+                failures.append((f"vs-N {key}", t["G3"], mn["G3_total_opex"], mn["G3_total_opex"] - t["G3"]))
+            print(f"N={key:>6}  K2 {t['K2']:.4f}/{mn['K2']:.4f}  G3 {t['G3']:,.2f}/{mn['G3_total_opex']:,.2f}  {'OK' if ok else 'FAIL'}")
+            report_lines.append(
+                f"| {int(float(key)):,} | {t['K2']:.4f} | {mn['K2']:.4f} | {t['C81']:,.2f} | {mn['C81_annual_ops']:,.2f} | {t['G3']:,.2f} | {mn['G3_total_opex']:,.2f} | {t['K24']:,.2f} | {mn['K24']:,.2f} | {'PASS' if ok else 'FAIL'} |"
+            )
 
     report_lines += [
         "",

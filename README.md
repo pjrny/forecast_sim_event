@@ -43,7 +43,17 @@ node scripts/verify_rfid.js
 node scripts/verify_safety_weather.js
 node scripts/verify_tiers.js
 node scripts/verify_event_draft.js   # event-draft.v1 + ban filter + mock Worker round trip
+node scripts/verify_k2_vs_n.js       # v1.5: K2 / sales tax vs workbook recalculated at N=5000/7888/12000/20000
+node scripts/verify_presets.js       # v1.5: default preset ≡ Master Budget; all 12 combos run MC
+python3 reconcile.py
+python3 scripts/bake_data.py         # after editing any *_model.json → js/baked_data.js
 ```
+
+## v1.5 — audit fixes + presets
+
+- **K2 follows N** like the sheet: per-ticket cells that are `=C/K1` recompute at each N (`be_mode: per_N` in `budget_model.json`); hand-typed cells (B9=3, F13=14, B54, B80…) stay constant. Sales tax C80 = B80×K1×K2×0.15 follows. Quirks kept: F58 sums F47:F53 only.
+- **RFID add-on** uses the Basic Scenario Calculator row-6 formulas: stations × show days, labor × active days, shipping/per diem per traveler (W5 = 500 + 55×H). Sheet example reproduces AQ6 = $47,025. Truss dropped (no formula uses O5).
+- **Presets** (step 1): event model (multi-day camping = Master Budget · city · homegrown · build-a-city) × lineup booked (0% · 50% · 100%). Values live in `presets_model.json`; each is WORKBOOK or ASSUMPTION with a reason and shows in the Assumption ledger.
 
 RFID / Safety-Weather / Sponsors **off** leave Master Budget G3/K47 unchanged. Marketing slider is labeled **ASSUMPTION / not G6:G33**.
 

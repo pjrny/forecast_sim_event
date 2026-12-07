@@ -2,7 +2,9 @@
 /**
  * RFID add-on verify:
  * 1) Reconcile N=7888 still PASS with add-on off
- * 2) With add-on on at N=7888 defaults, print subtotal and assert > 0 and lines match unit_price*qty
+ * 2) With add-on on at N=7888 defaults, print subtotal and assert > 0 and lines match unit_price*qty*multiplier
+ * 3) v1.5: sheet example inputs reproduce Basic Scenario AQ6 = $47,025 and AR6 = $5,355 (±$1),
+ *    plus scenario rows 22–26, 33 (AQ cached values) with their own inputs.
  */
 const fs = require("fs");
 const path = require("path");
@@ -68,7 +70,7 @@ if (!(est.subtotal > 0)) {
 }
 let linesOk = true;
 for (const line of est.lines) {
-  const expect = Math.round(line.unit_price * line.qty * 100) / 100;
+  const expect = Math.round(line.unit_price * line.qty * (line.multiplier || 1) * 100) / 100;
   const ok = Math.abs(line.extended - expect) < 0.001;
   console.log(
     (ok ? "OK" : "BAD"),
@@ -83,7 +85,44 @@ for (const line of est.lines) {
   if (!ok) linesOk = false;
 }
 if (!linesOk) {
-  console.error("FAIL: line extended ≠ unit_price*qty");
+  console.error("FAIL: line extended ≠ unit_price*qty*multiplier");
+  process.exit(1);
+}
+if (est.lines.some((l) => l.id === "truss")) {
+  console.error("FAIL: truss line must be dropped (O5 unused by sheet formulas)");
+  process.exit(1);
+}
+
+console.log("\n=== 3) Basic Scenario sheet checks ===");
+const ex = sandbox.RfidAddon.computeRfidEstimate({ N: 8000, enabled: true, show_days: 2, active_days: 4, travelers: 3, locals: 2 });
+const okAQ6 = Math.abs(ex.subtotal - 47025) <= 1;
+const okAR6 = Math.abs(ex.est_cash_cost - 5355) <= 1;
+console.log((okAQ6 ? "PASS" : "FAIL") + " AQ6 sheet 47,025.00 engine " + ex.subtotal.toFixed(2));
+console.log((okAR6 ? "PASS" : "FAIL") + " AR6 sheet  5,355.00 engine " + ex.est_cash_cost.toFixed(2));
+// Defaults (no day/crew inputs) at N=8000 must also equal the sheet example
+const exDef = sandbox.RfidAddon.computeRfidEstimate({ N: 8000, enabled: true });
+const okDef = Math.abs(exDef.subtotal - 47025) <= 1;
+console.log((okDef ? "PASS" : "FAIL") + " defaults @ N=8000 → " + exDef.subtotal.toFixed(2));
+// row, N, G show, H active, scanners, registration(O), POS(P), travelers, locals, orders, AQ cached, ticketing override
+const rows = [
+  [22, 5000, 3, 5, 10, 20, 30, 3, 2, 250, 48830, null],
+  [23, 30000, 1, 3, 60, 120, 180, 3, 6, 0, 123145, null],
+  [24, 10000, 1, 3, 20, 40, 60, 3, 3, 0, 34595, 0],
+  [25, 5000, 1, 3, 10, 20, 30, 3, 2, 0, 23295, 0],
+  [26, 10000, 3, 5, 20, 40, 60, 3, 3, 1000, 84345, null],
+  [33, 5000, 2, 6, 20, 20, 30, 2, 1, 0, 39410, null],
+];
+let rowsOk = true;
+for (const [r, N, g, h, sc, rg, pos, tr, lo, ord, aq, tk] of rows) {
+  const o = { scanner: sc, registration_kiosk: rg, pos: pos };
+  if (tk != null) o.ticketing_fee = tk; // sheet AB24/AB25 blank → no ticketing
+  const e = sandbox.RfidAddon.computeRfidEstimate({ N, enabled: true, show_days: g, active_days: h, travelers: tr, locals: lo, orders: ord, qtyOverrides: o });
+  const ok = Math.abs(e.subtotal - aq) <= 1;
+  rowsOk = rowsOk && ok;
+  console.log((ok ? "PASS" : "FAIL") + " AQ" + r + " sheet " + aq.toFixed(2) + " engine " + e.subtotal.toFixed(2));
+}
+if (!(okAQ6 && okAR6 && okDef && rowsOk)) {
+  console.error("FAIL: Basic Scenario sheet checks");
   process.exit(1);
 }
 
