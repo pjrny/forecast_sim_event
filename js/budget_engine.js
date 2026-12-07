@@ -12,13 +12,39 @@
     return Number.isFinite(n) ? n : fallback;
   }
 
-  function deptBeRate(dept) {
+  /**
+   * Per-ticket fee (B/F column) for one line at attendance N.
+   * be_mode "per_N": sheet cell is =C/K1 → recompute as budgeted cost / N.
+   * be_mode "constant" (or missing): hand-typed sheet value (e.g. B9=3, F13=14,
+   * B54=0.03, B80=0.10 — the last two are added into K2 as dollars, as the sheet does).
+   */
+  function lineBeRate(line, N, N0) {
+    if (line.be_mode === "per_N" && N > 0) {
+      let cost;
+      if (line.type === "fixed") {
+        cost = num(line.amount, 0);
+        if (line.scale_with_N && N0) cost *= N / N0;
+      } else if (line.type === "per_ticket") {
+        cost = num(line.rate, 0) * N;
+      } else if (line.type === "hybrid") {
+        const h = line.hybrid || {};
+        cost = num(h.per_ticket_rate, num(line.rate, 0)) * N + num(h.fixed_addend, 0);
+      } else {
+        return num(line.be_rate, 0);
+      }
+      return cost / N;
+    }
+    return num(line.be_rate, 0);
+  }
+
+  function deptBeRate(dept, N, N0) {
     const lines = dept.lines || [];
+    const rate = (l) => (N != null ? lineBeRate(l, N, N0) : num(l.be_rate, 0));
     if (dept.id === "misc") {
       // Sheet F58 = SUM(F47:F53) — first 7 lines only
-      return lines.slice(0, 7).reduce((s, l) => s + num(l.be_rate, 0), 0);
+      return lines.slice(0, 7).reduce((s, l) => s + rate(l), 0);
     }
-    return lines.reduce((s, l) => s + num(l.be_rate, 0), 0);
+    return lines.reduce((s, l) => s + rate(l), 0);
   }
 
   function isCcFeeLine(line) {
@@ -116,17 +142,25 @@
     };
   }
 
-  function computeBreakEvenK2(model) {
+  /**
+   * K2 break-even ticket at attendance N (sheet K2 = F34+F44+F58+B81+B75+B58+B49+B17).
+   * Per-ticket cells that are =C/K1 in the sheet fall as N rises; constants stay.
+   * N omitted → N0 (baseline).
+   */
+  function computeBreakEvenK2(model, N) {
+    const N0 = num(model.baseline && model.baseline.N0, 7888);
+    const n = num(N, N0);
     const depts = Object.fromEntries(model.departments.map((d) => [d.id, d]));
+    const r = (id) => deptBeRate(depts[id], n, N0);
     const be = {
-      B17: deptBeRate(depts.site),
-      B49: deptBeRate(depts.production) + deptBeRate(depts.talent),
-      B58: deptBeRate(depts.ticketing),
-      B75: deptBeRate(depts.staff),
-      B81: deptBeRate(depts.annual_ops),
-      F34: deptBeRate(depts.marketing),
-      F44: deptBeRate(depts.pre_production),
-      F58: deptBeRate(depts.misc),
+      B17: r("site"),
+      B49: r("production") + r("talent"),
+      B58: r("ticketing"),
+      B75: r("staff"),
+      B81: r("annual_ops"),
+      F34: r("marketing"),
+      F44: r("pre_production"),
+      F58: r("misc"),
     };
     const K2 =
       be.B17 + be.B49 + be.B58 + be.B75 + be.B81 + be.F34 + be.F44 + be.F58;
@@ -170,7 +204,7 @@
     const R = rev.R;
     const warnings = rev.warnings.slice();
 
-    const { K2, be } = computeBreakEvenK2(model);
+    const { K2, be } = computeBreakEvenK2(model, N);
 
     const depts = Object.fromEntries(model.departments.map((dep) => [dep.id, dep]));
     const ctx = { revenue: R, k2: K2, ccFeeRate, N0 };
@@ -587,6 +621,7 @@
     ticketRevenueK22,
     computeBreakEvenK2,
     lineCost,
+    lineBeRate,
     deptBeRate,
     TOL,
   };
