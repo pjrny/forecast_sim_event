@@ -46,8 +46,16 @@ node scripts/verify_event_draft.js   # event-draft.v1 + ban filter + mock Worker
 node scripts/verify_k2_vs_n.js       # v1.5: K2 / sales tax vs workbook recalculated at N=5000/7888/12000/20000
 node scripts/verify_presets.js       # v1.5: default preset ≡ Master Budget; all 12 combos run MC
 python3 reconcile.py
+node scripts/verify_snapshots.js     # v1.7: snapshot.v1 validate/eval/promotion + default sim ≡ Master Budget + baseline grid
 python3 scripts/bake_data.py         # after editing any *_model.json → js/baked_data.js
 ```
+
+## v1.7 — calibration snapshots + MC benchmarks
+
+- **data/snapshots/** — one snapshot.v1 JSON per real event (budget / talent / revenue / outcome blocks, each optional with its own confidence). Schema + field mapping: [docs/SNAPSHOTS.md](docs/SNAPSHOTS.md). Three EXAMPLE (fictional) fixtures are for tests only.
+- **node scripts/snapshot_eval.js** — configures the sim from each snapshot's known inputs, runs deterministic + MC, scores only the fields present (error %, inside P10–P90?) → reports/snapshot_eval.{json,md} per snapshot and per event type × size band. --promote <id> writes an inactive preset template for a budget-complete snapshot (never edits presets_model.json).
+- **node scripts/benchmark_mc.js** — fixed-seed grid (4 types × 1k/5k/15k/40k × 0/50/100% lineup) → benchmarks/baseline.json; --compare <ref> runs the ref in a git worktree and flags shifts over a threshold. Run on every simulator PR.
+- No js/ or *_model.json changes: the default simulator and the N=7888 reconcile are untouched.
 
 ## v1.5 — audit fixes + presets
 

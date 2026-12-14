@@ -1,0 +1,97 @@
+{
+  "schema": "snapshot.v1",
+  "id": "example-camping-full-2025",
+  "example": true,
+  "event": {
+    "name": "EXAMPLE — Fictional Pine Hollow Camping Festival",
+    "year": 2025,
+    "city": "Fictional County",
+    "state": "TX",
+    "country": "US"
+  },
+  "source": {
+    "name": "EXAMPLE (fictional test fixture — not real data)",
+    "url": "",
+    "muse_report_date": "2026-12-14",
+    "muse_report_folder": "2026-12-14 - EXAMPLE Pine Hollow"
+  },
+  "event_type": "multi-day",
+  "attendance": {
+    "value": 6500,
+    "basis": "reported",
+    "confidence": "medium"
+  },
+  "show_days": 3,
+  "camping": true,
+  "rfid": true,
+  "talent_tier": "regional",
+  "headliners": [
+    {
+      "name": "EXAMPLE Headliner A",
+      "tier": "national"
+    },
+    {
+      "name": "EXAMPLE Support B",
+      "tier": "regional"
+    }
+  ],
+  "ticket_prices": {
+    "ga": 189,
+    "vip": 349,
+    "camping": 45,
+    "currency": "USD"
+  },
+  "budget": {
+    "confidence": "medium",
+    "departments": {
+      "site": 120000,
+      "production": 205000,
+      "talent": 380000,
+      "marketing": 70000,
+      "pre_production": 40000,
+      "misc": 60000,
+      "ticketing": 52000,
+      "staff": 95000,
+      "annual_ops": 24000
+    },
+    "lines": {
+      "security": 28000
+    },
+    "total_expenses": 1046000,
+    "notes": "Fictional full budget for tests (all 9 departments)."
+  },
+  "talent": {
+    "confidence": "medium",
+    "total": 380000,
+    "per_act": [
+      {
+        "name": "EXAMPLE Headliner A",
+        "fee": 150000
+      },
+      {
+        "name": "EXAMPLE Support B",
+        "fee": 45000
+      }
+    ]
+  },
+  "revenue": {
+    "confidence": "medium",
+    "gross": 1590000,
+    "by_stream": {
+      "tickets": 1450000,
+      "vendor_fees": 65000,
+      "sponsorship": 18000,
+      "merch": 1200
+    }
+  },
+  "outcome": {
+    "confidence": "low",
+    "profit_loss": 544000,
+    "basis": "derived"
+  },
+  "completeness": {
+    "level": "full",
+    "note": "budget + talent + revenue + outcome"
+  },
+  "notes": "EXAMPLE / fictional. Exists only so tests and the eval report have something to score. Never use as evidence."
+}

@@ -1,0 +1,339 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/pjrny/forecast_sim_event/docs/snapshot.v1.schema.json",
+  "title": "snapshot.v1 — real-event calibration snapshot",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schema",
+    "id",
+    "event",
+    "source",
+    "event_type"
+  ],
+  "properties": {
+    "schema": {
+      "const": "snapshot.v1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]*$"
+    },
+    "example": {
+      "type": "boolean",
+      "description": "true = fictional test fixture, never evidence"
+    },
+    "event": {
+      "type": "object",
+      "required": [
+        "name",
+        "year"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "year": {
+          "type": "integer"
+        },
+        "edition": {
+          "type": "string"
+        },
+        "city": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        },
+        "country": {
+          "type": "string"
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "muse_report_date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "muse_report_folder": {
+          "type": "string"
+        },
+        "retrieved": {
+          "type": "string"
+        }
+      }
+    },
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "city",
+        "homegrown",
+        "multi-day",
+        "camping"
+      ]
+    },
+    "attendance": {
+      "type": "object",
+      "required": [
+        "value"
+      ],
+      "properties": {
+        "value": {
+          "type": "number"
+        },
+        "basis": {
+          "type": "string",
+          "enum": [
+            "reported",
+            "estimated",
+            "capacity",
+            "tickets_sold"
+          ]
+        },
+        "confidence": {
+          "type": "string",
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ]
+        }
+      }
+    },
+    "show_days": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "camping": {
+      "type": "boolean"
+    },
+    "rfid": {
+      "type": "boolean"
+    },
+    "talent_tier": {
+      "type": "string",
+      "enum": [
+        "local",
+        "regional",
+        "national",
+        "major-headliner",
+        "unknown"
+      ]
+    },
+    "headliners": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "tier": {
+            "type": "string"
+          },
+          "fee": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "ticket_prices": {
+      "type": "object",
+      "properties": {
+        "ga": {
+          "type": "number"
+        },
+        "vip": {
+          "type": "number"
+        },
+        "camping": {
+          "type": "number"
+        },
+        "day_pass": {
+          "type": "number"
+        },
+        "currency": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {
+        "type": "number"
+      }
+    },
+    "budget": {
+      "type": "object",
+      "required": [
+        "confidence"
+      ],
+      "properties": {
+        "confidence": {
+          "type": "string",
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ]
+        },
+        "lines": {
+          "type": "object",
+          "description": "Master Budget line id (or cell, e.g. C63) → $",
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "departments": {
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "site",
+              "production",
+              "talent",
+              "marketing",
+              "pre_production",
+              "misc",
+              "ticketing",
+              "staff",
+              "annual_ops"
+            ]
+          },
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "total_expenses": {
+          "type": "number"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "talent": {
+      "type": "object",
+      "required": [
+        "confidence"
+      ],
+      "properties": {
+        "confidence": {
+          "type": "string",
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ]
+        },
+        "total": {
+          "type": "number"
+        },
+        "per_act": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "fee": {
+                "type": "number"
+              },
+              "slot": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "revenue": {
+      "type": "object",
+      "required": [
+        "confidence"
+      ],
+      "properties": {
+        "confidence": {
+          "type": "string",
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ]
+        },
+        "gross": {
+          "type": "number"
+        },
+        "net": {
+          "type": "number"
+        },
+        "by_stream": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "outcome": {
+      "type": "object",
+      "required": [
+        "confidence"
+      ],
+      "properties": {
+        "confidence": {
+          "type": "string",
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ]
+        },
+        "profit_loss": {
+          "type": "number"
+        },
+        "basis": {
+          "type": "string",
+          "enum": [
+            "reported",
+            "derived",
+            "estimated"
+          ]
+        }
+      }
+    },
+    "completeness": {
+      "type": "object",
+      "properties": {
+        "level": {
+          "type": "string",
+          "enum": [
+            "full",
+            "partial",
+            "minimal"
+          ]
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "notes": {
+      "type": "string"
+    }
+  }
+}
