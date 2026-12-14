@@ -68,6 +68,13 @@ for (const k of ["G3", "K2", "K22", "K24", "K47"]) ok(Math.abs(r0[k] - T[k]) <= 
 const rep = sim2.E.reconcileAtN0(sim2.model);
 ok(rep.pass, "reconcileAtN0 PASS at N=" + rep.N);
 
+for (const et of Object.keys(sim2.presetsModel.event_types)) {
+  const res = sim2.P.resolve({ event_type: et, lineup_status: "zero" }, sim2.model);
+  const o = sim2.P.applyToOptions({ N: res.suggest.N || 7888, wizard: {}, scaleAncillaries: true }, res);
+  const al = S.allLines(sim2, o);
+  const sum = al.lines.reduce((a, l) => a + l.amount, 0);
+  ok(Math.abs(sum - al.det.G3) < 0.5, "per-line amounts sum to G3 for " + et + " (" + Math.round(sum) + ")");
+}
 const bp = path.join(root, "benchmarks/baseline.json");
 ok(fs.existsSync(bp), "benchmarks/baseline.json exists");
 if (fs.existsSync(bp)) {

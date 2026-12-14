@@ -100,23 +100,30 @@ function validate(s, model) {
   return { ok: e.length === 0, errors: e, warnings: w };
 }
 
-/** Deterministic $ per Master Budget line at the given options (line_mult = 0 difference on G3). */
+/**
+ * Deterministic $ per budget line at the given options, using the engine's own lineCost() on the
+ * preset-patched model (same ctx as compute: K22 revenue, K2, cc fee rate, N0).
+ * Wizard modifiers that act on department totals are spread pro rata, so lines sum exactly to departments / G3.
+ * allLines(sim, opts) → [{id, cell, label, dept, amount}] including preset adders; lineAmounts → {id: $}.
+ */
+function allLines(sim, opts) {
+  const det = sim.E.compute(sim.model, opts);
+  const eff = sim.E.applyPreset(sim.model, opts.preset || null);
+  const ctx = { revenue: det.K22, k2: det.K2, ccFeeRate: opts.cc_fee_rate != null ? opts.cc_fee_rate : sim.model.defaults.cc_fee_rate, N0: sim.model.baseline.N0 };
+  const out = [];
+  for (const d of eff.departments) for (const l of d.lines || []) out.push({ id: l.id, cell: l.cell || "", label: l.label || "", dept: d.id, amount: sim.E.lineCost(l, det.N, ctx) });
+  // wizard modifiers (e.g. camping ×1.10) act on department totals: spread them pro rata so lines sum to the engine's departments
+  const raw = {};
+  for (const l of out) raw[l.dept] = (raw[l.dept] || 0) + l.amount;
+  for (const l of out) { const dt = det.departments[l.dept]; if (raw[l.dept] > 0 && Number.isFinite(dt)) l.amount *= dt / raw[l.dept]; }
+  return { det, lines: out };
+}
 function lineAmounts(sim, opts, ids) {
-  const base = sim.E.compute(sim.model, opts);
-  const out = {};
+  const { lines } = allLines(sim, opts);
   const idx = lineIndex(sim.model);
-  for (const id of ids) {
-    const rec = idx.resolve(id);
-    if (!rec) continue;
-    if (rec.dept === "talent") { out[id] = base.departments.talent; continue; }
-    const p0 = opts.preset || {};
-    const patch = JSON.parse(JSON.stringify(Object.assign({ dept_mult: {}, line_mult: {}, line_rate: {}, line_per_head: {}, adders: [], ancillary_mult: {} }, p0)));
-    patch.line_mult[rec.id] = 0;
-    if (patch.line_rate[rec.id] != null) delete patch.line_rate[rec.id];
-    if (patch.line_per_head[rec.id] != null) delete patch.line_per_head[rec.id];
-    const r = sim.E.compute(sim.model, Object.assign({}, opts, { preset: patch }));
-    out[id] = base.G3 - r.G3;
-  }
+  const byId = Object.fromEntries(lines.map((l) => [l.id, l.amount]));
+  const out = {};
+  for (const k of ids) { const r = idx.resolve(k); if (r && byId[r.id] != null) out[k] = byId[r.id]; }
   return out;
 }
 
@@ -250,4 +257,4 @@ function toPresetTemplate(s, sim, minShare) {
   };
 }
 
-module.exports = { validate, configure, evaluate, lineIndex, lineAmounts, budgetShare, toPresetTemplate, sizeBand, EVENT_TYPES, DEPTS, STREAMS };
+module.exports = { validate, configure, evaluate, lineIndex, lineAmounts, allLines, budgetShare, toPresetTemplate, sizeBand, EVENT_TYPES, DEPTS, STREAMS };
