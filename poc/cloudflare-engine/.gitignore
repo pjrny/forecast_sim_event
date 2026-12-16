@@ -1,0 +1,6 @@
+src/*.js
+!src/worker.js
+src/*.json
+dist/
+.wrangler/
+node_modules/

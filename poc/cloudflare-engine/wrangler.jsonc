@@ -1,0 +1,7 @@
+{
+  // PROOF OF CONCEPT — local "wrangler dev" only. Do not deploy.
+  "name": "forecaster-engine-poc",
+  "main": "dist/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false
+}
