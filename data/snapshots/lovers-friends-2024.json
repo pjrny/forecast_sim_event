@@ -1,0 +1,67 @@
+{
+  "schema": "snapshot.v1",
+  "id": "lovers-friends-2024",
+  "event": {
+    "name": "Lovers & Friends Festival",
+    "year": 2024,
+    "edition": "3rd annual (2nd held edition); cancelled",
+    "city": "Las Vegas",
+    "state": "NV",
+    "country": "US"
+  },
+  "source": {
+    "name": "Muse AI daily festival-history run: Lovers & Friends 2024 (inputs, budget + monte_carlo, cost_lens, report)",
+    "url": "",
+    "muse_report_date": "2026-12-14",
+    "muse_report_folder": "2026-12-14_lovers_friends_2024",
+    "retrieved": "2026-12-14"
+  },
+  "event_type": "city",
+  "attendance": {
+    "value": 65000,
+    "basis": "estimated",
+    "confidence": "low"
+  },
+  "show_days": 1,
+  "camping": false,
+  "talent_tier": "major-headliner",
+  "headliners": [
+    { "name": "Usher", "tier": "major-headliner" },
+    { "name": "Janet Jackson", "tier": "major-headliner" },
+    { "name": "Backstreet Boys", "tier": "major-headliner" }
+  ],
+  "ticket_prices": {
+    "ga": 325,
+    "vip": 695,
+    "ga_plus": 595,
+    "ga_early": 235,
+    "blended_effective": 355,
+    "currency": "USD"
+  },
+  "budget": {
+    "confidence": "low",
+    "departments": {
+      "talent": 10500000,
+      "production": 3500000,
+      "site": 2200000,
+      "marketing": 1800000,
+      "staff": 1200000,
+      "misc": 1000000
+    },
+    "total_expenses": 21500000,
+    "notes": "If-held planning budget, ALL ESTIMATED (Muse point values; Triangular ranges: talent 8.5-13M, production ex-talent 2.8-4.5M, site 1.7-2.8M, marketing 1.3-2.4M, staff 0.9-1.6M, other 0.7-1.4M). Talent split out of production (no double count). misc = Muse 'Other / pre-prod / misc / annual' $1.0M (bundles pre_production + annual_ops). Not mapped: Safety $0.9M (Triangular 0.65-1.2M; spans staff security + misc EMS) and Ticketing 5% of ticket revenue (Triangular 3-7%). total_expenses = report 'Cost ~$21.5M point' (Muse MC mean total cost ~$22.6M)."
+  },
+  "revenue": {
+    "confidence": "low",
+    "gross": 26000000,
+    "by_stream": {
+      "tickets": 23075000,
+      "ancillary": 2925000
+    }
+  },
+  "completeness": {
+    "level": "partial",
+    "note": "Muse completeness: Identity 86%, P&L 28%, grade D exploratory. Revenue is the hypothetical if-held base case (65k x $355 blended + $45/head ancillary); event was cancelled, so no outcome block is scored."
+  },
+  "notes": "Single-day urban festival, May 4, 2024, Las Vegas Festival Grounds (37 acres, 85,000 max capacity, sold out reported; 2023 reported 60,000). Attendance Triangular(60k, 65k, 70k) ESTIMATED. GA $235 early / $325 general, GA+ $595, VIP $695 HARD; blended effective $355 ESTIMATED (85% GA ~$310 + 10% GA+ + 5% VIP). CANCELLED evening of May 3, 2024 on NWS High Wind Warning (sustained 30-35 mph, gusts >60 mph); full refund within 30 days via the ticketing provider. Muse cancellation estimate: mean sunk $15,444,602 (P10 $14,540,421 / P90 $16,377,520); refund ~$23M face returned. Muse if-held Monte Carlo (20,000 draws, seed 20240504): mean net $3,427,677, P10 $1,263,365, P90 $5,577,859, P(profit) 98.2%, mean break-even ticket $302.49. Sensitivity: talent -0.55, effective ticket +0.54, attendance +0.47. Report: do NOT use to tune simulator defaults."
+}
