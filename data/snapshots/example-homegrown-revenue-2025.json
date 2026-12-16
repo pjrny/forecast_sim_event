@@ -1,0 +1,50 @@
+{
+  "schema": "snapshot.v1",
+  "id": "example-homegrown-revenue-2025",
+  "example": true,
+  "event": {
+    "name": "EXAMPLE — Fictional Backyard Homegrown Fest",
+    "year": 2025,
+    "city": "Fictional Town",
+    "state": "OK",
+    "country": "US"
+  },
+  "source": {
+    "name": "EXAMPLE (fictional test fixture — not real data)",
+    "url": "",
+    "muse_report_date": "2026-12-14"
+  },
+  "event_type": "homegrown",
+  "attendance": {
+    "value": 1800,
+    "basis": "reported",
+    "confidence": "high"
+  },
+  "show_days": 1,
+  "camping": false,
+  "rfid": false,
+  "talent_tier": "local",
+  "ticket_prices": {
+    "ga": 40,
+    "currency": "USD"
+  },
+  "revenue": {
+    "confidence": "medium",
+    "gross": 95000,
+    "by_stream": {
+      "tickets": 72000,
+      "bar": 9000,
+      "merch": 3000
+    }
+  },
+  "outcome": {
+    "confidence": "medium",
+    "profit_loss": -12000,
+    "basis": "reported"
+  },
+  "completeness": {
+    "level": "partial",
+    "note": "revenue + outcome only"
+  },
+  "notes": "EXAMPLE / fictional. Revenue/outcome-only snapshot to test partial scoring."
+}

@@ -1,0 +1,55 @@
+{
+  "schema": "snapshot.v1",
+  "id": "example-city-talent-only-2024",
+  "example": true,
+  "event": {
+    "name": "EXAMPLE — Fictional Riverside City Music Weekend",
+    "year": 2024,
+    "city": "Fictional City",
+    "state": "IL",
+    "country": "US"
+  },
+  "source": {
+    "name": "EXAMPLE (fictional test fixture — not real data)",
+    "url": "",
+    "muse_report_date": "2026-12-14"
+  },
+  "event_type": "city",
+  "attendance": {
+    "value": 12000,
+    "basis": "estimated",
+    "confidence": "low"
+  },
+  "show_days": 2,
+  "camping": false,
+  "rfid": false,
+  "talent_tier": "national",
+  "headliners": [
+    {
+      "name": "EXAMPLE Headliner C",
+      "tier": "major-headliner"
+    }
+  ],
+  "ticket_prices": {
+    "ga": 129,
+    "currency": "USD"
+  },
+  "talent": {
+    "confidence": "low",
+    "total": 610000,
+    "per_act": [
+      {
+        "name": "EXAMPLE Headliner C",
+        "fee": 300000
+      },
+      {
+        "name": "EXAMPLE Act D"
+      }
+    ]
+  },
+  "completeness": {
+    "level": "minimal",
+    "note": "talent only"
+  },
+  "notes": "EXAMPLE / fictional. Talent-only snapshot to test partial scoring."
+}
