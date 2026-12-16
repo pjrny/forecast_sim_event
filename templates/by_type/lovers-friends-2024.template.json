@@ -1,0 +1,59 @@
+{
+  "template_schema": "preset-template.v1",
+  "from_snapshot": "lovers-friends-2024",
+  "example": false,
+  "label": "Snapshot: Lovers & Friends Festival 2024",
+  "short": "Snapshot lovers-friends-2024",
+  "base_event_type": "city",
+  "description": "Preset template generated from a budget-complete snapshot. NOT active: review, then copy into presets_model.json in a PR.",
+  "suggest": {
+    "N": 65000,
+    "show_days": 1,
+    "camping": false
+  },
+  "budget_share": 0.8889,
+  "patches": [
+    {
+      "op": "dept_mult",
+      "dept": "talent",
+      "value": 23.333333,
+      "basis": "SNAPSHOT",
+      "why": "From snapshot lovers-friends-2024 (Lovers & Friends Festival 2024, Muse AI daily festival-history run: Lovers & Friends 2024 (inputs, budget + monte_carlo, cost_lens, report), confidence low): actual $10500000 vs simulated $450000 at N=65000"
+    },
+    {
+      "op": "dept_mult",
+      "dept": "production",
+      "value": 15.730337,
+      "basis": "SNAPSHOT",
+      "why": "From snapshot lovers-friends-2024 (Lovers & Friends Festival 2024, Muse AI daily festival-history run: Lovers & Friends 2024 (inputs, budget + monte_carlo, cost_lens, report), confidence low): actual $3500000 vs simulated $222500 at N=65000"
+    },
+    {
+      "op": "dept_mult",
+      "dept": "site",
+      "value": 1.900689,
+      "basis": "SNAPSHOT",
+      "why": "From snapshot lovers-friends-2024 (Lovers & Friends Festival 2024, Muse AI daily festival-history run: Lovers & Friends 2024 (inputs, budget + monte_carlo, cost_lens, report), confidence low): actual $2200000 vs simulated $1157475 at N=65000"
+    },
+    {
+      "op": "dept_mult",
+      "dept": "marketing",
+      "value": 21.978022,
+      "basis": "SNAPSHOT",
+      "why": "From snapshot lovers-friends-2024 (Lovers & Friends Festival 2024, Muse AI daily festival-history run: Lovers & Friends 2024 (inputs, budget + monte_carlo, cost_lens, report), confidence low): actual $1800000 vs simulated $81900 at N=65000"
+    },
+    {
+      "op": "dept_mult",
+      "dept": "staff",
+      "value": 2.655934,
+      "basis": "SNAPSHOT",
+      "why": "From snapshot lovers-friends-2024 (Lovers & Friends Festival 2024, Muse AI daily festival-history run: Lovers & Friends 2024 (inputs, budget + monte_carlo, cost_lens, report), confidence low): actual $1200000 vs simulated $451819 at N=65000"
+    },
+    {
+      "op": "dept_mult",
+      "dept": "misc",
+      "value": 14.90313,
+      "basis": "SNAPSHOT",
+      "why": "From snapshot lovers-friends-2024 (Lovers & Friends Festival 2024, Muse AI daily festival-history run: Lovers & Friends 2024 (inputs, budget + monte_carlo, cost_lens, report), confidence low): actual $1000000 vs simulated $67100 at N=65000"
+    }
+  ]
+}
