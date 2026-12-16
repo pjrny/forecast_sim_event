@@ -1,0 +1,65 @@
+{
+  "schema": "snapshot.v1",
+  "id": "bonnaroo-2018",
+  "event": {
+    "name": "Bonnaroo Music & Arts Festival",
+    "year": 2018,
+    "edition": "17th annual",
+    "city": "Manchester",
+    "state": "TN",
+    "country": "US"
+  },
+  "source": {
+    "name": "Muse AI daily festival-history run (test run 1): Bonnaroo 2018 - report",
+    "url": "",
+    "muse_report_date": "2026-12-14",
+    "muse_report_folder": "2026-12-14_bonnaroo_2018",
+    "retrieved": "2026-12-14"
+  },
+  "event_type": "multi-day",
+  "attendance": {
+    "value": 76000,
+    "basis": "estimated",
+    "confidence": "low"
+  },
+  "show_days": 4,
+  "camping": true,
+  "talent_tier": "major-headliner",
+  "headliners": [
+    { "name": "Eminem", "tier": "major-headliner" },
+    { "name": "The Killers", "tier": "major-headliner" },
+    { "name": "Muse", "tier": "major-headliner" }
+  ],
+  "ticket_prices": {
+    "ga": 299,
+    "vip": 749.75,
+    "camping": 0,
+    "day_pass": 190,
+    "presale_ga": 234.5,
+    "tier3_ga": 324.5,
+    "currency": "USD"
+  },
+  "budget": {
+    "confidence": "low",
+    "total_expenses": 32795187,
+    "notes": "Muse base case at 76,000 attendance: total cost $32,795,187. ALL department costs ESTIMATED (re-estimated with scale discounts); the report gives no per-department dollar breakdown, so only the total is recorded. Report: do NOT use these cost point estimates as defaults."
+  },
+  "revenue": {
+    "confidence": "low",
+    "gross": 27659630,
+    "by_stream": {
+      "tickets": 22719630,
+      "ancillary": 4940000
+    }
+  },
+  "outcome": {
+    "confidence": "low",
+    "profit_loss": -5135557,
+    "basis": "estimated"
+  },
+  "completeness": {
+    "level": "minimal",
+    "note": "Muse grade D exploratory: weighted HARD share 30.0% (36/120). HARD: dates, venue, show days, camping, organizer, headliners, ticket tiers. ESTIMATED: attendance (no official figure), blended ticket, ancillary, all costs."
+  },
+  "notes": "Muse test run 1 / format example (2026-12-14). June 7-10, 2018, Great Stage Park, 150+ acts. GA on sale $299/$299.50 (HARD; effective ticket ~$299 used); presale $234.50 sold out; Tier-3 $324.50 + fees; single-day $190 + fees; VIP $1,499.50 per pair ($749.75 pp) HARD. GA camping included in ticket (camp fee $0); car camping pass ~$60 + fees separate. Attendance Triangular(65,000 / 76,000 / 80,000): 65k = 2017, 76k = 2018 reported/projected, 80k = capacity; NOT official. Ancillary $65/head ESTIMATED (kept as unscored stream 'ancillary'). Muse Monte Carlo (20,000 draws, seed 20180607): mean net -$6,000,634, P10 -$10,984,141, P90 -$1,131,417, P(profit) 5.5%, mean break-even ticket $381.34. Top sensitivity: talent -0.61, ancillary/head +0.37, effective ticket +0.33. Report says do NOT use as ground truth or to tune simulator defaults."
+}
