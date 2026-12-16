@@ -1,0 +1,72 @@
+{
+  "schema": "snapshot.v1",
+  "id": "bonnaroo-2025",
+  "event": {
+    "name": "Bonnaroo Music & Arts Festival",
+    "year": 2025,
+    "edition": "scheduled 4 days, held 1 day (Thu); remainder cancelled (weather)",
+    "city": "Manchester",
+    "state": "TN",
+    "country": "US"
+  },
+  "source": {
+    "name": "Muse AI daily festival-history run: Bonnaroo 2025 (inputs, budget + Monte Carlo, cost lens, report)",
+    "url": "",
+    "muse_report_date": "2026-12-15",
+    "muse_report_folder": "2026-12-15_bonnaroo_2025",
+    "retrieved": "2026-12-15"
+  },
+  "event_type": "multi-day",
+  "attendance": {
+    "value": 73000,
+    "basis": "estimated",
+    "confidence": "low"
+  },
+  "show_days": 4,
+  "camping": true,
+  "talent_tier": "major-headliner",
+  "headliners": [
+    { "name": "Luke Combs", "tier": "major-headliner" },
+    { "name": "Tyler, The Creator", "tier": "major-headliner" },
+    { "name": "Olivia Rodrigo", "tier": "major-headliner" },
+    { "name": "Hozier", "tier": "major-headliner" }
+  ],
+  "ticket_prices": {
+    "ga": 420,
+    "vip": 999,
+    "camping": 0,
+    "ga_plus": 695,
+    "platinum": 3995,
+    "roo_insider": 26000,
+    "blended_effective": 506,
+    "currency": "USD"
+  },
+  "budget": {
+    "confidence": "low",
+    "departments": {
+      "talent": 13500000,
+      "production": 5800000,
+      "site": 4000000,
+      "marketing": 2100000,
+      "staff": 3000000,
+      "ticketing": 1500000,
+      "pre_production": 1200000,
+      "misc": 1100000
+    },
+    "total_expenses": 35260000,
+    "notes": "If-held planning budget at 73,000, ALL ESTIMATED (Muse department means; Triangular ranges: talent 11-16.5M, production ex-talent 4.8-7.2M, site 3.2-5M, marketing 1.6-2.7M, staff 2.4-3.8M, safety 1.9-3.3M, ticketing 1.1-2M, pre-production 0.9-1.6M, misc/annual/RFID 0.8-1.5M). Talent split out of production (no double count). misc = Muse 'Misc/annual/RFID' $1.1M. Not mapped: Safety $2.5M (no snapshot department; spans staff security + misc EMS). total_expenses = report base-case cost $35,260,000 (Muse MC mean total cost $35,330,674). Report: do NOT use to tune defaults."
+  },
+  "revenue": {
+    "confidence": "low",
+    "gross": 42048000,
+    "by_stream": {
+      "tickets": 36938000,
+      "ancillary": 5110000
+    }
+  },
+  "completeness": {
+    "level": "partial",
+    "note": "Muse completeness: Identity 88%, P&L weighted HARD share 22%, grade D exploratory only. Revenue is the hypothetical if-held base case (73k x $506 blended + $70/head ancillary); the event was cancelled after day 1, so no outcome block is scored."
+  },
+  "notes": "Scheduled June 12-15, 2025 (Thu-Sun), Great Stage Park (The Farm), 700 acres, capacity 80,000; organizer C3 Presents / Superfly (ESTIMATED). Held Thu June 12 only (Luke Combs played); Fri June 13 Centeroo evacuated ~1:30pm (lightning), Fri evening cancelled on NWS forecast of significant steady precipitation deteriorating camping/egress (saturated ground: Nashville 34.25in YTD, +8in above normal); remainder cancelled. Refund: initially 75% for 4-day + camping and 100% for 1-day; June 20 update to 100% for all. Attendance Triangular(65,000 / 73,000 / 80,000) ESTIMATED (Pollstar 70-80k/day expected, campgrounds sold out, TDOT over 65k). GA 4-day $420 + fees, GA+ $695, VIP $999, Platinum $3,995, Roo Insider $26,000 HARD; blended effective $506 ESTIMATED (85% GA / 10% GA+ / 4% VIP / 1% Platinum); single-day ~$200 ESTIMATED (not scored); camping included (camp fee $0); camping share 90% ESTIMATED; ancillary $70/head ESTIMATED (kept as unscored stream 'ancillary'). RFID not stated. Muse if-held base case: net $6,788,000, break-even ticket $414.25. Muse if-held Monte Carlo (20,000 draws, seed 20250612): mean net $6,600,659, median $6,592,789, P10 $3,224,310, P90 $10,037,343, P(profit) 99.5%, mean break-even ticket $417.05 (P10 $378.62 / P90 $456.72), mean break-even attendance 61,292. Actual-cancelled estimate: mean sunk $26,597,925, Thu ancillary $1,119,489, net -$25,478,436, refunded face $36,842,745 at 100%. Sensitivity: attendance +0.68, talent -0.44, effective ticket +0.43, ancillary +0.29. Primary lens: Event Safety (weather score 35/100 ESTIMATED; lesson: model antecedent rainfall, not just show-day forecast). Report: do NOT use to tune simulator defaults."
+}
