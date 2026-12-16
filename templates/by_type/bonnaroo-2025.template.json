@@ -1,0 +1,73 @@
+{
+  "template_schema": "preset-template.v1",
+  "from_snapshot": "bonnaroo-2025",
+  "example": false,
+  "label": "Snapshot: Bonnaroo Music & Arts Festival 2025",
+  "short": "Snapshot bonnaroo-2025",
+  "base_event_type": "multiday_camping",
+  "description": "Preset template generated from a budget-complete snapshot. NOT active: review, then copy into presets_model.json in a PR.",
+  "suggest": {
+    "N": 73000,
+    "show_days": 4,
+    "camping": true
+  },
+  "budget_share": 0.9777,
+  "patches": [
+    {
+      "op": "dept_mult",
+      "dept": "talent",
+      "value": 30,
+      "basis": "SNAPSHOT",
+      "why": "From snapshot bonnaroo-2025 (Bonnaroo Music & Arts Festival 2025, Muse AI daily festival-history run: Bonnaroo 2025 (inputs, budget + Monte Carlo, cost lens, report), confidence low): actual $13500000 vs simulated $450000 at N=73000"
+    },
+    {
+      "op": "dept_mult",
+      "dept": "production",
+      "value": 26.067416,
+      "basis": "SNAPSHOT",
+      "why": "From snapshot bonnaroo-2025 (Bonnaroo Music & Arts Festival 2025, Muse AI daily festival-history run: Bonnaroo 2025 (inputs, budget + Monte Carlo, cost lens, report), confidence low): actual $5800000 vs simulated $222500 at N=73000"
+    },
+    {
+      "op": "dept_mult",
+      "dept": "site",
+      "value": 5.047478,
+      "basis": "SNAPSHOT",
+      "why": "From snapshot bonnaroo-2025 (Bonnaroo Music & Arts Festival 2025, Muse AI daily festival-history run: Bonnaroo 2025 (inputs, budget + Monte Carlo, cost lens, report), confidence low): actual $4000000 vs simulated $792475 at N=73000"
+    },
+    {
+      "op": "dept_mult",
+      "dept": "marketing",
+      "value": 25.641026,
+      "basis": "SNAPSHOT",
+      "why": "From snapshot bonnaroo-2025 (Bonnaroo Music & Arts Festival 2025, Muse AI daily festival-history run: Bonnaroo 2025 (inputs, budget + Monte Carlo, cost lens, report), confidence low): actual $2100000 vs simulated $81900 at N=73000"
+    },
+    {
+      "op": "dept_mult",
+      "dept": "staff",
+      "value": 27.027027,
+      "basis": "SNAPSHOT",
+      "why": "From snapshot bonnaroo-2025 (Bonnaroo Music & Arts Festival 2025, Muse AI daily festival-history run: Bonnaroo 2025 (inputs, budget + Monte Carlo, cost lens, report), confidence low): actual $3000000 vs simulated $111000 at N=73000"
+    },
+    {
+      "op": "dept_mult",
+      "dept": "ticketing",
+      "value": 1.569405,
+      "basis": "SNAPSHOT",
+      "why": "From snapshot bonnaroo-2025 (Bonnaroo Music & Arts Festival 2025, Muse AI daily festival-history run: Bonnaroo 2025 (inputs, budget + Monte Carlo, cost lens, report), confidence low): actual $1500000 vs simulated $955776 at N=73000"
+    },
+    {
+      "op": "dept_mult",
+      "dept": "pre_production",
+      "value": 26.002167,
+      "basis": "SNAPSHOT",
+      "why": "From snapshot bonnaroo-2025 (Bonnaroo Music & Arts Festival 2025, Muse AI daily festival-history run: Bonnaroo 2025 (inputs, budget + Monte Carlo, cost lens, report), confidence low): actual $1200000 vs simulated $46150 at N=73000"
+    },
+    {
+      "op": "dept_mult",
+      "dept": "misc",
+      "value": 15.861572,
+      "basis": "SNAPSHOT",
+      "why": "From snapshot bonnaroo-2025 (Bonnaroo Music & Arts Festival 2025, Muse AI daily festival-history run: Bonnaroo 2025 (inputs, budget + Monte Carlo, cost lens, report), confidence low): actual $1100000 vs simulated $69350 at N=73000"
+    }
+  ]
+}
