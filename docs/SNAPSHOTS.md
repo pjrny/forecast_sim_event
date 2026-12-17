@@ -82,3 +82,23 @@ deterministic G3/K22/K47/K2. A shift is flagged when |Δ| > threshold% of max(|r
 Muse AI reports land in Drive Folder B ("Festival Simulator AI") as subfolders named with the run date and the event
 name. A reviewer (or the daily Drive routine) turns each report into data/snapshots/<id>.json with the report date in
 source.muse_report_date and the folder name in source.muse_report_folder, opens a PR, and runs snapshot_eval.js.
+
+
+## Benchmark replication loop (Excel intake, benchmark.v1)
+
+Muse / Meta AI deliver one workbook per researched festival edition: Part 1 what the festival decided, Part 2 the same
+decisions in simulator settings, Part 3 the actual results — every row tagged sourced / assumed / unknown.
+
+| Path | What |
+|---|---|
+| intake/festival_benchmarks/festival_benchmark_template.xlsx | Blank template (regenerate: python3 scripts/build_benchmark_template.py --blank-only) |
+| intake/festival_benchmarks/README_MUSE.md | Self-contained instructions for Muse / Meta |
+| intake/festival_benchmarks/incoming/ | GitHub drop folder (YYYY_<slug>_benchmark.xlsx) — the daily test batch |
+| intake/festival_benchmarks/results/ | Per-workbook .md/.json + summary.csv/.md/.json (deterministic, 2,000 draws, seed 42) |
+| scripts/eval_benchmark_excel.py | Parse + validate + count sourced/assumed, run the real engine via scripts/benchmark_eval.js, score |
+| scripts/lib/benchmark.js | Settings → engine options (same construction as snapshots.js configure) and metric mapping |
+| scripts/verify_benchmark_intake.py | Template / validation / determinism / parity-with-snapshot_eval / no-contact-info checks |
+
+Daily batch: python3 scripts/eval_benchmark_excel.py --emit-snapshots (new festivals also become data/snapshots/*.json;
+existing snapshot files are never overwritten). Parity: for a festival that already has a snapshot, the evaluator re-scores
+it with snapshot_eval's logic and records max |diff| of the engine numbers (must be 0).

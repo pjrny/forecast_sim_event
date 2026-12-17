@@ -1,0 +1,4 @@
+file,id,festival,year,type,N,size_band,outcome_status,mape_pct,n_scored,pct_in_p10_p90,n_banded,revenue_delta,expense_delta,net_delta,settings_sourced,settings_assumed,pct_inputs_sourced,pct_inputs_assumed,decisions_sourced,decisions_assumed,decisions_unknown,actuals_sourced,actuals_assumed
+2018_bonnaroo_benchmark.xlsx,bonnaroo-2018,Bonnaroo Music & Arts Festival,2018,multiday_camping,76000,50k+,held,132.8572,6,25.0000,4,-2654649.5538,-30196543.5750,27596894.0212,5,6,45.5000,54.5000,24,3,5,2,6
+2024_lovers-friends_benchmark.xlsx,lovers-friends-2024,Lovers & Friends Festival,2024,city,65000,50k+,cancelled,88.9080,12,20.0000,5,-3231080.1217,-18279005.5975,15102925.4758,4,5,44.4000,55.6000,24,3,2,2,12
+2025_bonnaroo_benchmark.xlsx,bonnaroo-2025,Bonnaroo Music & Arts Festival,2025,multiday_camping,73000,50k+,partially_held,94.5341,14,0.0000,5,-8932068.2556,-32448916.5250,23571848.2694,5,6,45.5000,54.5000,24,5,3,2,15
