@@ -1,9 +1,10 @@
-# CORE: Cloudflare simulation engine — concept
+# CORE: Simulations engine on Cloudflare (`pjrny-simulations`) — concept, revision 2
 
-> **CORE CHANGE — needs review by 3rd brain before anything is built or merged.**
-> This document is a design only. It changes where and how the engine runs (a new Worker, new storage, new
+> **CORE CHANGE — needs re-review by 3rd brain before anything is built or merged.**
+> This document is a design only. It changes where and how the engine runs (a new Worker, its own D1 database, new
 > scheduled jobs, a new contract for AI agents). Nothing here is deployed, and no code in `js/` is changed.
-> Owner: Oscar Voigt / PatronJourney. Status: concept for review (PR "CORE: Cloudflare simulation engine (concept)").
+> Owner: Oscar Voigt / PatronJourney. Status: PR #14, revision 2 (Dec 16, 2026) — all six review fixes applied and
+> Oscar's decisions folded in; awaiting 3rd brain re-review. Do not merge, do not deploy.
 
 ## 0. Why
 
@@ -14,10 +15,36 @@ and leaves room for made-up or mistyped numbers.
 
 Target: **the AI only plugs in inputs; Cloudflare runs every calculation and stores every result; the AI reads the
 stored results and suggests what to change or add.** Numbers in reports, sheets and the brief always point back to
-an engine run id.
+an engine `run_id`.
 
 Hard rule stays: the P&L must match the Master Budget exactly at N=7888 (G3 1,210,666.57, K2 168.0930). The
 workbook wins over code.
+
+### 0.1 Revision 2 — review fixes and Oscar's decisions (Dec 16, 2026)
+
+| # | Review fix (approved by Oscar) | Where |
+|---|---|---|
+| 1 | Monte Carlo draws capped at **20,000 per request** (400 if < 1, > 20,000 or not an integer); request body limit **64 KB** (65,536 bytes; 413, checked on `Content-Length` **and** on bytes actually read) | 2.3, PoC `src/lib/http.js`, `src/lib/validate.js` |
+| 2 | **Bearer auth** on every `/v1/*` route (constant-time compare against the `SIM_TOKENS_JSON` Worker secret; 401/403 by scope); **strict schema validation** (unknown fields, wrong types, NaN/Infinity, out-of-range → 400 with field errors); unexpected errors → generic `500 {"error":"internal_error"}` with no internals | 2.3, 2.7, PoC `src/lib/auth.js`, `src/worker.js` |
+| 3 | `break_even_per_head` P10/P50/P90 band added (same formula as `scripts/lib/sim_node.js`: per draw `opexAdj / N`) | 2.3.3, PoC response `monte_carlo.bands.break_even_per_head` + `definitions` |
+| 4 | **One run id scheme**: `run_id = "sim_" + crypto.randomUUID()` (unique per run) with `input_sha256` (canonical input) and `engine_version` as separate fields/columns | 2.3.2, 2.4, `schema/simulations_db.sql`, PoC |
+| 5 | Tighter fitting bounds: search [0.5, 2.0]; **auto-apply only within [0.75, 1.35]**; anything outside is `pending_review` and never auto-applied | 4.1 |
+| 6 | "Spending limit" replaced by Cloudflare **billing alerts** + in-Worker caps; PR #14 added to the Project Brief's core-change review table | 6, 7 |
+
+Oscar's decisions (relayed by 3rd brain, Dec 16, 7:41 PM CT):
+
+- **Separate Worker with its own storage**, named and structured as a general **Simulations** platform so the
+  Political-Economic Simulator can use it later: Worker `pjrny-simulations` (repo/service name `simulations-engine`),
+  D1 database `simulations_db` (new, separate from `festival_calibration`), routes `/v1/festival/*` now and the
+  reserved namespace `/v1/polecon/*`, a `sim_domain` column in every table.
+- **Results still feed back into the festival simulator** for the daily optimization (section 4.3).
+- **Ease in slowly**: small draw counts and a few runs a day within Cloudflare's daily caps, running **alongside** the
+  nightly box scripts instead of replacing them (section 5).
+- **Bayesian Monte Carlo** is fine, aiming for about 90% accuracy, with every invented/assumed input clearly flagged
+  `assumed` vs `sourced` (section 4.2).
+- **OpenRouter is out of scope.** It was mentioned as an idea only; nothing in this design calls OpenRouter or any
+  external LLM router. Adding it needs Oscar's separate, explicit approval. (Workers AI stays text-only, section 8.)
+- Calibration cadence: **nightly** (one Cron run per night), not weekly.
 
 ## 1. What exists today (facts checked on main 8de7ec5)
 
@@ -31,7 +58,7 @@ workbook wins over code.
 | Benchmark | `scripts/benchmark_mc.js`, `benchmarks/baseline.json` | 48 cells, fixed seed, 2,000 draws |
 | Node loader | `scripts/lib/sim_node.js` | evaluates the browser files in a `vm` sandbox with `window = global = sandbox` |
 | UI | Event's Worker, https://events-patronjourney.message-0ad.workers.dev/forecaster/ | serves the static simulator |
-| D1 | `festival_calibration` (in Event's Worker) | calibration listing data |
+| D1 | `festival_calibration` (in Event's Worker) | calibration listing data — stays where it is; the engine gets its own `simulations_db` |
 
 The engine files have no DOM, no `fetch`, no Node APIs. They only need a global object. That makes them portable
 to a Worker as they are (see the PoC, section 9).
@@ -46,22 +73,22 @@ Measured on the box: Node benchmark grid ≈ 8.7 s; local workerd ≈ 30–45 ms
                               |                                            |
                               v                                            v
    +-------------------+  snapshot.v1 JSON  +-----------------------------------------------+
-   | AI agents         | -----------------> | forecaster-engine Worker (NEW, private API)     |
-   | (inputs + reading |                    |  POST /api/simulate                             |
-   |  results only)    | <----------------- |  POST /api/snapshot        (validate + store)   |
-   +-------------------+  results + run_id  |  POST /api/snapshot/eval                        |
-            ^                               |  POST /api/benchmark                            |
-            | rows / links                  |  POST /api/sweep                                |
-            |                               |  POST /api/fit          (suggested multipliers) |
-   +-------------------+                    |  GET  /api/runs/:run_id                         |
-   | Register sheet,   | <--- export -------|  GET  /api/segments                             |
-   | Project Brief     |                    +----+-------------+-------------+----------------+
-   +-------------------+                         |             |             |
-                                            D1 (runs,     R2 (raw Muse   Cron Trigger ->
-                                            snapshots,    reports, run   Workflow / Queue
-                                            results,      outputs)       (nightly eval +
-                                            baselines,                                   benchmark,
-                                            suggestions)                                 chunked MC)
+   | AI agents         | -----------------> | pjrny-simulations Worker (NEW, private API)     |
+   | (inputs + reading |  Bearer token      |  sim_domain = festival:                         |
+   |  results only)    | <----------------- |   POST /v1/festival/reconcile                   |
+   +-------------------+  results + run_id  |   POST /v1/festival/simulate                    |
+            ^                               |   POST /v1/festival/snapshot   (validate+store) |
+            | rows / links                  |   POST /v1/festival/snapshot/eval               |
+            |                               |   POST /v1/festival/benchmark | sweep | fit     |
+   +-------------------+                    |   GET  /v1/festival/runs/:run_id | segments     |
+   | Register sheet,   | <--- export -------|  sim_domain = polecon (reserved):               |
+   | Project Brief     |                    |   /v1/polecon/*  -> 501 until built             |
+   +-------------------+                    +----+-------------+-------------+----------------+
+            |                                    |             |             |
+            v                               D1 simulations_db  R2 simulations-  Cron Trigger ->
+   festival simulator presets/templates     (runs, results,    reports         Workflow / Queue
+   (daily optimization PRs, section 4.3)    snapshots, ...,    (raw reports,   (nightly eval +
+                                            sim_domain col)    big outputs)    benchmark, fit)
    Browser UI (/forecaster/) -- same js/*.js files, unchanged --> identical results
 ```
 
@@ -78,67 +105,113 @@ Measured on the box: Node benchmark grid ≈ 8.7 s; local workerd ≈ 30–45 ms
 - Parity gate: a CI/PR check runs the 48-cell grid and all snapshots in Node and against the Worker build and
   requires equality within relative 1e-9 (see risk R2 on floating point).
 
-### 2.2 Separate Worker or route on Event's Worker?
+### 2.2 Separate Worker — decided
 
-Recommendation: a **separate Worker** `forecaster-engine` owned by the forecaster repo, reached by agents directly
-and optionally by Event's Worker through a **service binding** if the UI later wants server-side runs.
-Reasons: the forecaster repo can version and roll back the engine on its own; Event's Worker keeps serving the UI
-unchanged; secrets and rate limits for agents stay separate. Decision for Oscar / Event.
+**Decided by Oscar (Dec 16): a separate Worker with its own storage**, built as a general Simulations platform:
+
+| Item | Name |
+|---|---|
+| Worker (Cloudflare script) | `pjrny-simulations` (PoC: `pjrny-simulations-poc`, local only) |
+| Service / code name | `simulations-engine` (today in `poc/cloudflare-engine/`; moves to its own folder or repo in phase 1) |
+| D1 database | `simulations_db` — new, separate from `festival_calibration` (which stays in Event's Worker, unchanged) |
+| R2 bucket | `simulations-reports` (keys prefixed by sim_domain: `festival/muse/<date>/<event>/…`) |
+| Domains | `festival` (now, `/v1/festival/*`), `polecon` (reserved, `/v1/polecon/*`, Political-Economic Simulator) |
+
+Event's Worker keeps serving the UI unchanged; it may call the engine later through a **service binding**.
+Each domain bundles its own engine files; shared code (auth, validation, limits, run ids, D1 access) lives in
+`src/lib/`. Every D1 row carries `sim_domain`, and token scopes are per domain, so polecon can never read or
+write festival rows by accident.
 
 ### 2.3 API (strict JSON, versioned)
 
-All request bodies are validated against JSON Schema (snapshot.v1 already has `docs/snapshot.v1.schema.json`;
-`js/schema_lite.js` is a zero-dependency validator that already runs in both browser and Worker). Unknown fields
-are rejected, not ignored. Every response carries `run_id`, `engine_version` (hash of engine files + models +
-harness), `input_sha256`, `created_at`, and `master_budget_check`.
+#### 2.3.1 Routes
 
-| Endpoint | Input | Output |
+| Route | Scope | Input | Output |
+|---|---|---|---|
+| `GET /health` | none | — | `{ "ok": true }` only (no version or internals) |
+| `POST /v1/festival/reconcile` | `festival:read` | empty or `{}` | Master Budget check at N=7888: pass, G3, K2 (model + sheet), all checks |
+| `POST /v1/festival/simulate` | `festival:write` | `{options?, preset?: {event_type, lineup_status?}, mc?: {draws?: 1..20000, seed?: 0..2^32-1, preset?: conservative\|base\|aggressive} \| false}` | deterministic P&L (G3, K2, K22, K24, K30, K47, departments), MC net P10/P50/P90, P(profit), bands for revenue, expenses, net, ticket revenue and **break_even_per_head**, Master Budget check |
+| `POST /v1/festival/snapshot` | `festival:write` | one snapshot.v1 / decisions snapshot | validation result, stored snapshot id + version; rejects contact-like text |
+| `POST /v1/festival/snapshot/eval` | `festival:write` | `{snapshot_ids? \| segment?, draws, seed}` | per-snapshot field errors and in-band flags; per-segment MAPE, median APE, P10–P90 coverage |
+| `POST /v1/festival/benchmark` | `festival:write` | `{draws=2000, seed=20261214, compare_to?}` | 48-cell grid, diff vs baseline (same rule as `benchmark_mc.js`) |
+| `POST /v1/festival/sweep` | `festival:write` | `{base, params: {name: [values]}, mc}` (≤ 200 combinations) | one row per combination, each with its own run_id |
+| `POST /v1/festival/fit` | `festival:write` | `{segment, snapshot_ids?, candidates, objective}` | suggestions with CI, before/after and hold-out scores, status per 4.1 |
+| `GET /v1/festival/runs/:run_id` | `festival:read` | — | stored input + output (audit trail) |
+| `GET /v1/festival/segments` | `festival:read` | — | latest accuracy per event type × size band, trend |
+| `/v1/polecon/*` | `polecon:read` / `polecon:write` | reserved | `501 not_implemented` until the Political-Economic Simulator is built |
+
+Phase 1 ships only `/health`, `/reconcile` and `/simulate` (all three exist in the PoC). Long jobs return
+`202 {job_id}` and are polled at `GET /v1/festival/jobs/:job_id`, or written to D1 for the nightly routine.
+
+**Limits and errors (enforced in the PoC):**
+
+| Check | Rule | Status |
 |---|---|---|
-| `GET /api/health` | — | engine_version, schema versions, Master Budget check |
-| `POST /api/simulate` | `{options?, preset?: {event_type, lineup_status}, mc?: {draws<=20000, seed} \| false}` | deterministic P&L (G3, K2, K22, K24, K30, K47, departments), MC P10/P50/P90 bands, P(profit) |
-| `POST /api/snapshot` | one snapshot.v1 (or a list) | validation result (errors/warnings), stored snapshot id + version; rejects contact-like text as today |
-| `POST /api/snapshot/eval` | `{snapshot_ids? \| segment?, draws, seed, engine_version?}` | per-snapshot field errors, in-band flags; per-segment MAPE, median APE, P10–P90 coverage |
-| `POST /api/benchmark` | `{draws=2000, seed=20261214, compare_to?: baseline_id \| engine_version}` | 48-cell grid, diff vs baseline, flagged shifts (same rule as `benchmark_mc.js`) |
-| `POST /api/sweep` | `{base, params: {name: [values]}, mc}` | one row per combination (e.g. ticket price × N × talent tier), with run ids |
-| `POST /api/fit` | `{segment, snapshot_ids?, candidates: [param names], bounds, objective}` | suggested multipliers per parameter with confidence interval, before/after scores, hold-out score (section 4) |
-| `GET /api/runs/:run_id` | — | stored input + full output of that run (the audit trail) |
-| `GET /api/segments` | — | latest accuracy per event type × size band, trend vs previous runs |
+| Auth | `Authorization: Bearer <token>` required on every `/v1/*` route; missing/invalid → | `401 {"error":"unauthorized"}` |
+| Scope | token lacks the route's scope → | `403 {"error":"forbidden","required_scope":…}` |
+| Body size | `Content-Length` > 65,536, **or** more than 65,536 bytes actually read (chunked bodies) → | `413 {"error":"payload_too_large","limit_bytes":65536}` |
+| JSON | not valid JSON / not UTF-8 (`NaN` literals are invalid JSON) → | `400 {"error":"invalid_json"}` |
+| Schema | unknown field at any declared level, wrong type, non-finite number (e.g. `1e999` → Infinity), out of range, bad enum → | `400 {"error":"validation_failed","details":["$.mc.draws: out of range [1, 20000]", …]}` |
+| Draws | integer 1..20,000 per request (default 2,000) | 400 otherwise |
+| Method / path | wrong method → 405, unknown path → 404 | |
+| Anything unexpected | caught by one wrapper, logged server-side only | `500 {"error":"internal_error"}` — no message, no stack |
 
-Long jobs (`/api/benchmark` with many draws, `/api/fit`, large sweeps) return `202 {job_id}` and the agent polls
-`GET /api/jobs/:job_id`, or the result is written to D1 and picked up by the nightly routine.
+Validation is zero-dependency (`src/lib/validate.js`): every declared option has a type and range (e.g. `N`
+integer 1..1,000,000, rates 0..1, `marketingPct` 0..100). Engine add-on blocks (`rfid`, `safetyWeather`,
+`sponsorsBooths`, `ticketBuild`, `wizard`, `ancillaryOverrides`, `preset` patch) are checked generically in the PoC
+(plain JSON objects, finite numbers, depth ≤ 6, ≤ 200 keys, strings ≤ 200 chars, forbidden `__proto__`); phase 1
+replaces that with one JSON Schema per add-on (`js/schema_lite.js` or `@cfworker/json-schema`).
 
-### 2.4 Storage
+#### 2.3.2 Run id scheme (one scheme everywhere)
 
-**D1** (new database `forecaster_engine`, or new tables next to `festival_calibration` — decision for review):
+- `run_id` = `"sim_" + crypto.randomUUID()` — unique per request, also for identical inputs. Used in D1
+  (`runs.run_id`), responses, sheets, the brief and PR comments.
+- `input_sha256` = SHA-256 (hex, 64 chars) of the **canonical JSON** of the normalized input: defaults filled in
+  (e.g. draws 2,000, seed 42, MC preset `base`, lineup `zero`), object keys sorted recursively, no whitespace.
+  Reordering keys gives the same hash (PoC verified).
+- `engine_version` = first 16 hex of SHA-256 over the bundled engine files + model JSONs (build time).
+- Same `input_sha256` + same `engine_version` ⇒ same numbers (seeded MC), so a cache lookup is a D1 query on
+  `(sim_domain, input_sha256, engine_version)`, but every run still gets its own `run_id`.
+- Every response also carries `sim_domain`, `kind`, `created_at`, `caller` (bot name from the token map) and
+  `master_budget_check` (simulate).
+
+#### 2.3.3 break_even_per_head band
+
+Per Monte Carlo draw `i`: `break_even_per_head_i = opexAdj_i / N_i` (adjusted operating expenses of that draw ÷
+attendance of that draw; draws with `N_i ≤ 0` are excluded). P10/P50/P90 use linear interpolation on the sorted
+values, `idx = (n−1)·q` — the exact definition in `scripts/lib/sim_node.js` `runScenario`, which
+`benchmark_mc.js` reports. The response includes these formulas under `monte_carlo.definitions`. PoC check at
+N=7888, 2,000 draws, seed 42: P10 140.8029, P50 157.8400, P90 178.6578 — identical to Node.
+
+### 2.4 Storage — D1 `simulations_db` (decided: new database)
+
+Full DDL: `poc/cloudflare-engine/schema/simulations_db.sql` (design only; checked with SQLite, not created in
+Cloudflare). Every table has `sim_domain` (`festival` | `polecon`).
 
 | Table | Key columns |
 |---|---|
-| `engine_versions` | engine_version, git sha, created_at, notes |
-| `snapshots` | snapshot_id, version, json, event_type, size_band, muse_grade, source_r2_key, status (active/superseded) |
-| `runs` | run_id, kind (simulate/eval/benchmark/sweep/fit), engine_version, input_json, input_sha256, caller, status, started_at, finished_at, cpu_ms |
-| `run_results` | run_id, key (snapshot/cell/field), metric, value, p10, p50, p90, in_band |
-| `baselines` | baseline_id, engine_version, grid_json, created_at, approved_by |
-| `suggestions` | suggestion_id, run_id, segment, param, current, suggested, ci_low, ci_high, confidence, status (proposed/accepted/rejected) |
-| `jobs` | job_id, kind, chunks_total, chunks_done, status |
+| `engine_versions` | sim_domain, engine_version, git_sha, created_at, notes |
+| `runs` | **run_id** (`sim_<uuid>`, PK), sim_domain, kind, **engine_version**, **input_sha256** (64 hex), input_json, caller, draws (1..20000), seed, status, created_at, finished_at, cpu_ms; index on (sim_domain, input_sha256, engine_version) |
+| `run_results` | run_id, sim_domain, key, metric (incl. `break_even_per_head`), value, p10, p50, p90, in_band |
+| `snapshots` | snapshot_id, version, sim_domain, json (inputs tagged sourced/assumed), event_type, size_band, muse_grade, assumed_share, status |
+| `baselines` | baseline_id, sim_domain, engine_version, grid_json, approved_by |
+| `suggestions` | suggestion_id, run_id, sim_domain, segment, param, current, suggested, ci_low, ci_high, confidence, status (proposed / auto_applicable / pending_review / accepted / rejected) |
+| `jobs` | job_id, sim_domain, kind, chunks_total, chunks_done, status |
+| `usage_daily` | day, caller, sim_domain, runs, draws — for the per-bot daily caps |
 
-**R2** bucket `forecaster-reports`: raw Muse/Meta AI report files (PDF/MD/JSON) as received, plus full run outputs
-that are too big for D1 rows (per-draw arrays are never stored by default; only bands). Keys like
-`muse/<run-date>/<event>/report.*` mirror the Drive folders.
+**R2** bucket `simulations-reports`: raw Muse/Meta AI report files as received, plus run outputs too big for D1 rows
+(per-draw arrays are never stored by default; only bands). No contact data: the master sheet with contacts stays
+private and is not copied to D1/R2; snapshots are validated against email/phone-like text.
 
-No contact data: snapshots are already validated against email/phone-like text; the master sheet with contacts
-stays private and is not copied to D1/R2.
+### 2.5 Scheduling — nightly
 
-### 2.5 Scheduling
-
-- **Cron Trigger** once a night, timed so results are ready before the nightly routine reads them (cron times are
-  UTC; e.g. 01:00 UTC = 7 PM CT): starts a **Workflow** `nightly-calibration`.
+- **Cron Trigger once a night** (calibration is nightly, not weekly), timed so results are ready before the nightly
+  routine reads them (cron times are UTC; e.g. 01:00 UTC = 7 PM CT): starts a **Workflow** `nightly-calibration`.
 - Workflow steps: (1) list snapshots changed since last run, (2) `snapshot/eval` per segment, (3) 48-cell
   `benchmark` vs current baseline, (4) `fit` per segment with enough snapshots, (5) write a run summary row that the
   nightly routine reads (Overview, Run log). Each step is retried independently.
-- **Queues** for fan-out of chunks (one message per benchmark cell or per fit candidate batch), consumer writes
-  partial results to D1. Queues need the Workers Paid plan.
-- The PR benchmark check can call `/api/benchmark` with `compare_to` instead of running Node in a worktree; the
-  Node scripts remain the fallback.
+- **Queues** for fan-out of chunks (one message per cell or fit batch). Queues need the Workers Paid plan.
+- During the ease-in (section 5) the Cron job runs **next to** the box scripts; both results are compared each night.
 
 ### 2.6 CPU time and chunking Monte Carlo
 
@@ -150,8 +223,8 @@ Measured locally in workerd: ~0.02 ms per draw (2,000 draws ≈ 40 ms, 20,000 �
 
 | Job | Draws | Estimated CPU |
 |---|---|---|
-| one `/api/simulate`, 2,000 draws | 2,000 | < 0.1 s |
-| one `/api/simulate`, 20,000 draws | 20,000 | < 0.5 s |
+| one `/v1/festival/simulate`, 2,000 draws | 2,000 | < 0.1 s |
+| one `/v1/festival/simulate`, 20,000 draws | 20,000 | < 0.5 s |
 | benchmark, 48 cells × 2,000 | 96,000 | ≈ 2–4 s (fits one request at default 30 s) |
 | snapshot eval, 50 snapshots × 2,000 | 100,000 | ≈ 2–5 s |
 | fit, 200 candidates × 20 snapshots × 2,000 | 8,000,000 | ≈ 3–4 min → chunk |
@@ -159,46 +232,64 @@ Measured locally in workerd: ~0.02 ms per draw (2,000 draws ≈ 40 ms, 20,000 �
 Chunking rule: split by **cell / snapshot / candidate**, not by draws inside one MC run, so each chunk is a
 complete seeded run and results stay reproducible. If one scenario ever needs more draws than fit in a request,
 split draws by seed offset (`seed + chunk * 1_000_003`), store per-chunk samples' summaries (sorted samples or
-t-digest) and merge percentiles. Keep the default 2,000 draws / fixed seeds so baselines stay comparable.
+t-digest) and merge percentiles. Keep the default 2,000 draws / fixed seeds so baselines stay comparable. Hard cap per request: 20,000 draws (400 above).
 
 ### 2.7 Auth for agent calls
 
-- The API is private. Agents send `Authorization: Bearer <token>`; tokens are **Worker secrets**
-  (`wrangler secret put`), one per agent (nightly routine, Muse importer, PR check) so each can be revoked.
-  Tokens are never written in chat, docs, the repo or sheets.
-- Read-only tokens for `GET` endpoints; write tokens for `POST /api/snapshot`. No endpoint lets an agent change
-  presets, baselines or engine code: `/api/fit` only writes **suggestions**.
-- Optional: Cloudflare Access service tokens in front of the Worker.
-- Rate limits per token; request size limit (e.g. 256 KB).
+- Private API. Every `/v1/*` call needs `Authorization: Bearer <token>`. Tokens are held in one Worker secret,
+  `SIM_TOKENS_JSON` = `{"<token>": {"bot": "<name>", "scopes": ["festival:read", …]}}`, set by Oscar with
+  `wrangler secret put`. Never in chat, docs, the repo or sheets. Local testing uses a gitignored `.dev.vars`
+  (template: `poc/cloudflare-engine/.dev.vars.example`, placeholders only).
+- Comparison is constant-time: the presented token and every configured token are hashed to SHA-256 digests and
+  compared with an XOR accumulator over all entries (no early exit). Tokens shorter than 24 characters and a
+  malformed secret are ignored (fail closed → 401).
+- Scopes: `festival:read` (reconcile, runs, segments), `festival:write` (simulate, snapshot, eval, benchmark,
+  sweep, fit — anything that creates a run), `polecon:read`, `polecon:write`. No scope lets a bot change presets,
+  baselines or engine code; `fit` only writes suggestions.
+- Per-bot daily caps (phase 2, `usage_daily`): runs/day and draws/day; ease-in defaults in section 5. Optional:
+  Cloudflare Rate Limiting binding per token, Cloudflare Access service tokens in front of the Worker.
 - The public UI keeps running fully in the browser; it does not need the private API.
+
+**Proposed token holders (decision for Oscar; Oscar creates the secrets himself):**
+
+| Bot | Scopes | Why |
+|---|---|---|
+| Nightly routine (Festival Forecaster Builder) | `festival:read`, `festival:write` | runs nightly eval/benchmark/simulate and writes the Run log |
+| PR benchmark check | `festival:read`, `festival:write` | runs the 48-cell grid for PRs (creates runs) |
+| Muse/Meta intake (snapshot importer) | `festival:write` | posts validated snapshots / decisions snapshots only |
+| 3rd brain (reviewer) | `festival:read` | reads runs and suggestions for review; cannot create runs |
+| Event | none at first | UI stays in the browser; add `festival:read` via service binding only if needed |
+| HR bot, other bots | none | no need |
+| Political-Economic Simulator | `polecon:*` later | only when that domain is built |
 
 ## 3. Agent contract
 
 1. **AI writes inputs, never numbers.** Agents may create snapshot.v1 JSON from reports (values copied from the
    source, with `confidence` and `source`), and choose scenarios. They never compute, adjust or round results.
-2. **Strict JSON in and out.** Schemas are published at `GET /api/schema/{name}`. Invalid input → `400` with a list
+2. **Strict JSON in and out.** Schemas are published at `GET /v1/{sim_domain}/schema/{name}`. Invalid input → `400` with a list
    of field errors; the agent fixes the input, it does not guess output.
 3. **Every number is traceable.** Every result has a `run_id`. Sheets, the brief, PR comments and chat summaries
-   quote `run_id` next to numbers (e.g. "MAPE 85.5% [run eval_2026-12-17_ab12]"). Any number without a run id is
+   quote `run_id` next to numbers (e.g. "MAPE 85.5% [run sim_7f3c…]"). Any number without a run id is
    treated as unverified.
 4. **Compact answers.** Default responses return summaries (per segment), not per-draw data, to save tokens.
    `?detail=full` is opt-in.
-5. **Suggestions are labelled.** `/api/fit` output is `status: proposed`; adopting it into presets is a normal
-   template/formula PR that still follows the approval rules.
+5. **Suggestions are labelled.** `/v1/festival/fit` output is `status: proposed`, then `auto_applicable` or
+   `pending_review` by the bounds rule in section 4; adopting it into presets is a normal template/formula PR.
 6. **Reports quote engine text.** The nightly routine copies the engine's summary fields into the Run log instead
    of recomputing them.
 
 Example:
 
 ```json
-POST /api/snapshot/eval
+POST /v1/festival/snapshot/eval
 {"snapshot_ids": ["bonnaroo-2025", "lovers-friends-2024"], "draws": 2000, "seed": 42}
 
 200 OK
 {
-  "run_id": "eval_2026-12-17T03:00Z_ab12",
+  "run_id": "sim_<uuid>",
+  "sim_domain": "festival",
   "engine_version": "4a412ed378d2778a",
-  "input_sha256": "…",
+  "input_sha256": "<64 hex chars>",
   "master_budget_check": {"pass": true, "G3": 1210666.57164, "K2": 168.0929563894523},
   "segments": [ {"segment": "<event type × size band>", "snapshots": "<n>", "fields": "<n>",
                  "mape": "<engine>", "median_ape": "<engine>", "in_band_share": "<engine>"} ],
@@ -214,8 +305,8 @@ simulator match real snapshots, without touching the Master Budget default at N=
 
 1. **Parameters.** A small, named set of multipliers applied on top of presets, e.g. per-department cost
    multipliers (talent, production, marketing, staff, site, misc, pre_production), ancillary revenue per head,
-   ticket blended-price uplift, MC band width (σ) per department. Each has bounds (e.g. 0.5–40×) and the default
-   1.0 reproduces today's engine exactly.
+   ticket blended-price uplift, MC band width (σ) per department. Search bounds are **[0.5, 2.0]**; the default
+   1.0 reproduces today's engine exactly (see 4.1 for what may be auto-applied).
 2. **Objective.** Weighted error over scored fields: median absolute percentage error + penalty for P10–P90
    coverage away from 80% + regularization toward 1.0 (prefer small changes). Weights by snapshot confidence and
    Muse grade (grade D snapshots count less).
@@ -227,20 +318,62 @@ simulator match real snapshots, without touching the Master Budget default at N=
    for adoption.
 5. **Output.** `suggestions` rows: parameter, current, suggested, confidence interval (bootstrap over snapshots),
    before/after MAPE and coverage, run_id. The AI reads them and writes the plain-language recommendation.
-6. **Adoption.** Accepted suggestions become a preset/template PR (approved category) — never an automatic write to
-   `presets_model.json`. Changing the fitting method itself is a core change.
+6. **Adoption.** Accepted suggestions become a preset/template PR — never a direct write to `presets_model.json`
+   from the Worker. Changing the fitting method or the bounds below is itself a core change.
 
-## 5. Rollout phases
+### 4.1 Fitted multiplier bounds (tightened)
 
-| Phase | Scope | Exit check |
-|---|---|---|
-| 0 | This concept + local PoC (done in this PR) | PoC returns exact 7888 numbers |
-| 1 | `forecaster-engine` Worker with `/api/simulate`, `/api/reconcile`, `/api/health`; parity test Node vs Worker in CI; deploy to a **staging** name only after review | 7888 exact; 48-cell grid within 1e-9 |
-| 2 | D1 tables, R2 reports, `/api/snapshot`, `/api/snapshot/eval`, `/api/runs/:id`; import existing snapshots | eval output equals `snapshot_eval.js` |
-| 3 | `/api/benchmark`, baselines, `/api/sweep`; PR check calls the API | benchmark diff equals `benchmark_mc.js --compare` |
-| 4 | Cron + Workflow nightly eval/benchmark; routine reads D1 summaries | nightly routine runs with fewer tokens, same numbers |
-| 5 | `/api/fit` suggestions + Register "suggestions" tab | suggestions reviewed by Oscar before any preset change |
-| 6 | Optional: UI uses server runs for heavy sweeps; public endpoints stay read-only and rate-limited | — |
+| Band | Rule |
+|---|---|
+| Search bounds | every multiplier searched within **[0.5, 2.0]** (default 1.0 = today's engine) |
+| Auto-apply band | suggested value within **[0.75, 1.35]** **and** segment has ≥ 4 snapshots, hold-out error improves, CI excludes 1.0, confidence ≠ low → status `auto_applicable`: may go into a template/formula PR under Oscar's standing approval for simple optimizations |
+| Outside the band (far from 1.0) | below 0.75 or above 1.35 → status `pending_review`; **never auto-applied**; listed for 3rd brain / Oscar review in the brief's core-change table |
+| Low confidence | any value, but < 4 snapshots or grade-D-only data → `proposed` (report only) |
+
+The Worker never writes `presets_model.json` itself. Changing these bands is a core change.
+
+### 4.2 Bayesian Monte Carlo path (~90% accuracy target)
+
+- Each parameter gets a **prior** centred on today's engine (multiplier 1.0, prior width from the current MC σ).
+- Each snapshot field is a likelihood term weighted by confidence and Muse grade; the posterior is sampled with
+  seeded importance sampling / simple MCMC in plain JS (no new dependency needed at first), chunked via Queues.
+- Output: posterior P10/P50/P90 per multiplier and per forecast metric; **accuracy target ≈ 90%** = share of
+  held-out actuals that fall inside the P10–P90 band and median absolute error ≤ 10% on fully sourced cases.
+- **Every input is tagged `sourced` or `assumed`** (snapshot field `input_status`; D1 `snapshots.assumed_share`).
+  Assumed values get wider priors, are listed in every result, and accuracy is reported separately for
+  all-sourced vs partly-assumed cases. Invented numbers are never presented as facts.
+
+### 4.3 Feedback into the festival simulator (daily optimization)
+
+Results flow back every day: nightly run → D1 `run_results` / `suggestions` → the nightly routine reads the summary
+(Overview, Run log, Register) → `auto_applicable` suggestions become preset/template PRs on the forecaster repo →
+the browser simulator ships them after the normal checks (reconcile 7888, 9 `verify_*`, 48-cell benchmark).
+`pending_review` items wait for 3rd brain / Oscar. The browser simulator and the Worker use the same `js/*.js`, so
+an adopted change shows up in both.
+
+### 4.4 Out of scope
+
+**OpenRouter** (or any external LLM router) is not part of this design and will not be added without Oscar's
+separate, explicit approval. LLMs never compute numbers here.
+
+## 5. Rollout phases — ease in slowly
+
+Oscar's rule: start small, stay well inside Cloudflare's daily caps, and run **alongside** the existing nightly box
+scripts (`snapshot_eval.js`, `benchmark_mc.js`, `verify_*`, `reconcile.py`) instead of replacing them. The box
+scripts stay the reference until the Worker has matched them for at least 14 nights in a row.
+
+| Phase | Scope | Draws / runs | Exit check |
+|---|---|---|---|
+| 0 | This concept + local PoC (PR #14) | local only | 7888 exact; auth/validation/limits tests pass |
+| 1 | `pjrny-simulations` with `/health`, `/v1/festival/reconcile`, `/v1/festival/simulate`; parity test Node vs Worker in CI; staging name only after review | 500–2,000 draws per run; ≤ 5 runs/day per bot | 7888 exact; grid within relative 1e-9 |
+| 2 | `simulations_db`, R2, snapshot + eval + runs; import existing snapshots | ≤ 2,000 draws; ≤ 10 runs/day per bot | eval equals `snapshot_eval.js` |
+| 3 | benchmark, baselines, sweep; PR check calls the API (Node stays fallback) | 48 cells × 2,000 = 96k draws per benchmark, ≤ 2/day | diff equals `benchmark_mc.js --compare` |
+| 4 | Cron + Workflow nightly, **side by side** with the box scripts; compare both every night | as phase 3 + nightly eval | 14 consecutive matching nights → Oscar decides whether the box job is retired |
+| 5 | fit suggestions + Bayesian calibration (4.2); suggestions tab in the Register | chunked via Queues | suggestions reviewed per 4.1 |
+| 6 | Optional: UI uses server runs for heavy sweeps; public endpoints read-only and rate-limited | — | — |
+
+Draw counts are raised only after a phase passes, never above 20,000 per request. Daily caps are well below the
+Workers Paid included amounts (10 M requests, 30 M CPU-ms per month) and D1 limits.
 
 ## 6. Cost estimate (Cloudflare pricing pages, checked 2026-12-16)
 
@@ -255,7 +388,9 @@ simulator match real snapshots, without touching the Master Budget default at N=
 | Workflows | 500k steps / month, then $0.80 / 100k; compute billed as Workers | ~5 steps × 30 nights | $0 |
 
 **Expected: $0 extra per month on top of the Workers Paid plan; a few dollars at most under heavy fitting.**
-Set a Workers spending limit as a guard. Free plan is not suitable (10 ms CPU).
+Guard: set Cloudflare **billing alerts** (usage-based billing notifications to Oscar's account email) at low
+thresholds (e.g. $1 and $5 above the plan), plus the in-Worker caps (20,000 draws/request, 64 KB body, runs/day and
+draws/day per bot). Free plan is not suitable (10 ms CPU).
 
 ## 7. Risks
 
@@ -268,10 +403,13 @@ Set a Workers spending limit as a guard. Free plan is not suitable (10 ms CPU).
 | R5 | Agents bypass the API and compute themselves | contract rule + run_id required next to numbers; review spots numbers without run ids |
 | R6 | Bad snapshots (grade D, estimates) drive fitting | confidence weights, minimum snapshot count, hold-out, suggestions never auto-applied |
 | R7 | Private data leaks into D1/R2 or public pages | snapshot validator rejects contacts; no master-sheet contacts copied; private API |
-| R8 | Token leakage | secrets only, per-agent tokens, rotation |
-| R9 | Ownership overlap with Event's Worker | decide separate Worker vs routes with Event; service binding if needed |
-| R10 | Cost surprises | spending limit, compact outputs, caps on draws and candidates |
+| R8 | Token leakage | secrets only (`SIM_TOKENS_JSON`), per-bot tokens with scopes, constant-time compare, rotation; `.dev.vars` gitignored |
+| R9 | Ownership overlap with Event's Worker | decided: separate `pjrny-simulations` Worker; Event's Worker untouched; optional service binding later |
+| R10 | Cost surprises | Cloudflare **billing alerts** (usage-based billing notifications, not a hard cap) + in-Worker caps: 20,000 draws/request, 64 KB body, runs/day and draws/day per bot, compact outputs |
 | R11 | Overfitting to 50k+ only | segment suggestions only where data exists; other segments unchanged |
+| R12 | Abuse / bad input | bearer auth on all `/v1/*`, strict schema (unknown fields, NaN/Infinity, ranges → 400), 413 over 64 KB, generic 500 |
+| R13 | Fitted multipliers drift far from 1.0 | auto-apply only within [0.75, 1.35] plus confidence gates; everything else `pending_review` |
+| R14 | Assumed inputs mistaken for facts | every input tagged `sourced`/`assumed`; accuracy reported separately for fully-sourced cases |
 
 ## 8. Optimization / calculation tools (suggestions only — nothing installed)
 
@@ -301,14 +439,23 @@ validated.
 
 ## 9. Proof of concept
 
-`poc/cloudflare-engine/` — local `wrangler dev` only, not deployed. It bundles the unchanged engine files and
-exposes `/api/health`, `/api/reconcile`, `/api/simulate`. Result on main 8de7ec5: reconcile PASS, N=7888
-G3 = 1,210,666.57164 and K2 = 168.0929563894523 (same as Node); plain scenarios bit-identical to Node; 48-cell grid
-within 7.3e-16 relative. Details in its README.
+`poc/cloudflare-engine/` — local `wrangler dev --local` only, not deployed. It bundles the unchanged engine files and
+exposes `GET /health`, `POST /v1/festival/reconcile`, `POST /v1/festival/simulate` and the reserved `/v1/polecon/*`
+(501), with bearer auth, strict validation, the 64 KB / 20,000-draw limits, the run id scheme and the
+`break_even_per_head` band. Revision 2 results (Dec 16, wrangler 4.175.0): every check in its README passes; N=7888
+G3 = 1,210,666.57164, K2 = 168.0929563894523 (same as Node); all MC bands incl. break_even_per_head identical to
+`scripts/lib/sim_node.js` within relative 1e-9. Details in its README.
 
-## 10. Decisions needed
+## 10. Decisions
 
-1. 3rd brain review of this core change (go / no-go for phase 1).
-2. Separate `forecaster-engine` Worker vs routes on Event's Worker; new D1 database vs tables beside `festival_calibration`.
-3. Which agents get tokens (nightly routine, Muse importer, PR check), created as Worker secrets by Oscar.
-4. Whether the nightly Cloudflare job replaces the box scripts or runs next to them during transition.
+Decided (Dec 16): separate Worker `pjrny-simulations` with its own D1 `simulations_db`; general Simulations naming
+with `festival` + reserved `polecon`; ease-in alongside the nightly box scripts; Bayesian MC with sourced/assumed
+tags; nightly cadence; no OpenRouter.
+
+Still open:
+
+1. 3rd brain re-review of revision 2 (go / no-go for phase 1).
+2. Which bots get tokens — proposal in 2.7; Oscar creates the secrets.
+3. Approval to create `simulations_db` and deploy phase 1 to a staging name (not done in this PR).
+4. The benchmark replication loop (per-festival decisions snapshots and a standard Muse/Meta intake Excel template
+   with a GitHub drop folder) is planned as a separate PR that feeds `/v1/festival/snapshot` and the nightly batch.

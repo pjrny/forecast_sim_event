@@ -1,7 +1,12 @@
 {
-  // PROOF OF CONCEPT — local "wrangler dev" only. Do not deploy.
-  "name": "forecaster-engine-poc",
+  // PROOF OF CONCEPT — local "wrangler dev --local" only. Do not deploy.
+  // Target design: Worker "pjrny-simulations" (general Simulations engine; festival now, polecon later)
+  // with its own D1 database "simulations_db" (schema: schema/simulations_db.sql), separate from festival_calibration.
+  "name": "pjrny-simulations-poc",
   "main": "dist/worker.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": false
+  // Phase 2 (after review), NOT enabled in the PoC:
+  // "d1_databases": [{ "binding": "SIMULATIONS_DB", "database_name": "simulations_db", "database_id": "<created by Oscar>" }]
+  // Secrets (wrangler secret put, never in this file): SIM_TOKENS_JSON
 }
