@@ -1,0 +1,81 @@
+{
+  "schema": "snapshot.v1",
+  "id": "south-star-2024",
+  "event": {
+    "name": "South Star Music Festival",
+    "year": 2024,
+    "edition": "inaugural edition; scheduled 2 days (Sep 28-29, 2024), Day 2 (Sep 29) cancelled due to Hurricane Helene grounds saturation",
+    "city": "Huntsville",
+    "state": "AL",
+    "country": "US"
+  },
+  "source": {
+    "name": "Muse AI daily festival-history run: South Star Music Festival 2024 (inputs, budget, monte_carlo, cost_lens, report, log)",
+    "url": "",
+    "muse_report_date": "2026-12-19",
+    "muse_report_folder": "2026-12-19_south_star_2024",
+    "retrieved": "2026-12-19"
+  },
+  "event_type": "city",
+  "attendance": {
+    "value": 26000,
+    "basis": "estimated",
+    "confidence": "low"
+  },
+  "show_days": 2,
+  "camping": false,
+  "talent_tier": "major-headliner",
+  "headliners": [
+    {
+      "name": "Gwen Stefani",
+      "tier": "major-headliner"
+    },
+    {
+      "name": "Shinedown",
+      "tier": "major-headliner"
+    },
+    {
+      "name": "blink-182",
+      "tier": "major-headliner"
+    },
+    {
+      "name": "Beck",
+      "tier": "major-headliner"
+    }
+  ],
+  "ticket_prices": {
+    "ga": 224,
+    "ga_plus": 339,
+    "vip": 649,
+    "platinum": 1395,
+    "blended_effective": 246.5,
+    "currency": "USD"
+  },
+  "budget": {
+    "confidence": "low",
+    "departments": {
+      "talent": 3900000,
+      "production": 1700000,
+      "site": 1150000,
+      "marketing": 650000,
+      "staff": 550000,
+      "ticketing": 320450,
+      "misc": 500000
+    },
+    "total_expenses": 9170450,
+    "notes": "If-held planning budget at 26,000 unique, ALL ESTIMATED (Muse mode values; Triangular ranges: talent 3.1-4.9M, production 1.35-2.15M, site 0.85-1.55M, marketing 0.48-0.88M, staff 0.42-0.72M, safety 0.29-0.54M, other 0.36-0.68M, ticketing 3-7% of ticket revenue). Talent split out of production (no double count). safety $400,000 included in total_expenses ($9,170,450) but not mapped to a snapshot department (no safety department in schema); other $500,000 mapped to misc; ticketing = 5% of base ticket revenue $6,409,000. Report: Grade D exploratory, do NOT tune defaults."
+  },
+  "revenue": {
+    "confidence": "low",
+    "gross": 7709000,
+    "by_stream": {
+      "tickets": 6409000,
+      "ancillary": 1300000
+    }
+  },
+  "completeness": {
+    "level": "partial",
+    "note": "Muse completeness: Identity 93%, P&L 36%, Grade D exploratory only. Revenue and budget are the hypothetical if-held base case (26k unique x $246.50 blended + $50/unique ancillary); Day 2 (Sep 29) was cancelled due to Hurricane Helene ground saturation, so no outcome block is scored."
+  },
+  "notes": "Inaugural edition, scheduled Sep 28-29, 2024 at John Hunt Park, Huntsville, AL; promoter C3 Presents; 2 stages, 20 artists, no camping (mapped to event_type 'city' with show_days=2, camping=false). Saturday Sep 28 held (Gwen Stefani, Shinedown, Tom Morello replacing Jane's Addiction, TLC, Juvenile; Day 1 crowd ~16k EST audit); Sunday Sep 29 cancelled after city co-inspection deemed grounds unsafe from Hurricane Helene saturation (blink-182, Beck, Sublime, Goo Goo Dolls, Ludacris, Big Boi, Jimmy Eat World). Refund policy HARD (Front Gate): Sunday 1-Day full refund, 2-Day pass 50% refund. Scale: city expected 20-25k attending (HARD ambiguous), leaders 21k/day EST projection, unique sold Tri(22,000 / 26,000 / 31,000) EST model N, turnstile if-held 42,000 EST. Face tiers HARD: 2-Day GA $224, GA+ $339, VIP $649, Platinum $1,395; 1-Day GA $139, GA+ $259, VIP $459, Platinum $925; blended Tri($220/$246.50/$275) EST; ancillary per unique Tri($35/$50/$68) EST. Regional impact $24.1M EST (economic activity, not promoter revenue). Muse base case if-held: net -$1,461,450, break-even ticket $302.71, break-even unique 31,143. Actual partial base: refund $3,204,500, Day 1 ancillary $608,000, sunk $7,886,928, net -$4,074,428. Muse Monte Carlo (20,000 draws, seed 20261219): if-held mean net -$1,520,881 (P10 -$2,521,414 / P50 -$1,533,946 / P90 -$506,036), P(profit) 2.64%, break-even ticket mean $306.63, break-even unique mean 31,715; actual partial mean net -$4,151,766 (P10 -$4.82M / P90 -$3.48M, refund mean $3.25M, sunk mean $8.04M). Sensitivity: unique +0.685, talent -0.479, blended +0.371, ancillary +0.232, production -0.213, site -0.198. Primary lens: Cancellation. RFID not stated; insurance unknown DEFAULT. Patronjourney.com/event checked 2026-12-19: not listed. Report: Grade D exploratory, do NOT tune simulator defaults."
+}
