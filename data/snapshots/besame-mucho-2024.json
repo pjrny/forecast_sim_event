@@ -1,0 +1,84 @@
+{
+  "schema": "snapshot.v1",
+  "id": "besame-mucho-2024",
+  "event": {
+    "name": "Besame Mucho Los Angeles",
+    "year": 2024,
+    "edition": "3rd Los Angeles edition (single day); cancelled 2024-11-25, 26 days before show",
+    "city": "Los Angeles",
+    "state": "CA",
+    "country": "US"
+  },
+  "source": {
+    "name": "Muse AI daily festival-history run: Besame Mucho Los Angeles 2024 (inputs, budget, monte_carlo, cost_lens, report, log)",
+    "url": "",
+    "muse_report_date": "2026-12-18",
+    "muse_report_folder": "2026-12-18_besame_mucho_2024",
+    "retrieved": "2026-12-19"
+  },
+  "event_type": "city",
+  "attendance": {
+    "value": 45000,
+    "basis": "estimated",
+    "confidence": "low"
+  },
+  "show_days": 1,
+  "camping": false,
+  "talent_tier": "major-headliner",
+  "headliners": [
+    {
+      "name": "Shakira",
+      "tier": "major-headliner"
+    },
+    {
+      "name": "Enrique Iglesias",
+      "tier": "major-headliner"
+    },
+    {
+      "name": "Pitbull",
+      "tier": "major-headliner"
+    },
+    {
+      "name": "Los Tigres Del Norte",
+      "tier": "major-headliner"
+    },
+    {
+      "name": "Banda MS",
+      "tier": "major-headliner"
+    }
+  ],
+  "ticket_prices": {
+    "ga": 345,
+    "ga_plus": 645,
+    "vip": 745,
+    "blended_effective": 425,
+    "currency": "USD"
+  },
+  "budget": {
+    "confidence": "low",
+    "departments": {
+      "talent": 13500000,
+      "production": 3600000,
+      "site": 2400000,
+      "marketing": 1700000,
+      "staff": 1200000,
+      "ticketing": 956250,
+      "misc": 1100000
+    },
+    "total_expenses": 25406250,
+    "notes": "If-held planning budget at 45,000 unique, ALL ESTIMATED (Muse mode values; Triangular ranges: talent 10.5-17M, production 2.8-4.6M, site_venue 1.8-3.2M, marketing 1.2-2.3M, staff_ops 0.9-1.6M, safety_medical 0.7-1.3M, other_insurance 0.8-1.5M, ticketing 3-7% of ticket revenue). Talent split out of production (no double count). safety_medical $950,000 included in total_expenses ($25,406,250) but not mapped to a snapshot department (no safety department in schema); other_insurance $1,100,000 mapped to misc; ticketing = 5% of base ticket revenue $19,125,000. Report: Grade D exploratory, do NOT tune defaults."
+  },
+  "revenue": {
+    "confidence": "low",
+    "gross": 21600000,
+    "by_stream": {
+      "tickets": 19125000,
+      "ancillary": 2475000
+    }
+  },
+  "completeness": {
+    "level": "partial",
+    "note": "Muse completeness: Identity 94%, P&L 39%, Grade D exploratory only. Revenue and budget are the hypothetical if-held base case (45k x $425 blended + $55/head ancillary); the event was cancelled Nov 25, 2024 (26 days before show), so no outcome block is scored."
+  },
+  "notes": "3rd Los Angeles edition, scheduled Sat Dec 21, 2024 at Dodger Stadium parking lots, Los Angeles, CA; organizer Live Nation; 4 stages (Beso, Pop, Clasicas, Banda), 65+ artists (HARD). Announced 2024-05-21, presale 2024-05-24 ($19.99 layaway down), cancelled 2024-11-25 (26 days out, 'circumstances beyond our control'; tickets still available at cancellation HARD). Face tiers HARD: GA $345 (later $435 reported 2024-11-25), GA+ $645, VIP $745, Platinum $1,045-$1,275 (conflicting reports). Attendance if-held ESTIMATED Tri(35,000 / 45,000 / 55,000); sold-at-cancel scenario Tri(18,000 / 28,000 / 38,000) EST. Blended ticket $425 Tri($390/$425/$465) EST; ancillary $55/head Tri($35/$55/$80) EST. Muse base case if-held: net -$3,806,250, break-even ticket $514.04, break-even attendance 53,297. Muse Monte Carlo (20,000 draws, seed 20241221): if-held mean net -$4,102,794, P10 -$7,315,877 / P50 -$4,113,257 / P90 -$859,843, P(profit) 5.2%, break-even ticket mean $527.30, break-even attendance mean 53,943. Actual cancelled B sunk loss mean $11,778,695 (P10 $10.34M / P90 $13.29M); refund face scenario mean $11.98M. Sensitivity: attendance +0.753, talent -0.531, price +0.253, ancillary +0.165, production -0.151. Primary lens: Marketing. RFID not stated. Patronjourney.com/event checked 2026-12-18: not listed. Report: exploratory only, do NOT tune simulator defaults."
+}
