@@ -1,0 +1,60 @@
+{
+  "schema": "snapshot.v1",
+  "id": "blue-ridge-rock-festival-2023",
+  "event": {
+    "name": "Blue Ridge Rock Festival",
+    "year": 2023,
+    "edition": "4 days scheduled (Sep 7-10, 2023) at Virginia International Raceway; 1.5 days held (Thu weather evacuation, Sat-Sun cancelled); 11,800 camping sites, 4 stages, 150+ artists",
+    "city": "Alton",
+    "state": "VA",
+    "country": "US"
+  },
+  "source": {
+    "name": "Muse AI daily festival-history run: Blue Ridge Rock Festival 2023 (inputs.json, budget.json, monte_carlo.json, cost_lens.json, log.md; note report.md & cost_lens.md in Drive folder were South Star 2024 carryover)",
+    "url": "",
+    "muse_report_date": "2026-12-20",
+    "muse_report_folder": "2026-12-20_blue_ridge_rock_festival_2023",
+    "retrieved": "2026-12-20"
+  },
+  "event_type": "camping",
+  "attendance": {
+    "value": 52000,
+    "basis": "estimated",
+    "confidence": "low"
+  },
+  "show_days": 4,
+  "camping": true,
+  "talent_tier": "major-headliner",
+  "ticket_prices": {
+    "ga": 175,
+    "blended_effective": 240,
+    "currency": "USD"
+  },
+  "budget": {
+    "confidence": "low",
+    "departments": {
+      "talent": 7500000,
+      "production": 3400000,
+      "site": 3000000,
+      "marketing": 1100000,
+      "staff": 1500000,
+      "ticketing": 624000,
+      "misc": 1000000
+    },
+    "total_expenses": 19424000,
+    "notes": "If-held planning budget at 52,000 unique, ALL ESTIMATED (Muse mode values; Triangular $M: talent 6/7.5/9.5, production ex-talent 2.6/3.4/4.4, site 2.2/3.0/4.0, marketing 0.8/1.1/1.5, staff 1.1/1.5/2.0, safety 0.9/1.3/1.8, other 0.7/1.0/1.4). Talent inside Production in real P&L, split out here to same total. safety $1,300,000 included in total_expenses ($19,424,000) but not mapped to a snapshot department (no safety department in schema); other $1,000,000 mapped to misc; ticketing $624,000 = 5% of base ticket revenue $12,480,000. Report: Grade D exploratory, do NOT tune defaults."
+  },
+  "revenue": {
+    "confidence": "low",
+    "gross": 17420000,
+    "by_stream": {
+      "tickets": 12480000,
+      "ancillary": 4940000
+    }
+  },
+  "completeness": {
+    "level": "partial",
+    "note": "Muse completeness: Identity 94%, P&L 38%, Grade D exploratory only. Revenue and budget are the hypothetical if-held base case (52k unique x $240 blended + $95/unique ancillary; net -$2.004M); only 1.5 of 4 days were held (Thu weather evacuation, Sat-Sun cancelled, actual partial net -$6.773M base / -$7.025M MC mean, sunk $14.989M, 50% refund face $6.24M), so no outcome block is scored. Drive folder anomaly: report.md and cost_lens.md held South Star 2024 carryover text; snapshot built strictly from Blue Ridge 2023 JSONs + log.md."
+  },
+  "notes": "GA tiers $175-$289.99 HARD; blended Tri($210, $240, $275) EST; ancillary Tri($70, $95, $125) EST; attendance Tri(45k, 52k, 60k) EST. MC (20,000 draws, seed 20261220): if-held net mean -$2.214M, P10 -$4.303M, P50 -$2.229M, P90 -$0.096M, P(profit) 8.99%; break-even ticket mean $285.19, break-even attendance mean 59,294. Checked patronjourney.com/event Dec 20, 2026: not listed."
+}
