@@ -1,0 +1,98 @@
+{
+  "schema": "snapshot.v1",
+  "id": "portola-2024",
+  "event": {
+    "name": "Portola Music Festival",
+    "year": 2024,
+    "edition": "3rd edition, 2 days (Sep 28-29, 2024) at Pier 80, San Francisco, 60-acre cargo pier; electronic, 21+, no camping; 4 stages (Pier/Warehouse/Crane/Ship Tent), 61 artists reported; first sellout; held both days",
+    "city": "San Francisco",
+    "state": "CA",
+    "country": "US"
+  },
+  "source": {
+    "name": "Muse AI daily festival-history run: Portola Music Festival 2024 (inputs.json, budget.json, monte_carlo.json, cost_lens.json, cost_lens.md, report.md, method_run.json, method_run.md, log.md)",
+    "url": "",
+    "muse_report_date": "2026-12-22",
+    "muse_report_folder": "2026-12-22_portola_2024",
+    "retrieved": "2026-12-22"
+  },
+  "event_type": "city",
+  "attendance": {
+    "value": 55000,
+    "basis": "estimated",
+    "confidence": "low"
+  },
+  "show_days": 2,
+  "camping": false,
+  "talent_tier": "major-headliner",
+  "headliners": [
+    {
+      "name": "Rufus Du Sol",
+      "tier": "major-headliner"
+    },
+    {
+      "name": "Justice",
+      "tier": "major-headliner"
+    },
+    {
+      "name": "Disclosure",
+      "tier": "major-headliner"
+    },
+    {
+      "name": "Fisher",
+      "tier": "major-headliner"
+    },
+    {
+      "name": "Gesaffelstein",
+      "tier": "major-headliner"
+    },
+    {
+      "name": "Jamie xx",
+      "tier": "major-headliner"
+    },
+    {
+      "name": "Four Tet",
+      "tier": "major-headliner"
+    },
+    {
+      "name": "M.I.A.",
+      "tier": "major-headliner"
+    }
+  ],
+  "ticket_prices": {
+    "ga": 359.95,
+    "vip": 599.95,
+    "day_pass": 239.95,
+    "day_pass_vip": 359.95,
+    "blended_effective": 348,
+    "currency": "USD"
+  },
+  "budget": {
+    "confidence": "low",
+    "departments": {
+      "talent": 8500000,
+      "production": 3600000,
+      "site": 2500000,
+      "marketing": 1150000,
+      "staff": 1400000,
+      "ticketing": 800000,
+      "pre_production": 800000,
+      "misc": 700000
+    },
+    "total_expenses": 20450000,
+    "notes": "Base-case planning budget at 55,000 unique, ALL ESTIMATED (Muse mode values; Triangular $M: talent 6.8/8.5/10.8, production ex-talent 2.8/3.6/4.8, site 1.9/2.5/3.4, marketing 0.8/1.15/1.6, staff 1.0/1.4/1.9, safety 0.7/1.0/1.4, ticketing 0.55/0.8/1.1, preproduction 0.55/0.8/1.1, misc 0.45/0.7/1.0). Talent split out of production to the same total (no double count). safety $1,000,000 included in total_expenses ($20,450,000) but not mapped to a snapshot department (no safety department in schema); preproduction mapped to pre_production. Report: Grade D exploratory, do NOT tune defaults."
+  },
+  "revenue": {
+    "confidence": "low",
+    "gross": 23815000,
+    "by_stream": {
+      "tickets": 19140000,
+      "ancillary": 4675000
+    }
+  },
+  "completeness": {
+    "level": "partial",
+    "note": "Muse completeness: Identity 96%, P&L HARD 19%, Grade D exploratory only. Revenue and budget are the Muse base case (55k unique EST x $348 blended EST + $85/unique ancillary EST; base net +$3,365,000), all estimated; the event was held and sold out but no actual P&L is published, so no outcome block is scored."
+  },
+  "notes": "3rd edition, Sep 28-29, 2024, Pier 80 San Francisco CA, organizer Goldenvoice + Non Plus Ultra; on site Sep 19-Oct 2 (pier conversion); on sale May 17, 2024. Scale: 42,000 Sat + 42,000 Sun HARD (SF Port recap) = 84,000 attendee-days; capacity ~45,000/day EST; unique attendance Tri(48,000 / 55,000 / 63,000) ESTIMATED derived from pass mix (used as N). Face tiers + fees HARD: 2-day GA $359.95, 1-day GA $239.95, 2-day VIP $599.95, 1-day VIP $359.95; blended Tri($320 / $348 / $380) EST; ancillary per unique Tri($60 / $85 / $115) EST (kept as unscored stream 'ancillary'); sponsorship excluded (not published). Headliner fee ranges EST only (no public guarantees), not recorded per act. Base: revenue $23,815,000, cost $20,450,000, net +$3,365,000, break-even ticket $286.82, break-even unique 47,229. Muse Monte Carlo (20,000 draws, seed 20240928, independent Triangular): net mean +$3,074,261, median +$3,049,969, P10 +$606,877, P90 +$5,577,751, P(profit) 94.7%; break-even ticket mean $295 (P10 $257 / P90 $335); break-even unique mean 48,334 (P10 44,502 / P90 52,303). Sensitivity: attendance +0.69, talent -0.43, blended +0.36, ancillary +0.33, production -0.21, site -0.18. Cancellation scenarios simulated only (event held): sunk A mean $2.34M, B mean $10.27M, refund face B mean $19.33M, C mid-show mean $17.81M. Method lock W407 OSDT depth-2 tree: attendance_unique<=55,000, left talent<=$8.9M, right attendance_unique<=58,000, R2 fidelity 0.443 (vs depth-1 0.311); fidelity to MC, not accuracy. Flaw flag: independence of unique/blended/ancillary overstates attendance effect. Safety/weather: cool 63-67F HARD, noise 224 complaints; no parking, BART shuttles. Primary lens: Production Costs. RFID not stated. Patronjourney.com/event checked 2026-12-22: not listed. Report: Grade D exploratory, do NOT tune simulator defaults."
+}
