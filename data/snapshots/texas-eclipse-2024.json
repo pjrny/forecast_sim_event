@@ -1,0 +1,60 @@
+{
+  "schema": "snapshot.v1",
+  "id": "texas-eclipse-2024",
+  "event": {
+    "name": "Texas Eclipse Festival",
+    "year": 2024,
+    "edition": "first/one-time edition, planned Apr 5-9, 2024 at Reveille Peak Ranch, Burnet TX; camping; remainder cancelled Mon Apr 8 (severe weather); permit capacity 40,000 (not attendance)",
+    "city": "Burnet",
+    "state": "TX",
+    "country": "US"
+  },
+  "source": {
+    "name": "Muse AI daily festival-history run: Texas Eclipse 2024 (inputs.json, budget.json, monte_carlo.json, cost_lens.json, cost_lens.md, report.md, method_run.json, method_run.md, log.md)",
+    "url": "",
+    "muse_report_date": "2026-12-23",
+    "muse_report_folder": "2026-12-23_texas-eclipse_2024",
+    "retrieved": "2026-12-23"
+  },
+  "event_type": "camping",
+  "attendance": {
+    "value": 33000,
+    "basis": "estimated",
+    "confidence": "low"
+  },
+  "show_days": 5,
+  "camping": true,
+  "talent_tier": "unknown",
+  "ticket_prices": {
+    "blended_effective": 340,
+    "currency": "USD"
+  },
+  "budget": {
+    "confidence": "low",
+    "departments": {
+      "talent": 3200000,
+      "production": 2600000,
+      "site": 2000000,
+      "marketing": 550000,
+      "staff": 1000000,
+      "ticketing": 500000,
+      "pre_production": 600000,
+      "misc": 650000
+    },
+    "total_expenses": 12000000,
+    "notes": "If-held planning budget at 33,000 unique, ALL ESTIMATED (Muse mode values; Triangular: talent 2.2M/3.2M/4.5M, production 1.8M/2.6M/3.6M, site 1.4M/2.0M/2.8M, marketing 350k/550k/850k, staff 700k/1M/1.4M, safety 600k/900k/1.3M, ticketing 350k/500k/700k, preproduction 400k/600k/900k, misc 400k/650k/1M). Talent split out, not double counted. safety $900,000 included in total_expenses ($12,000,000) but not mapped to a snapshot department (no safety department in schema); preproduction mapped to pre_production. Report: Grade D exploratory, do NOT tune defaults."
+  },
+  "revenue": {
+    "confidence": "low",
+    "gross": 13695000,
+    "by_stream": {
+      "tickets": 11220000,
+      "ancillary": 2475000
+    }
+  },
+  "completeness": {
+    "level": "partial",
+    "note": "Muse completeness: Identity 96%, P&L weighted HARD 15%, Grade D exploratory only. Revenue and budget are the Muse if-held base case (33k unique EST x $340 blended EST + $75/unique ancillary EST; base net if-held +$1,695,000); remainder of the event was cancelled Mon Apr 8 due to severe weather, actual refunds 25%/33%/50% of face for 4-/3-/2-day passes (weighted scenario 29.9% = $3,354,780 at mode), organizers stated a significant financial loss; no actual P&L published, so no outcome block is scored."
+  },
+  "notes": "First/one-time edition planned Apr 5-9, 2024 (show_days 5 = planned span), Reveille Peak Ranch, Burnet TX, camping; promoters Disco Donnie Presents and Probably Nothing. Remainder cancelled Mon Apr 8 (severe weather; county/NWS decision per cost lens). Permit capacity 40,000 HARD, not attendance. Unique attendance Tri(28,000 / 33,000 / 38,000) ESTIMATED (used as N). Ticket tiers HARD $199-$649; blended Tri($280 / $340 / $410) ESTIMATED (no single GA face price recorded); ancillary per unique Tri($40 / $75 / $120) ESTIMATED (kept as unscored stream 'ancillary'). On sale Jun 15, 2023 (before lineup); lineup announcements Oct 17, Nov 16, Dec 6, 2023; the total solar eclipse was the headliner (one-time scarcity); 6-7 stages. Base if-held: revenue $13,695,000, cost $12,000,000, net +$1,695,000, break-even ticket $288.64, break-even unique 28,916. Muse Monte Carlo (20,000 draws, seed 20240408, independent Triangular flagged): net mean +$1,498,337, sd $1,520,321, P10 -$432,540, P50 +$1,461,939, P90 +$3,496,328, P(profit if-held) 83.5%; break-even ticket P10 $253 / P50 $299 / P90 $346; break-even attendance P10 26,120 / P50 29,502 / P90 33,298. Sensitivity: blended +0.57, attendance +0.56, ancillary +0.35, talent -0.30, production -0.26, site -0.18. Cancellation C refund scenario weighted 25/33/50% = $3,354,780. Method lock W407 OSDT depth-2 tree: attendance_unique<=33,000, left blended_ticket<=350, right blended_ticket<=345, R2 fidelity 0.432 (depth-1 0.217); bootstrap root attendance 27/50, blended 23/50, flag under 60% (root unstable); fidelity to MC, not accuracy. Primary lens: Marketing (marketing mode $550k EST, CPA $16.67). RFID not stated. Talent tier not stated (unknown). Patronjourney.com/event checked 2026-12-23: not listed. Report: Grade D exploratory, do NOT tune simulator defaults."
+}
