@@ -1,0 +1,5 @@
+# Local testing only. Copy to .dev.vars (gitignored) and replace the placeholders with random values,
+# e.g.  node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+# NEVER commit .dev.vars. In Cloudflare the same JSON is a Worker secret:  wrangler secret put SIM_TOKENS_JSON
+# Tokens shorter than 24 characters are ignored (fail closed).
+SIM_TOKENS_JSON='{"REPLACE_WITH_RANDOM_TOKEN_nightly_routine_xxxxxxxx":{"bot":"nightly-routine","scopes":["festival:read","festival:write"]},"REPLACE_WITH_RANDOM_TOKEN_pr_check_xxxxxxxxxxxxxxx":{"bot":"pr-check","scopes":["festival:read"]},"REPLACE_WITH_RANDOM_TOKEN_polecon_test_xxxxxxxxxxx":{"bot":"polecon-test","scopes":["polecon:write"]}}'
