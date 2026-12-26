@@ -1,0 +1,84 @@
+{
+  "schema": "snapshot.v1",
+  "id": "sand-in-my-boots-2025",
+  "event": {
+    "name": "Sand In My Boots",
+    "year": 2025,
+    "edition": "inaugural edition, 3 days (May 16-18, 2025) on the Gulf Shores public beach (Hangout site), 101 East Beach Blvd, Gulf Shores, AL; no camping, 2 main stages plus Malibu Oasis; curated by Morgan Wallen with AEG Presents; sold out, held",
+    "city": "Gulf Shores",
+    "state": "AL",
+    "country": "US"
+  },
+  "source": {
+    "name": "Muse AI daily festival-history run: Sand In My Boots 2025 (inputs.json, budget.json, monte_carlo.json, cost_lens.json, cost_lens.md, report.md, method_run.json, method_run.md, log.md)",
+    "url": "",
+    "muse_report_date": "2026-12-25",
+    "muse_report_folder": "2026-12-25_sand-in-my-boots_2025",
+    "retrieved": "2026-12-25"
+  },
+  "event_type": "city",
+  "attendance": {
+    "value": 40000,
+    "basis": "estimated",
+    "confidence": "low"
+  },
+  "show_days": 3,
+  "camping": false,
+  "talent_tier": "major-headliner",
+  "headliners": [
+    {
+      "name": "Morgan Wallen",
+      "tier": "major-headliner"
+    },
+    {
+      "name": "Post Malone",
+      "tier": "major-headliner"
+    },
+    {
+      "name": "Brooks & Dunn",
+      "tier": "major-headliner"
+    },
+    {
+      "name": "HARDY",
+      "tier": "major-headliner"
+    }
+  ],
+  "ticket_prices": {
+    "ga": 399,
+    "ga_top_tier": 549,
+    "party_pit": 899,
+    "vip": 1699,
+    "super_vip": 2499,
+    "premium_cabana_up_to": 5000,
+    "blended_effective": 620,
+    "currency": "USD"
+  },
+  "budget": {
+    "confidence": "low",
+    "departments": {
+      "talent": 12000000,
+      "production": 4200000,
+      "site": 3200000,
+      "marketing": 1100000,
+      "staff": 2200000,
+      "ticketing": 1300000,
+      "pre_production": 1000000,
+      "misc": 1100000
+    },
+    "total_expenses": 28100000,
+    "notes": "Base-case planning budget at 40,000 unique, ALL ESTIMATED (Muse mode values; Triangular $M: talent 9/12/16, production 3.2/4.2/5.6, site 2.4/3.2/4.4, marketing 0.7/1.1/1.7, staff 1.6/2.2/3.0, safety_medical_security 1.4/2.0/2.9, ticketing 0.9/1.3/1.9, preproduction 0.7/1.0/1.5, misc 0.7/1.1/1.7). Talent split out for schema, not double counted vs production. safety_medical_security $2,000,000 included in total_expenses ($28,100,000) but not mapped to a snapshot department (no safety department in schema); preproduction mapped to pre_production. Report: Grade D exploratory, do NOT tune defaults."
+  },
+  "revenue": {
+    "confidence": "low",
+    "gross": 28600000,
+    "by_stream": {
+      "tickets": 24800000,
+      "ancillary": 3800000
+    }
+  },
+  "completeness": {
+    "level": "partial",
+    "note": "Muse completeness: Identity 98%, P&L weighted HARD 22%, Grade D exploratory only. Revenue and budget are the Muse base case (40k unique EST x $620 blended EST + $95/unique ancillary EST; base net +$500,000), all estimated; the event was held and sold out but no actual P&L is published, so no outcome block is scored."
+  },
+  "notes": "Inaugural edition, May 16-18, 2025, Gulf Shores public beach (Hangout site), Gulf Shores AL; curated by Morgan Wallen with AEG Presents; no camping (mapped to event_type 'city' with show_days=3, camping=false); 2 main stages plus Malibu Oasis. Headliners Morgan Wallen, Post Malone, Brooks & Dunn, HARDY. Capacity 40,000/day HARD; sold out in about 90 minutes to 2 hours on Oct 25, 2024 HARD (announced Oct 2024). No 2026 edition: city said the application came too late to book the calibre of acts required; 2027 permits approved. Unique attendance Tri(36,000 / 40,000 / 42,000) ESTIMATED from 40k/day capacity (used as N). Ticket tiers HARD: GA $399 tiering to $549, Party Pit $899, VIP $1,699, Super VIP $2,499, premium cabanas up to $5,000; blended Tri($540 / $620 / $720) ESTIMATED mix; ancillary per unique Tri($60 / $95 / $140) ESTIMATED (kept as unscored stream 'ancillary'). Secondary market average $945 (city deck) suggests GA underpricing; elasticity scenario only. Base: revenue $28,600,000, cost $28,100,000, net +$500,000, break-even ticket $607.50, break-even unique 39,301. Muse Monte Carlo (20,000 draws, seed 20250516, independent Triangular flagged): P(profit) 39.84%, net mean -$648,624, P10 -$3,854,844, P50 -$624,088, P90 +$2,532,791; base net positive but mean negative because cost Tri ranges are right-skewed. Sensitivity corr with net: blended +0.592, talent -0.576, attendance +0.363, ancillary +0.263, production -0.196, site -0.176, safety -0.115, staff -0.108, marketing -0.091, ticketing -0.084, misc -0.080, preproduction -0.059. Primary lens: Talent pricing (talent Tri $9M/$12M/$16M EST; +/-20% at mode = $2.4M, several times base net; curator profit-share vs fee is the swing unknown; no published fees). Method lock W407 OSDT depth-2 tree: blended_ticket<=625, left talent<=12,300,000, right talent<=12,700,000, R2 fidelity 0.454 (depth-1 blended_ticket<=635, R2 0.234); split-half OOS R2 0.439/0.455 (root/child order swaps, same two-variable grid); bootstrap root blended 39/50, talent 11/50; exact structure top 74%; fidelity to MC, not accuracy. Attendance range truncated by the hard 40k/day cap, so price and talent dominate the tree. Safety/weather HARD: 37 arrests / 45 charges vs 94 arrests at Hangout 2024; public safety costs borne by festival; city venue fee 3% of ticket sales (= $744,000 on modeled ticket gross $24.8M), reported city taxes/fees over $2M must include other taxes/fees (do not back-solve gross from $2M / 3%); NWS coast mid-80s F, afternoon storm chance, no hold reported. Economic impact excluded from promoter revenue. Cancellation: 2025 held; 2026 no edition (pre-on-sale, A-like stop); simulated refund face at mode $24.8M, A sunk $1.8M, B sunk $12.5M + refund, C sunk $23.5M + 25%/50% refund $6.2M/$12.4M. RFID not stated. Patronjourney.com/event checked 2026-12-25: site search returned no results, not listed. Report: Grade D exploratory, do NOT tune simulator defaults."
+}
