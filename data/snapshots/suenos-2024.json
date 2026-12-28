@@ -1,0 +1,82 @@
+{
+  "schema": "snapshot.v1",
+  "id": "suenos-2024",
+  "event": {
+    "name": "Sueños Festival",
+    "year": 2024,
+    "edition": "third edition, 2 days (May 25-26, 2024) at Grant Park Hutchinson Field, Chicago, IL; 1 main stage, no camping; promoter La Cultura Presenta LLC; sold out in five days; Sunday delayed (noon to ~4pm) then evacuated/cancelled ~8pm (partial cancellation, 25% refund)",
+    "city": "Chicago",
+    "state": "IL",
+    "country": "US"
+  },
+  "source": {
+    "name": "Muse AI daily festival-history run: Sueños Festival 2024 (inputs.json, budget.json, monte_carlo.json, cost_lens.json, cost_lens.md, report.md, method_run.json, method_run.md, log.md)",
+    "url": "",
+    "muse_report_date": "2026-12-27",
+    "muse_report_folder": "2026-12-27_suenos_2024",
+    "retrieved": "2026-12-27"
+  },
+  "event_type": "city",
+  "attendance": {
+    "value": 64000,
+    "basis": "estimated",
+    "confidence": "low"
+  },
+  "show_days": 2,
+  "camping": false,
+  "talent_tier": "major-headliner",
+  "headliners": [
+    {
+      "name": "Peso Pluma",
+      "tier": "major-headliner"
+    },
+    {
+      "name": "Rauw Alejandro",
+      "tier": "major-headliner"
+    },
+    {
+      "name": "Maluma",
+      "tier": "major-headliner"
+    },
+    {
+      "name": "Ivan Cornejo",
+      "tier": "major-headliner"
+    }
+  ],
+  "ticket_prices": {
+    "ga": 310,
+    "ga_plus": 460,
+    "vip": 660,
+    "el_sueno": 1880,
+    "blended_effective": 380,
+    "currency": "USD"
+  },
+  "budget": {
+    "confidence": "low",
+    "departments": {
+      "talent": 8500000,
+      "production": 3600000,
+      "site": 3200000,
+      "marketing": 1000000,
+      "staff": 2100000,
+      "ticketing": 1200000,
+      "pre_production": 900000,
+      "misc": 900000
+    },
+    "total_expenses": 23300000,
+    "notes": "Base-case if-held planning budget at 64,000 unique, ALL ESTIMATED (Muse mode values; Triangular $M: talent 6.5/8.5/11, production 2.8/3.6/4.8, site 2.6/3.2/4.0 (permit HARD component), marketing 0.7/1.0/1.5, staff 1.6/2.1/2.8, safety 1.4/1.9/2.6, ticketing 0.9/1.2/1.6, preproduction 0.7/0.9/1.3, misc 0.6/0.9/1.4). safety $1,900,000 included in total_expenses ($23,300,000) but not mapped to a snapshot department (no safety department in schema); preproduction mapped to pre_production. Permit payment $1,992,952 HARD is a component of site. Report: Grade D exploratory, do NOT tune defaults."
+  },
+  "revenue": {
+    "confidence": "low",
+    "gross": 27840000,
+    "by_stream": {
+      "tickets": 24320000,
+      "ancillary": 3520000
+    }
+  },
+  "completeness": {
+    "level": "partial",
+    "note": "Muse completeness: Identity 97%, P&L weighted HARD 26%, Grade D exploratory only. Revenue and budget are the Muse base if-held case (64k unique EST x $380 blended EST + $55/unique ancillary EST; base net +$4,540,000). Actual outcome: Sunday partially cancelled (evacuation ~8pm, Peso Pluma cancelled), 25% refund = $6.08M at mode gross, exceeding base net; actual plausibly loss-making before insurance, but no actual P&L is published, so no outcome block is scored."
+  },
+  "notes": "Third edition, May 25-26, 2024, Grant Park Hutchinson Field, Chicago IL; promoter La Cultura Presenta LLC; 1 main stage, no camping (mapped to event_type 'city' with show_days=2, camping=false). Headliners Peso Pluma, Rauw Alejandro, Maluma, Ivan Cornejo. Daily attendance >60,000 Park District HARD, AP nearly 70,000 Saturday (discrepancy flagged). Unique attendance Triangular(58,000 / 64,000 / 70,000) ESTIMATED (mode 64,000 used as N); permit payment $1,992,952 HARD implies 62,280-66,432 uniques. Ticket tiers HARD: GA $310, GA+ $460, VIP $660, El Sueño $1,880. Blended ticket Tri($340 / $380 / $430) ESTIMATED; ancillary per unique Tri($35 / $55 / $80) ESTIMATED (kept as unscored stream 'ancillary'). Sold out in five days HARD (lineup Jan 23, presale sold out, on-sale Jan 25). Base if-held: revenue $27,840,000, cost $23,300,000, net +$4,540,000, break-even ticket $309.06, break-even unique 53,563. Muse Monte Carlo (20,000 draws, seed 20240525, independent Triangular): mean net $4,157,941, SD $2,045,732, P10 $1,524,452, P50 $4,149,504, P90 $6,828,986, P(profit if-held) 98.1%; break-even ticket P10 $287.62 / P50 $318.29 / P90 $351.21; break-even unique P10 50,022 / P50 54,586 / P90 59,525. Sensitivity: blended +0.580, attendance +0.521, talent -0.446, ancillary +0.284. Primary lens: marketing (spend Tri $0.7M/$1.0M/$1.5M, mode $15.63/unique, 4.1% of ticket gross). Actual: Sunday delayed noon to ~4pm, evacuation/cancellation ~8pm, Peso Pluma cancelled, 25% refund $6.08M at mode gross. Amusement tax $2,013,369 excluded from base; economic impact $240.5M excluded as local activity. Method run W407 depth-2: attendance_unique <= 64,000, children blended_ticket <= 385, R2 fidelity 0.4077 (depth-1 0.2273); bootstrap root blended 31/50, attendance 19/50; Grade D. Patronjourney.com/event checked 2026-12-27: site search returned no results, not listed. Report: Grade D exploratory, do NOT tune simulator defaults."
+}
