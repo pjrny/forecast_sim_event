@@ -1,0 +1,97 @@
+{
+  "schema": "snapshot.v1",
+  "id": "field-and-stream-music-fest-2024",
+  "event": {
+    "name": "Field & Stream Music Fest",
+    "year": 2024,
+    "edition": "inaugural edition, scheduled Oct 4-6, 2024 at Carolina Adventure World, Winnsboro, SC; postponed Sep 28, 2024 after Hurricane Helene; rescheduled Oct 3-5, 2025 edition cancelled Aug 27, 2025; country music + outdoor expo camping festival",
+    "city": "Winnsboro",
+    "state": "SC",
+    "country": "US"
+  },
+  "source": {
+    "name": "Muse AI daily festival-history run: Field & Stream Music Fest 2024 (inputs.json, budget.json, monte_carlo.json, cost_lens.json, cost_lens.md, report.md, method_run.json, method_run.md, log.md)",
+    "url": "",
+    "muse_report_date": "2026-12-28",
+    "muse_report_folder": "2026-12-28_field-and-stream-music-fest_2024",
+    "retrieved": "2026-12-28"
+  },
+  "event_type": "camping",
+  "attendance": {
+    "value": 20000,
+    "basis": "estimated",
+    "confidence": "low"
+  },
+  "show_days": 3,
+  "camping": true,
+  "talent_tier": "major-headliner",
+  "headliners": [
+    {
+      "name": "Eric Church",
+      "tier": "major-headliner"
+    },
+    {
+      "name": "Lainey Wilson",
+      "tier": "major-headliner"
+    },
+    {
+      "name": "Riley Green",
+      "tier": "major-headliner"
+    },
+    {
+      "name": "Lynyrd Skynyrd",
+      "tier": "major-headliner"
+    },
+    {
+      "name": "ZZ Top",
+      "tier": "major-headliner"
+    },
+    {
+      "name": "Bailey Zimmerman",
+      "tier": "major-headliner"
+    }
+  ],
+  "ticket_prices": {
+    "ga": 189,
+    "ga_govx": 169,
+    "vip": 399,
+    "super_vip": 1099,
+    "day_pass": 79,
+    "camping_tent": 229,
+    "camping_car": 259,
+    "camping_rv": 299,
+    "camping_glamping": 1749,
+    "parking_offsite": 59,
+    "parking_onsite": 99,
+    "blended_effective": 245,
+    "currency": "USD"
+  },
+  "budget": {
+    "confidence": "low",
+    "departments": {
+      "talent": 3600000,
+      "production": 1400000,
+      "site": 1050000,
+      "marketing": 500000,
+      "staff": 600000,
+      "ticketing": 170000,
+      "pre_production": 380000,
+      "misc": 330000
+    },
+    "total_expenses": 8450000,
+    "notes": "If-held planning budget at 20,000 unique, ALL ESTIMATED (Muse mode values; Triangular: marketing $300,000/$500,000/$850,000, misc $180,000/$330,000/$600,000, preproduction $200,000/$380,000/$650,000, production $900,000/$1,400,000/$2,100,000, safety_medical_security $250,000/$420,000/$700,000, site $650,000/$1,050,000/$1,700,000, staff $400,000/$600,000/$950,000, talent $2,400,000/$3,600,000/$5,200,000, ticketing $100,000/$170,000/$280,000). Talent split out from Production for the simulator schema; not double counted. Safety/medical/security $420,000 included in total_expenses ($8,450,000) but not mapped to a snapshot department (no safety department in schema); preproduction mapped to pre_production. Report: Grade D exploratory, do NOT tune defaults."
+  },
+  "revenue": {
+    "confidence": "low",
+    "gross": 6700000,
+    "by_stream": {
+      "tickets": 4900000,
+      "ancillary": 1800000
+    }
+  },
+  "completeness": {
+    "level": "partial",
+    "note": "Muse completeness: Identity 95%, P&L weighted HARD 21%, Grade D exploratory only. Attendance was projected; the event never held. Revenue and budget are the Muse if-held base case (20,000 unique EST x $245 blended EST + $90/unique ancillary EST; base net -$1,750,000). No actual P&L is published, so no outcome block is scored."
+  },
+  "notes": "Inaugural edition scheduled Oct 4-6, 2024, Carolina Adventure World / adjacent festival site, Winnsboro, SC (Fairfield County); promoter Southern Entertainment co-produced with Field & Stream. Country music + outdoor expo camping festival (mapped to event_type 'camping', show_days=3, camping=true); 30+ artists; multiple stages (exact 2024 count not confirmed). Site 2,600-3,000 acres (sources differ, not averaged). About 7,000 campers expected ESTIMATED. Attendance Triangular(14,000 / 20,000 / 28,000) ESTIMATED; reported expected crowd about 20,000 is ambiguous between unique and per-day; mode 20,000 used as N. Ticket tiers HARD: GA $189, GovX GA $169, Main Stage VIP $399, Super VIP $1,099, single-day early bird from $79; camping $229 tent / $259 car / $299 RV / $1,749 glamping; parking $59 offsite / $99 onsite. No single camping price is fed to the simulator because camping has several tiers. Talent tier major-headliner inferred from the announced lineup; no talent fees reported. Blended ticket Tri($210 / $245 / $295) ESTIMATED; ancillary per unique Tri($50 / $90 / $145) ESTIMATED includes camping, parking, F&B/merch, expo and presenting-sponsor allocation (kept as unscored stream 'ancillary'); sponsor cash unreported. Base if-held: revenue $6,700,000, cost $8,450,000, net -$1,750,000, break-even ticket $332.50, break-even unique 25,224. Brand halo excluded. Muse Monte Carlo (20,000 draws, seed 20241004, independent Triangular flagged): net mean -$1,838,017, SD $1,335,895, P10 -$3,530,837, P50 -$1,888,398, P90 -$66,929, P(profit if-held) 9.2%; break-even ticket P10 $255.81 / P50 $341.36 / P90 $449.22; break-even unique P10 22,549 / P50 25,959 / P90 29,862. Sensitivity: attendance +0.741, talent -0.423, ancillary +0.287, blended ticket +0.264, production -0.183. Actual: postponed 2024-09-28 after Hurricane Helene (Winnsboro gauge 5.74 inches; Fairfield County peak 7,510 outages); tickets/camping rolled to 2025 with refunds available; 2025 edition cancelled 2025-08-27 with full refunds. Official 2025 reason: circumstances beyond control; low sales reported by one outlet, not officially confirmed. Insurance unreported; no recovery assumed. Primary lens: effects of canceling. Scenario sunk costs: A before on-sale $1.09M; B after on-sale before show $5.43M plus $5.75M refund face; C mid-show $7.61M plus 25% refund $1.44M or 50% refund $2.88M. Method run W407 depth-2: attendance_unique <= 20,000, left talent <= 3,700,000, right attendance_unique <= 23,000, R2 fidelity 0.5147 (depth-1 0.3736); bootstrap root attendance 50/50, exact structure 20/50. RFID not stated. Patronjourney.com/event checked 2026-12-28: site search returned no results, not listed. Report: Grade D exploratory, do NOT tune simulator defaults."
+}
