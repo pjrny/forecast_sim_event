@@ -82,12 +82,29 @@ function loadUi(sim) {
 
   const names = ["readForm", "readPresetChoice", "readRfidInt", "eventShowDays", "readRfidQtyOverrides",
     "readSafetyWeatherQtyOverrides", "readSafetyWeatherForm", "applyCalibrationV2", "recalculate", "runMonteCarlo",
-    "renderPnL", "renderMcNumbers", "renderCalibrationV2Notice", "resetToSheet", "applyDefaultsToForm"];
+    "renderPnL", "renderMcNumbers", "renderCalibrationV2Notice", "resetToSheet", "applyDefaultsToForm",
+    "currentMcSignature", "setMcCalibrationLabels", "clearMcResults", "invalidateMcIfChanged"];
   const body = names.map((n) => extractFunction(app, n)).join("\n");
   vm.createContext(sandbox);
-  vm.runInContext("const $ = (sel) => document.querySelector(sel);\n" + extractConst(app, "CALV2_BADGE") + "\n" + body +
+  vm.runInContext("const $ = (sel) => document.querySelector(sel);\n" + extractConst(app, "CALV2_BADGE") + "\n" + extractConst(app, "mcUiState") + "\n" + body +
     "\nthis.api = { recalculate, runMonteCarlo, resetToSheet, result() { return { det: lastBudget, mc: lastMC, capturedMC: capturedMCValue() }; } };\n" +
     "function capturedMCValue(){ return null; }", sandbox, { filename: "js/app.js (UI harness)" });
+
+  // Model the nested Monte Carlo KPI labels in index.html.
+  const mcLabels = {};
+  for (const id of ["mcP10", "mcP50", "mcP90", "mcPProfit"]) {
+    const attrs = {};
+    const label = {
+      textContent: id === "mcPProfit" ? "P(profit>0) / P(tickets≥opex)" : id,
+      getAttribute(k) { return attrs[k] || null; },
+      setAttribute(k, v) { attrs[k] = v; },
+    };
+    const kpi = { querySelector(sel) { return sel === ".label" ? label : null; } };
+    const el = element(id);
+    el.parentElement = id === "mcPProfit" ? { querySelector() { return null; } } : kpi;
+    el.closest = (sel) => sel === ".kpi" ? kpi : null;
+    mcLabels[id] = label;
+  }
 
   const d = sim.model.defaults;
   function set(id, value) {
@@ -105,6 +122,7 @@ function loadUi(sim) {
     set,
     element,
     reset() { sandbox.api.resetToSheet(); },
+    mcLabels,
     run(state, mcOpts) {
       for (const [k, v] of Object.entries(state || {})) set(k, v);
       const captured = [];
@@ -129,6 +147,7 @@ function loadUi(sim) {
         pnlHtml: element("pnlTable").innerHTML,
         kpiK47: element("kpiK47").textContent,
         mcP50: element("mcP50").textContent,
+        displayedMc: sandbox.api.result().mc,
         mcPProfit: element("mcPProfit").textContent,
       };
     },

@@ -268,4 +268,39 @@ assert(mcV2.conformal && mcV2.conformal.bands.total_expenses.conformal_mode === 
   assert(!after.det.calibrationV2Meta, "After Reset to sheet the default Master Budget path is used");
 }
 
+
+// Stale Monte Carlo results and the P(profit) label
+{
+  const { loadUi, presetUiState } = require("./lib/calibration_ui");
+  const ui = loadUi(sim);
+  const high = ui.run(presetUiState(sim, "multiday_camping", 150000), { draws: 30 });
+  assert(high.mcP50 === "blocked" && !high.mcWarning.hidden, "MC at 150k initially shows blocked results and v2 warning");
+  const same = ui.run({}, false);
+  assert(same.displayedMc === high.mc && same.mcP50 === "blocked", "Recalculating unchanged inputs keeps current MC results");
+  const low = ui.run({ attendance: 2000 }, false);
+  assert(!low.displayedMc && low.mcP50 === "—" && low.mcPProfit === "—" && low.mcWarning.hidden &&
+    /Stale Monte Carlo results/.test(ui.element("mcStatus").textContent), "Changing N from 150k to 2k clears stale MC results and warning");
+  const rerun = ui.run({}, { draws: 30 });
+  assert(rerun.displayedMc === rerun.mc && rerun.mcP50 !== "—" && !rerun.mcWarning.hidden, "Rerunning MC restores current results");
+  for (const id of ["mcP10", "mcP50", "mcP90", "mcPProfit"]) {
+    assert(/ · uncalibrated$/.test(ui.mcLabels[id].textContent), id + " label is marked uncalibrated");
+  }
+  const presetChanged = ui.run({ mcPreset: "conservative" }, false);
+  assert(!presetChanged.displayedMc && presetChanged.mcPProfit === "—", "Changing the MC preset clears stale MC results");
+  ui.run({ mcPreset: "base" }, { draws: 30 });
+  const off = ui.run({ calibrationV2Enabled: false }, false);
+  assert(!off.displayedMc && off.mcWarning.hidden && !/uncalibrated/.test(ui.mcLabels.mcPProfit.textContent),
+    "Turning v2 off clears previous v2 MC results and badges");
+  ui.run({ calibrationV2Enabled: true }, { draws: 30 });
+  ui.reset();
+  assert(ui.element("mcP50").textContent === "—" && ui.element("mcPProfit").textContent === "—" &&
+    ui.element("calibrationV2McWarning").hidden && !/uncalibrated/.test(ui.mcLabels.mcPProfit.textContent) &&
+    /Reset to sheet/.test(ui.element("mcStatus").textContent), "Reset to sheet clears stale v2 MC results, warning and badges");
+
+  const def = loadUi(sim);
+  const d1 = def.run(Object.assign(presetUiState(sim, "city", 5000), { calibrationV2Enabled: false }), { draws: 30 });
+  const d2 = def.run({ attendance: 6000 }, false);
+  assert(d1.displayedMc === d1.mc && !d2.displayedMc && d2.mcP50 === "—", "Changing inputs also clears stale default-path MC results");
+}
+
 console.log("ALL CALIBRATION V2 CHECKS PASSED");

@@ -713,6 +713,9 @@
 
   function resetToSheet() {
     if (!model) return;
+    if (mcUiState.active) {
+      clearMcResults("Monte Carlo results cleared by Reset to sheet. Run Monte Carlo again for the current inputs.");
+    }
     applyDefaultsToForm();
     baselineMode = true;
     if ($("#presetEventType")) $("#presetEventType").value = "multiday_camping";
@@ -1102,6 +1105,7 @@
     options.limit_registrations = form.options.limit_registrations;
     options.tiers = form.options.tiers;
     applyCalibrationV2(options, form);
+    invalidateMcIfChanged(form);
     const r = BudgetEngine.compute(model, options);
     const calStatusEl = $("#calibrationV2Status");
     if (calStatusEl) {
@@ -1398,6 +1402,72 @@
     goAxStep(6);
   }
 
+  const mcUiState = { signature: null, active: false, v2: false, pending: false, runId: 0 };
+
+  function currentMcSignature() {
+    const f = readForm();
+    f.options.rfid = f.rfid;
+    f.options.safetyWeather = f.safetyWeather;
+    f.options.profile = f.profile;
+    f.options.state = f.profile.state;
+    f.options.city = f.profile.city;
+    f.options.start_date = f.profile.start_date;
+    applyCalibrationV2(f.options, f);
+    return JSON.stringify({
+      options: f.options,
+      preset: f.preset,
+      profile: f.profile,
+      mcPreset: f.mcPreset,
+      calibrationV2: f.calibrationV2,
+      baselineMode: f.baselineMode,
+    });
+  }
+
+  function setMcCalibrationLabels(calMeta) {
+    const calBlocked = !!(calMeta && calMeta.profit_blocked);
+    ["#mcP10", "#mcP50", "#mcP90", "#mcPProfit"].forEach(function (id) {
+      const el = $(id);
+      if (!el) return;
+      el.style.opacity = calMeta ? "0.55" : "";
+      el.title = calMeta ? (calBlocked ? "Blocked above calibrated range" : "Uncalibrated under experimental Calibration v2") : "";
+      // P(profit) is a nested span; its label belongs to the surrounding KPI.
+      const container = (el.closest && el.closest(".kpi")) || el.parentElement;
+      const label = container && container.querySelector ? container.querySelector(".label") : null;
+      if (label) {
+        const base = label.getAttribute("data-base-label") || label.textContent.replace(/ · uncalibrated$/, "");
+        label.setAttribute("data-base-label", base);
+        label.textContent = calMeta ? base + " · uncalibrated" : base;
+      }
+    });
+  }
+
+  function clearMcResults(message) {
+    mcUiState.runId++;
+    mcUiState.active = false;
+    mcUiState.pending = false;
+    mcUiState.v2 = false;
+    mcUiState.signature = null;
+    lastMC = null;
+    setMcCalibrationLabels(null);
+    ["#mcP10", "#mcP50", "#mcP90", "#mcPProfit", "#mcPCover", "#mcSentence"].forEach(function (id) {
+      const el = $(id);
+      if (el) el.textContent = id === "#mcSentence" ? "" : "—";
+    });
+    if ($("#tornado")) $("#tornado").innerHTML = "";
+    renderCalibrationV2Notice("#calibrationV2McWarning", null);
+    if ($("#mcStatus")) $("#mcStatus").textContent = message;
+    if (typeof mcPres !== "undefined" && mcPres && mcPres.resetPlayback) mcPres.resetPlayback();
+    if ($("#mcJourneyShell")) $("#mcJourneyShell").hidden = true;
+    updateCreateButtons();
+  }
+
+  function invalidateMcIfChanged(form) {
+    if (!mcUiState.active) return;
+     if (currentMcSignature() !== mcUiState.signature) {
+      clearMcResults("Stale Monte Carlo results cleared because inputs changed. Run Monte Carlo again for the current inputs.");
+    }
+  }
+
   function renderMcNumbers(result) {
     const calMeta = result && result.calibrationV2Meta ? result.calibrationV2Meta : null;
     const calBlocked = !!(calMeta && calMeta.profit_blocked);
@@ -1409,18 +1479,7 @@
     $("#mcP50").textContent = calBlocked ? "blocked" : fmtMoney(result.P50);
     $("#mcP90").textContent = calBlocked ? "blocked" : fmtMoney(result.P90);
     $("#mcPProfit").textContent = calBlocked ? "blocked" : Math.round(result.pProfit * 100) + "%";
-    ["#mcP10", "#mcP50", "#mcP90", "#mcPProfit"].forEach(function (id) {
-      const el = $(id);
-      if (!el) return;
-      el.style.opacity = calMeta ? "0.55" : "";
-      el.title = calMeta ? (calBlocked ? "Blocked above calibrated range" : "Uncalibrated under experimental Calibration v2") : "";
-      const label = el.parentElement && el.parentElement.querySelector ? el.parentElement.querySelector(".label") : null;
-      if (label) {
-        const base = label.getAttribute("data-base-label") || label.textContent.replace(/ · uncalibrated$/, "");
-        label.setAttribute("data-base-label", base);
-        label.textContent = calMeta ? base + " · uncalibrated" : base;
-      }
-    });
+    setMcCalibrationLabels(calMeta);
     $("#mcPCover").textContent = Math.round(result.pCover * 100) + "%";
 
     const maxSwing = Math.max(...result.tornado.map((t) => t.swing), 1);
@@ -1493,9 +1552,20 @@
     applyCalibrationV2(options, form);
     const preset = $("#mcPreset").value;
     $("#mcStatus").textContent = "Running 5,000 draws…";
+    const runId = ++mcUiState.runId;
+    mcUiState.signature = currentMcSignature();
+    mcUiState.active = true;
+    mcUiState.v2 = !!form.calibrationV2;
+    mcUiState.pending = true;
     // Yield to UI
     setTimeout(() => {
+      if (runId !== mcUiState.runId) return;
+      if (currentMcSignature() !== mcUiState.signature) {
+        clearMcResults("Stale Monte Carlo results cleared because inputs changed. Run Monte Carlo again for the current inputs.");
+        return;
+      }
       const result = MonteCarlo.run(model, options, { draws: 5000, preset: preset, seed: 42 });
+      mcUiState.pending = false;
       lastMC = result;
       updateCreateButtons();
       $("#mcStatus").textContent = "Numbers ready — animating P50 journey draw…";
@@ -1754,6 +1824,9 @@
     $("#btnRecalc").addEventListener("click", recalculate);
     $("#btnReconcile").addEventListener("click", runReconcile);
     $("#btnMC").addEventListener("click", runMonteCarlo);
+    if ($("#mcPreset")) $("#mcPreset").addEventListener("change", function () {
+      if (model) invalidateMcIfChanged(readForm());
+    });
     // Phase 2 ROS gate — Run disabled until Confirm
     if ($("#btnMC")) $("#btnMC").disabled = true;
     rosGate = RosGate.createController({
@@ -1786,6 +1859,8 @@
 
     mcPres = McPresentation.create({
       onComplete: function () {
+        if (!lastMC && $("#mcStatus").textContent.indexOf("Monte Carlo results") === 0) return;
+        if (!lastMC && $("#mcStatus").textContent.indexOf("Stale Monte Carlo results") === 0) return;
         $("#mcStatus").textContent = "Journey complete — numbers above; optional replay below.";
       },
       onDownloadPack: function () {
