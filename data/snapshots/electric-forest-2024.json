@@ -1,0 +1,60 @@
+{
+  "schema": "snapshot.v1",
+  "id": "electric-forest-2024",
+  "event": {
+    "name": "Electric Forest",
+    "year": 2024,
+    "edition": "12th edition, 4 days scheduled (June 20-23, 2024) at Double JJ Resort/Ranch; Thu/Fri held, Sat evening thunderstorm evacuation + midnight partial reopen, Sun evening evacuated & remainder cancelled; 7 stages modelled, GA camping included",
+    "city": "Rothbury",
+    "state": "MI",
+    "country": "US"
+  },
+  "source": {
+    "name": "Muse AI daily festival-history run: Electric Forest 2024 (inputs.json, budget.json, monte_carlo.json, cost_lens.json, cost_lens.md, report.md, log_entry.txt)",
+    "url": "",
+    "muse_report_date": "2026-12-21",
+    "muse_report_folder": "2026-12-21_electric_forest_2024",
+    "retrieved": "2026-12-21"
+  },
+  "event_type": "camping",
+  "attendance": {
+    "value": 50000,
+    "basis": "estimated",
+    "confidence": "low"
+  },
+  "show_days": 4,
+  "camping": true,
+  "talent_tier": "major-headliner",
+  "ticket_prices": {
+    "ga": 520,
+    "blended_effective": 585,
+    "currency": "USD"
+  },
+  "budget": {
+    "confidence": "low",
+    "departments": {
+      "talent": 10500000,
+      "production": 6500000,
+      "site": 4500000,
+      "marketing": 1200000,
+      "staff": 2800000,
+      "ticketing": 1170000,
+      "misc": 1500000
+    },
+    "total_expenses": 30370000,
+    "notes": "If-held planning budget at 50,000 unique, ALL ESTIMATED (Muse mode values; Triangular $M: talent 8.0/10.5/13.5, production ex-talent 5.0/6.5/8.5, site 3.5/4.5/6.0, marketing 0.8/1.2/1.8, staff 2.0/2.8/3.8, safety 1.5/2.2/3.0, other 1.0/1.5/2.2). Talent inside Production in real P&L, split out here to same total. safety $2,200,000 included in total_expenses ($30,370,000) but not mapped to a snapshot department (no safety department in schema); other $1,500,000 mapped to misc; ticketing $1,170,000 = 4% of base ticket revenue $29,250,000. Report: Grade D exploratory, do NOT tune defaults."
+  },
+  "revenue": {
+    "confidence": "low",
+    "gross": 34750000,
+    "by_stream": {
+      "tickets": 29250000,
+      "ancillary": 5500000
+    }
+  },
+  "completeness": {
+    "level": "partial",
+    "note": "Muse completeness: Identity 95%, P&L 37%, Grade D exploratory only. Revenue and budget are the hypothetical if-held base case (50k unique x $585 blended + $110/unique ancillary; base net +$4.38M); Saturday evening evacuated with midnight partial reopen and Sunday evening evacuated & remainder cancelled (actual partial-evacuation base net +$3.64M / MC mean +$3.136M assuming $0 refund, ancillary factor 0.92, +$0.30M extra ops; hypothetical 10% ticket face refund cuts MC mean to +$0.194M), so no outcome block is scored."
+  },
+  "notes": "GA camping wristband start $520 HARD; vehicle pass $85 HARD; loyalty sale Dec 4-7, 2023 & public Dec 8 sold out <24h HARD; Good Life 2024 price not verified. Blended Tri($540, $585, $640) EST; ancillary Tri($70, $110, $160) EST; attendance Tri(45k, 50k, 55k) EST (MLive ~50k estimate). MC (20,000 draws, seed 20261221): if-held net mean +$3.974M, P10 +$0.748M, P50 +$3.957M, P90 +$7.206M, P(profit) 94.54%; break-even ticket mean $509.86, break-even attendance mean 44,221. Checked patronjourney.com/event Dec 21, 2026: not listed."
+}

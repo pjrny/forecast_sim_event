@@ -1,0 +1,79 @@
+{
+  "schema": "snapshot.v1",
+  "id": "louder-than-life-2024",
+  "event": {
+    "name": "Louder Than Life",
+    "year": 2024,
+    "edition": "10th edition; scheduled 4 days (Sep 26-29, 2024), Friday Sep 27 cancelled (Hurricane Helene remnants)",
+    "city": "Louisville",
+    "state": "KY",
+    "country": "US"
+  },
+  "source": {
+    "name": "Muse AI daily festival-history run: Louder Than Life 2024 (inputs, budget, monte_carlo, cost_lens, report, log)",
+    "url": "",
+    "muse_report_date": "2026-12-17",
+    "muse_report_folder": "2026-12-17_louder_than_life_2024",
+    "retrieved": "2026-12-17"
+  },
+  "event_type": "multi-day",
+  "attendance": {
+    "value": 62000,
+    "basis": "estimated",
+    "confidence": "low"
+  },
+  "show_days": 4,
+  "camping": true,
+  "talent_tier": "major-headliner",
+  "headliners": [
+    {
+      "name": "Slipknot",
+      "tier": "major-headliner"
+    },
+    {
+      "name": "Slayer",
+      "tier": "major-headliner"
+    },
+    {
+      "name": "Motley Crue",
+      "tier": "major-headliner"
+    },
+    {
+      "name": "Korn",
+      "tier": "major-headliner"
+    }
+  ],
+  "ticket_prices": {
+    "ga": 289.99,
+    "vip": 679.99,
+    "camping": 111,
+    "blended_effective": 303,
+    "currency": "USD"
+  },
+  "budget": {
+    "confidence": "low",
+    "departments": {
+      "talent": 11000000,
+      "production": 3800000,
+      "site": 2400000,
+      "marketing": 1500000,
+      "staff": 1900000,
+      "ticketing": 939300,
+      "misc": 1000000
+    },
+    "total_expenses": 24039300
+  },
+  "revenue": {
+    "confidence": "low",
+    "gross": 24676000,
+    "by_stream": {
+      "tickets": 18786000,
+      "ancillary": 5890000
+    }
+  },
+  "completeness": {
+    "level": "partial",
+    "note": "Muse completeness: Identity 92%, P&L 34%, grade D exploratory only. Revenue and budget are the hypothetical if-held base case (62k unique x $303 blended + $95/unique ancillary); Friday Sep 27 was cancelled for Hurricane Helene remnants, so no outcome block is scored."
+  },
+  "notes": "10th edition, Sep 26-29, 2024, Highland Festival Grounds at Kentucky Exposition Center, Louisville, KY; 5 stages, 140+ bands, back-to-back shared build with Bourbon & Beyond prior weekend at same grounds. Friday Sep 27 fully cancelled (Hurricane Helene remnants, wind gusts 45-55 mph, >60 mph possible, rain 3-5 in); Thu/Sat/Sun held. Partial cancel refund policy HARD: Friday single full refund / weekend pass 25% refund, or 2025 credit. Turnstile ~150,000 over 3 held days (47-50k/day EST) is NOT unique attendance; unique pass holders ESTIMATED Tri(55,000 / 62,000 / 70,000). Face tiers HARD: 4-day GA $289.99-$347.33, 4-day VIP $679.99-$723.99, single GA $119.99-$148.89, single VIP $229.99, camping $111-$900+ sold out, $10 down layaway; blended $303 Tri(275/303/335) EST; ancillary $95/unique EST. Safety $1,500,000 EST is included in total_expenses ($24,039,300) but not mapped to a snapshot department (no safety department in schema); 'other' $1,000,000 mapped to misc. RFID not stated. Muse if-held base case: net +$636,700, break-even ticket $292.73, break-even unique 60,337. Muse Monte Carlo (20,000 draws, seed 20240927): if-held mean net +$463,087, median +$431,613, P10 -$2,158,816 / P90 +$3,157,369, P(profit) 58.1%, mean break-even ticket $297.62, mean break-even unique 61,240. Actual partial cancel: mean net -$1,915,085, median -$1,936,969, P10 -$4,287,574 / P90 +$470,765, refund face if all claim mean $4,737,787 (uptake Tri 35%/60%/85% EST). Sensitivity: attendance +0.57, talent -0.54, ancillary +0.40, blended +0.34, production -0.18. Primary lens: Production Costs (shared build with Bourbon & Beyond: production+site mode $6.2M = $100/unique, ~$32/turnstile-day). Report: exploratory only, do NOT tune simulator defaults."
+}

@@ -1,0 +1,67 @@
+{
+  "schema": "snapshot.v1",
+  "id": "sick-new-world-2025",
+  "event": {
+    "name": "Sick New World Festival",
+    "year": 2025,
+    "edition": "planned 3rd edition (single day); cancelled 2024-11-29, before the show",
+    "city": "Las Vegas",
+    "state": "NV",
+    "country": "US"
+  },
+  "source": {
+    "name": "Muse AI daily festival-history run: Sick New World 2025 (inputs, budget + monte_carlo, cost_lens, report, log entry)",
+    "url": "",
+    "muse_report_date": "2026-12-16",
+    "muse_report_folder": "2026-12-16_sick_new_world_2025",
+    "retrieved": "2026-12-16"
+  },
+  "event_type": "city",
+  "attendance": {
+    "value": 56000,
+    "basis": "estimated",
+    "confidence": "low"
+  },
+  "show_days": 1,
+  "camping": false,
+  "talent_tier": "major-headliner",
+  "headliners": [
+    { "name": "Metallica", "tier": "major-headliner", "fee": 5000000 },
+    { "name": "Linkin Park", "tier": "major-headliner", "fee": 5000000 }
+  ],
+  "ticket_prices": {
+    "ga": 399,
+    "vip": 650,
+    "ga_plus": 550,
+    "platinum": 1800,
+    "blended_effective": 441,
+    "currency": "USD"
+  },
+  "budget": {
+    "confidence": "low",
+    "departments": {
+      "talent": 16500000,
+      "production": 4000000,
+      "site": 2300000,
+      "marketing": 1900000,
+      "staff": 1300000,
+      "ticketing": 1234800,
+      "misc": 1100000
+    },
+    "total_expenses": 29284800,
+    "notes": "If-held planning budget at 56,000, ALL ESTIMATED except the reported headliner anchor (Muse point values; Triangular ranges: talent 14-19M, production ex-talent 3.2-5M, site 1.8-2.9M, marketing 1.4-2.5M, staff 1-1.7M, safety 0.7-1.3M, ticketing 3-7% of ticket revenue, other 0.8-1.5M). Talent split out of production (no double count); talent includes the REPORTED Metallica $5M + Linkin Park $5M guarantees (Hits Daily Double via press; not HARD contracts). ticketing = 5% of base-case ticket revenue $24,696,000. misc = Muse 'Other / pre-prod / misc / annual' $1.1M (bundles pre_production + annual_ops). Not mapped: Safety $0.95M (no snapshot department; spans staff security + misc EMS). total_expenses = report base-case cost $29,284,800 (Muse MC mean total cost $29,492,550). Report: do NOT use to tune defaults."
+  },
+  "revenue": {
+    "confidence": "low",
+    "gross": 27496000,
+    "by_stream": {
+      "tickets": 24696000,
+      "ancillary": 2800000
+    }
+  },
+  "completeness": {
+    "level": "partial",
+    "note": "Muse completeness: Identity 90%, P&L weighted HARD/reported share ~35%, grade D exploratory only. Revenue is the hypothetical if-held base case (56k x $441 blended + $50/head ancillary); the event was cancelled 134 days before the show, so no outcome block is scored."
+  },
+  "notes": "Scheduled Sat April 12, 2025, Las Vegas Festival Grounds (37 acres, 85,000 max listed capacity; 2025 allotted capacity 60,000 REPORTED); organizer Live Nation. Headliners Metallica, Linkin Park; 50+ acts (HARD). Lineup announced 2024-10-15, on-sale 2024-10-18 (layaway $19.99 down). Face tiers HARD: GA $399, GA+ $550, VIP $650, Platinum $1,800; reported all-in GA $472 and VIP/Platinum $1,873 (fees; not mixed with face). Blended effective $441 ESTIMATED (85% GA / 7% GA+ / 7% VIP / 1% Platinum). Ancillary $50/head ESTIMATED (kept as unscored stream 'ancillary'). CANCELLED 2024-11-29 ('unforeseen circumstances' official; low sales reported: ~20,000 sold of 60,000 allotted in ~45 days, REPORTED not official). Automatic refunds via the ticketing provider. Prior editions: 2023 and 2024 sold out (2024: 65+ artists, 5 stages). Attendance if-held Triangular(48,000 / 56,000 / 60,000) ESTIMATED. Muse base case at 56k: net -$1,788,800, break-even ticket $472.94; at 60k sellout net +$87,000; at 20k sold net -$18,671,000. Muse if-held Monte Carlo (20,000 draws, seed 20250412): mean net -$2,499,942, median -$2,473,273, P10 -$4,857,639, P90 -$176,738, P(profit) 8.3%, mean break-even ticket $488.80 (P10 $447.59 / P90 $532.97), mean break-even attendance 60,019 (= allotted capacity). Actual-cancelled estimate: mean sunk $8,500,471 (P10 $7,466,028 / P90 $9,547,429), mean refund face $8,838,506. Sensitivity: attendance +0.64, talent -0.57, blended ticket +0.33, ancillary +0.22, production -0.20. Primary lens: Talent Pricing (lesson: two $5M guarantees put break-even at capacity; model talent concentration risk). Report: do NOT use to tune simulator defaults."
+}

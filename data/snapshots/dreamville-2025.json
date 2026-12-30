@@ -1,0 +1,62 @@
+{
+  "schema": "snapshot.v1",
+  "id": "dreamville-2025",
+  "event": {
+    "name": "Dreamville Festival",
+    "year": 2025,
+    "edition": "5th and final edition, 2 days (Apr 5-6, 2025) at Dorothea Dix Park, Raleigh, NC (308 acres, no camping, Rise and Shine stages, 75+ vendors); sold out, held both days",
+    "city": "Raleigh",
+    "state": "NC",
+    "country": "US"
+  },
+  "source": {
+    "name": "Muse AI daily festival-history run: Dreamville Festival 2025 (inputs.json, budget.json, monte_carlo.json, cost_lens.json, cost_lens.md, report.md, method_run.json, method_run.md, log.md)",
+    "url": "",
+    "muse_report_date": "2026-12-24",
+    "muse_report_folder": "2026-12-24_dreamville_2025",
+    "retrieved": "2026-12-24"
+  },
+  "event_type": "city",
+  "attendance": {
+    "value": 55000,
+    "basis": "estimated",
+    "confidence": "low"
+  },
+  "show_days": 2,
+  "camping": false,
+  "talent_tier": "major-headliner",
+  "ticket_prices": {
+    "ga": 299.99,
+    "vip": 914.99,
+    "blended_effective": 430,
+    "currency": "USD"
+  },
+  "budget": {
+    "confidence": "low",
+    "departments": {
+      "talent": 8500000,
+      "production": 3000000,
+      "site": 2200000,
+      "marketing": 1000000,
+      "staff": 1600000,
+      "ticketing": 850000,
+      "pre_production": 700000,
+      "misc": 750000
+    },
+    "total_expenses": 20000000,
+    "notes": "Base-case planning budget at 55,000 unique, ALL ESTIMATED (Muse mode values: talent $8.5M [Tri 6.5/8.5/11M], production ex-talent $3.0M, site $2.2M, marketing $1.0M, staff $1.6M, safety $1.4M, ticketing $850k, preproduction $700k, misc $750k). Talent split out, not double counted. safety $1,400,000 included in total_expenses ($20,000,000) but not mapped to a snapshot department (no safety department in schema); preproduction mapped to pre_production. Report: Grade D exploratory, do NOT tune defaults."
+  },
+  "revenue": {
+    "confidence": "low",
+    "gross": 25410000,
+    "by_stream": {
+      "tickets": 23650000,
+      "ancillary": 1760000
+    }
+  },
+  "completeness": {
+    "level": "partial",
+    "note": "Muse completeness: Identity 97%, P&L weighted HARD 25%, Grade D exploratory only. Revenue and budget are the Muse base case (55k unique EST x $430 blended EST + $32/unique ancillary EST; base net +$5,410,000), all estimated; the event was held and sold out but no actual P&L is published, so no outcome block is scored."
+  },
+  "notes": "5th and final edition, Apr 5-6, 2025 at Dorothea Dix Park, Raleigh, NC (308 acres, no camping, Rise & Shine stages, 75+ vendors); sold out, held both days. Scale: 104,000 attendee-days HARD-reported (~52,000/day); unique attendance Tri(50,000 / 55,000 / 62,000) ESTIMATED (used as N). Ticket tiers HARD starting: GA $299.99, GA+ $564.99, JV VIP $914.99 (recorded as vip), Varsity VIP $1,014.99, MVP $2,014.99; blended Tri($380 / $430 / $485) ESTIMATED; ancillary per unique Tri($18 / $32 / $50) ESTIMATED (kept as unscored stream 'ancillary'); sponsorship excluded (not published). Presale Dec 11, 2024; lineup Mar 17, 2025; GA+ and VIP sold out before lineup; marketing CPA $18.18 mode. Base: revenue $25,410,000, cost $20,000,000, net +$5,410,000, break-even ticket $331.64, break-even unique 43,290. Muse Monte Carlo (20,000 draws, seed 20250405, independent Triangular flagged narrow): net mean +$5,344,147, sd $2,029,016, P10 +$2,770,842, P50 +$5,301,775, P90 +$7,990,939, P(profit) 99.73%; break-even ticket P10 $302.58 / P50 $336.15 / P90 $371.61; break-even unique P10 40,209 / P50 44,148 / P90 48,507. Sensitivity: blended +0.591, attendance +0.567, talent -0.455, production -0.189, ancillary +0.188. Primary lens: Effects of Canceling (event held; simulated only: refund face mode $23.65M; A sunk $1.6M no refund; B sunk $11.0M + refund $23.65M before unpublished insurance; C sunk $18.4M + 25%/50% refund $5.91M/$11.83M; heat risk 89F). Weather HARD: Apr 5 89/70F 0.00in, Apr 6 87/70F 0.09in. Method lock W407 OSDT depth-2 tree: attendance_unique<=56,000, left blended_ticket<=435, right blended_ticket<=435, R2 fidelity 0.452 (depth-1 0.233), split-half OOS 0.449/0.454, bootstrap root attendance 28/50 blended 22/50 (flag under 60%, root/child interchangeable grid). 2023 economic impact $145.9M local, not promoter revenue. RFID not stated. Patronjourney.com/event checked 2026-12-24: not listed. Report: Grade D exploratory, do NOT tune simulator defaults."
+}
