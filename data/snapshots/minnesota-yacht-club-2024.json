@@ -1,0 +1,82 @@
+{
+  "schema": "snapshot.v1",
+  "id": "minnesota-yacht-club-2024",
+  "event": {
+    "name": "Minnesota Yacht Club Festival",
+    "year": 2024,
+    "edition": "inaugural edition, July 19-20, 2024 at Harriet Island Regional Park, Saint Paul, MN; produced by C3 Presents; two stages, no overlapping sets, no camping",
+    "city": "Saint Paul",
+    "state": "MN",
+    "country": "US"
+  },
+  "source": {
+    "name": "Muse AI daily festival-history run: Minnesota Yacht Club Festival 2024 (inputs.json, budget.json, monte_carlo.json, cost_lens.json, cost_lens.md, report.md, method_run.json, method_run.md, log.md)",
+    "url": "",
+    "muse_report_date": "2026-12-29",
+    "muse_report_folder": "2026-12-29_minnesota-yacht-club_2024",
+    "retrieved": "2026-12-29"
+  },
+  "event_type": "city",
+  "attendance": {
+    "value": 44000,
+    "basis": "estimated",
+    "confidence": "low"
+  },
+  "show_days": 2,
+  "camping": false,
+  "talent_tier": "major-headliner",
+  "headliners": [
+    {
+      "name": "Red Hot Chili Peppers",
+      "tier": "major-headliner"
+    },
+    {
+      "name": "Gwen Stefani",
+      "tier": "major-headliner"
+    },
+    {
+      "name": "Alanis Morissette",
+      "tier": "major-headliner"
+    }
+  ],
+  "ticket_prices": {
+    "ga": 215,
+    "ga_top_tier": 255,
+    "ga_plus": 330,
+    "vip": 675,
+    "riverboat_vip": 825,
+    "platinum": 1395,
+    "platinum_day_pass": 925,
+    "day_pass": 135,
+    "blended_effective": 290,
+    "currency": "USD"
+  },
+  "budget": {
+    "confidence": "low",
+    "departments": {
+      "talent": 6500000,
+      "production": 2100000,
+      "site": 1600000,
+      "marketing": 900000,
+      "staff": 1200000,
+      "ticketing": 700000,
+      "pre_production": 550000,
+      "misc": 600000
+    },
+    "total_expenses": 15100000,
+    "notes": "Base budget at 44,000 unique, ALL ESTIMATED (Muse mode values; Triangular: talent $5,000,000/$6,500,000/$8,500,000, production $1,600,000/$2,100,000/$2,800,000, site $1,200,000/$1,600,000/$2,200,000, marketing $600,000/$900,000/$1,300,000, staff $900,000/$1,200,000/$1,600,000, safety_medical_security $700,000/$950,000/$1,300,000, ticketing $500,000/$700,000/$950,000, preproduction $400,000/$550,000/$750,000, misc $400,000/$600,000/$900,000). Talent split out from Production for the simulator schema; not double counted. Safety/medical/security $950,000 included in total_expenses ($15,100,000) but not mapped to a snapshot department (no safety department in schema); preproduction mapped to pre_production. Flood remediation and matting are inside the site range. Report: Grade D exploratory, do NOT tune defaults."
+  },
+  "revenue": {
+    "confidence": "low",
+    "gross": 15180000,
+    "by_stream": {
+      "tickets": 12760000,
+      "ancillary": 2420000
+    }
+  },
+  "completeness": {
+    "level": "partial",
+    "note": "Muse completeness: Identity 97%, P&L weighted HARD 23%, Grade D exploratory only. Daily attendance 35,000 each day is city-reported; unique attendance is estimated. Revenue and budget are the Muse base case (44,000 unique EST x $290 blended EST + $55/unique ancillary EST; base net $80,000). No actual P&L is published, so no outcome block is scored."
+  },
+  "notes": "Inaugural edition held July 19-20, 2024, Harriet Island Regional Park, Saint Paul, MN; produced by C3 Presents. 2-day non-camping city festival (mapped to event_type 'city', show_days=2, camping=false); two stages, no overlapping sets, 20+ artists. Park 67.73 acres (city figure). The Black Crowes cancelled the day before due to illness in the band. Daily attendance 35,000 each day city-reported (HARD), 70,000 attendee-days; unique attendance Triangular(38,000 / 44,000 / 50,000) ESTIMATED, 1.591 days per unique at mode; mode 44,000 used as N. Ticket tiers HARD: 1-day GA from $135, 2-day GA $215 rising to $255, GA+ $330, VIP $675, Riverboat VIP $825, Platinum $1,395, Platinum 1-day $925 (latter only in inputs.json). GA uses the starting 2-day price, as in prior snapshots. Saturday single-day sold out days in advance; Friday available at box office. Talent tier major-headliner inferred from the lineup; no published talent fees. Scenario ranges ESTIMATED: Red Hot Chili Peppers $2.5M-$4.0M, Gwen Stefani $1.0M-$1.75M, Alanis Morissette $0.75M-$1.25M; talent +/-20% at mode is $1.3M against base net $80,000. Blended ticket Tri($255 / $290 / $330) ESTIMATED; ancillary per unique Tri($35 / $55 / $80) ESTIMATED (kept as unscored stream 'ancillary'). Base: revenue $15,180,000, cost $15,100,000, net $80,000, break-even ticket $288.18, break-even unique 43,768. City economic impact $106.3M, tax $7.5M, 814 FTE supported excluded from P&L. Muse Monte Carlo (20,000 draws, seed 20240719, independent Triangular flagged): net mean -$249,583, SD $1,434,064, P10 -$2,100,589, P50 -$253,023, P90 $1,609,809, P(profit) 43.1%; base net slightly positive, mean negative because cost ranges are right-skewed. Sensitivity: attendance +0.599, talent -0.497, blended ticket +0.474, ancillary +0.272, production -0.176, site -0.155. Safety and weather: Mississippi River crested just above 20 ft on June 29, 2024 (eighth-highest crest); Harriet Island was several feet underwater in early July; river fell about 11 ft before gates. Park closed to public for production July 11-24. No hold or evacuation reported; flood near-miss three weeks out, not a show-day weather event. Primary lens: talent pricing. Cancellation scenarios: A before on-sale sunk about $950k; B after on-sale before show sunk about $6.8M plus full refund face $12,760,000 (flood counterfactual); C mid-show sunk about $12.8M plus 50% refund $6,380,000; insurance unreported. Method run W407 depth-2: talent <= 6,600,000, left attendance_unique <= 44,500, right attendance_unique <= 44,000, R2 fidelity 0.4083 (depth-1 0.2389); split-half OOS R2 0.393 and 0.4155; bootstrap root attendance 31/50, talent 19/50, root-order instability flagged; exact structure 18%. RFID not stated. Patronjourney.com/event checked 2026-12-29: site search returned no results, not listed. Report: Grade D exploratory, do NOT tune simulator defaults."
+}
