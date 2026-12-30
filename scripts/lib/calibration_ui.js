@@ -14,6 +14,12 @@ function extractFunction(src, name) {
   return src.slice(start, end + 4);
 }
 
+function extractConst(src, name) {
+  const start = src.indexOf("  const " + name + " =");
+  if (start < 0) throw new Error("UI const not found: " + name);
+  return src.slice(start, src.indexOf("\n", start));
+}
+
 function loadUi(sim) {
   const root = sim.root;
   const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
@@ -56,6 +62,11 @@ function loadUi(sim) {
     rosGate: { isConfirmed() { return true; } },
   };
   // Keep Monte Carlo identity compatible with the engine's own context.
+  sandbox.escapeHtml = (v) => String(v);
+  sandbox.fmtMoney = (v) => String(Math.round(v));
+  sandbox.fmtMoney2 = sandbox.fmtMoney;
+  sandbox.fmtNum = sandbox.fmtMoney;
+  sandbox.TicketTiers = { defaultTiersFromSheet() { return []; } };
   sandbox.MonteCarlo = {
     run(model, options, opts) {
       const run = sandbox._mcOptions || opts;
@@ -66,15 +77,16 @@ function loadUi(sim) {
   sandbox.document = { querySelector(sel) { return sel.startsWith("#") ? element(sel.slice(1)) : null; } };
   for (const name of ["syncSheetTiersIfNeeded", "renderPresetHint", "renderRfidPanel", "renderSafetyWeatherPanel",
     "renderTiersPanel", "renderSponsorsPanel", "renderPnL", "renderAssumptionLedger", "renderCompetitors",
-    "updateCreateButtons", "flash", "renderMcNumbers", "goAxStep", "startJourneyPresentation"]) sandbox[name] = function () {};
+    "updateCreateButtons", "flash", "goAxStep", "startJourneyPresentation"]) sandbox[name] = function () {};
   sandbox.setTimeout = (fn) => fn();
 
   const names = ["readForm", "readPresetChoice", "readRfidInt", "eventShowDays", "readRfidQtyOverrides",
-    "readSafetyWeatherQtyOverrides", "readSafetyWeatherForm", "applyCalibrationV2", "recalculate", "runMonteCarlo"];
+    "readSafetyWeatherQtyOverrides", "readSafetyWeatherForm", "applyCalibrationV2", "recalculate", "runMonteCarlo",
+    "renderPnL", "renderMcNumbers", "renderCalibrationV2Notice", "resetToSheet", "applyDefaultsToForm"];
   const body = names.map((n) => extractFunction(app, n)).join("\n");
   vm.createContext(sandbox);
-  vm.runInContext("const $ = (sel) => document.querySelector(sel);\n" + body +
-    "\nthis.api = { recalculate, runMonteCarlo, result() { return { det: lastBudget, mc: lastMC, capturedMC: capturedMCValue() }; } };\n" +
+  vm.runInContext("const $ = (sel) => document.querySelector(sel);\n" + extractConst(app, "CALV2_BADGE") + "\n" + body +
+    "\nthis.api = { recalculate, runMonteCarlo, resetToSheet, result() { return { det: lastBudget, mc: lastMC, capturedMC: capturedMCValue() }; } };\n" +
     "function capturedMCValue(){ return null; }", sandbox, { filename: "js/app.js (UI harness)" });
 
   const d = sim.model.defaults;
@@ -92,6 +104,7 @@ function loadUi(sim) {
   return {
     set,
     element,
+    reset() { sandbox.api.resetToSheet(); },
     run(state, mcOpts) {
       for (const [k, v] of Object.entries(state || {})) set(k, v);
       const captured = [];
@@ -111,6 +124,12 @@ function loadUi(sim) {
       return {
         det, mc, options: captured[0], mcOptions: mcOpts === false ? null : sandbox.capturedMC,
         status: element("calibrationV2Status").textContent,
+        pnlWarning: element("calibrationV2PnlWarning"),
+        mcWarning: element("calibrationV2McWarning"),
+        pnlHtml: element("pnlTable").innerHTML,
+        kpiK47: element("kpiK47").textContent,
+        mcP50: element("mcP50").textContent,
+        mcPProfit: element("mcPProfit").textContent,
       };
     },
   };

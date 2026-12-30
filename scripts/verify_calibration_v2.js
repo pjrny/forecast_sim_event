@@ -45,7 +45,7 @@ for (const et of ["city", "homegrown", "remote_city"]) {
 const cityRes = P.resolve({ event_type: "city", lineup_status: "zero" }, sim.model);
 const detCity50k = E.compute(sim.model, Object.assign({}, cityRes.options, { preset: cityRes.patch, N: 50000, show_days: 2, stages: 4, event_type: "city", calibrationV2: true }));
 assert(detCity50k.departments.staff > 900000 && detCity50k.departments.staff < 2500000, `No double-scaling on city staff at N=50k ($${Math.round(detCity50k.departments.staff).toLocaleString()})`);
-assert(detCity50k.calibrationV2Meta.selected_template === "city__50k_plus", "city N=50k selects city__50k_plus template");
+assert(detCity50k.calibrationV2Meta.selected_template === "city__15k_plus", "city N=50k selects merged city__15k_plus template");
 
 const remRes = P.resolve({ event_type: "remote_city", lineup_status: "zero" }, sim.model);
 const detRem50k = E.compute(sim.model, Object.assign({}, remRes.options, { preset: remRes.patch, N: 50000, show_days: 4, stages: 5, event_type: "remote_city", calibrationV2: true }));
@@ -68,7 +68,7 @@ assert(sanShort.female_wc === 50 && sanShort.male_wc === 10 && sanShort.urinals 
 // 9. Draft non-festival templates wired into Template Bank
 for (const et of ["conference", "film", "food_wine", "road_race"]) {
   const sel = C.selectTemplate({ N: 3000, event_type: et });
-  assert(sel.template.status === "draft" && sel.template.confidence === "low", `Draft template ${sel.template.id} wired with status=draft, confidence=low`);
+  assert(sel.template.status === "placeholder" && sel.template.confidence === "low", "Placeholder template " + sel.template.id + " wired with status=placeholder, confidence=low");
 }
 
 // 10. Default MC leaves conformal === null; v2 MC exposes log_cqr bands derived from conformalQuantile
@@ -96,7 +96,7 @@ assert(mcV2.conformal && mcV2.conformal.bands.total_expenses.conformal_mode === 
   };
   for (const preset of Object.keys(sim.presetsModel.event_types)) {
     assert(Object.prototype.hasOwnProperty.call(aliases, preset), "UI test covers preset " + preset);
-    const maps = [[1000, "lt_5k"], [5000, "5k_15k"], [15000, "5k_15k"], [40000, "15k_50k"], [100000, "50k_plus"]];
+    const maps = [[1000, "lt_5k"], [5000, "5k_15k"], [15000, "5k_15k"], [40000, "15k_plus"], [100000, "15k_plus"]];
     let prev = null;
     for (const [N, band] of maps) {
       const q = ui.run(presetUiState(sim, preset, N), { draws: 50 });
@@ -129,7 +129,7 @@ assert(mcV2.conformal && mcV2.conformal.bands.total_expenses.conformal_mode === 
   const aliasUi = loadUi(sim);
   for (const [alias, expected] of [["camping", "remote_city"], ["multi-day", "multiday_camping"], ["city", "city"]]) {
     const q = aliasUi.run(presetUiState(sim, alias, 40000), false);
-    assert(q.det.calibrationV2Meta.selected_template === expected + "__15k_50k", "UI alias " + alias + " maps to " + expected);
+    assert(q.det.calibrationV2Meta.selected_template === expected + "__15k_plus", "UI alias " + alias + " maps to " + expected);
   }
   for (const t of ["conference", "film", "food_wine", "road_race"]) {
     const q = loadUi(sim).run(Object.assign(presetUiState(sim, "multiday_camping", 5000), { calibrationV2Type: t }), false);
@@ -195,6 +195,77 @@ assert(mcV2.conformal && mcV2.conformal.bands.total_expenses.conformal_mode === 
       above.calibrationV2Meta.warnings.some((w) => w.startsWith("out_of_range:")),
       type + " above its range is never cheaper than N=" + top + " and warns out_of_range");
   }
+}
+
+// 3rd brain re-review of b176849
+{
+  const { loadUi, presetUiState } = require("./lib/calibration_ui");
+  const types = ["multiday_camping", "city", "homegrown", "remote_city", "conference", "film", "food_wine", "road_race"];
+  // 1. Continuity: 1% steps from 1k to 100k, no decrease and no step above 1.15x, for every type and three day/stage settings.
+  for (const type of types) {
+    for (const [days, stages] of [[3, 3], [1, 2], [5, 7]]) {
+      const res = P.resolve({ event_type: type, lineup_status: "zero" }, sim.model);
+      let prev = null, worst = 1, bad = null;
+      for (let N = 1000; N <= 100000 * 1.0001; N *= 1.01) {
+        const d = E.compute(sim.model, Object.assign({}, res.options, { preset: res.patch, N, show_days: days, stages, event_type: type, calibrationV2: true }));
+        if (prev) {
+          const ratio = d.total_opex / prev.opex;
+          worst = Math.max(worst, ratio);
+          if ((d.total_opex < prev.opex - 0.01 || ratio > 1.15) && !bad) bad = { N, prev: prev.opex, now: d.total_opex };
+        }
+        prev = { opex: d.total_opex };
+      }
+      assert(!bad, "Continuous expenses, 1% steps 1k-100k, " + type + " (" + days + "d/" + stages + "s): max step " + worst.toFixed(4) + "x, no decrease" + (bad ? " BAD " + JSON.stringify(bad) : ""));
+    }
+  }
+  // No pinning: costs at 15,001 and 19,000 differ from 20,000 and rise through the former pinned range.
+  for (const type of ["multiday_camping", "city", "homegrown", "remote_city"]) {
+    const res = P.resolve({ event_type: type, lineup_status: "zero" }, sim.model);
+    const at = (N) => E.compute(sim.model, Object.assign({}, res.options, { preset: res.patch, N, show_days: 3, stages: 3, event_type: type, calibrationV2: true })).total_opex;
+    assert(at(15001) > at(15000) && at(19000) > at(15001) && at(20000) > at(19000), type + " costs rise through 15,000-20,000 (no pinning at the 20k level)");
+    assert(at(15001) / at(15000) < 1.01, type + " has no cost step at 15,000 -> 15,001");
+  }
+
+  // 5. Closest-template pick and merged commercial band.
+  assert(C.TEMPLATE_BANK.length === 15, "Template bank has 15 templates (3 merged commercial bands; got " + C.TEMPLATE_BANK.length + ")");
+  assert(!C.TEMPLATE_BANK.some((t) => /15k_50k|50k_plus/.test(t.id)), "15k-50k and 50k+ bands are merged into 15k+");
+  const C2 = C;
+  assert(C2.selectTemplate({ N: 15000, event_type: "city" }).template.id === "city__5k_15k" &&
+    C2.selectTemplate({ N: 15812, event_type: "city" }).template.id === "city__15k_plus" &&
+    C2.selectTemplate({ N: 1000, event_type: "city" }).template.id === "city__lt_5k",
+    "Closest-template pick switches at the blend midpoint (15,811) and near 4,441 for <5k");
+  for (const t of ["conference", "film", "food_wine", "road_race"]) {
+    const sel = C.selectTemplate({ N: 3000, event_type: t });
+    assert(sel.template.placeholder === true && sel.warnings.some((w) => /Placeholder/.test(w)), t + " is labelled a placeholder using the festival curve");
+  }
+
+  // 6. Above 76k net / P(profit) blocked with out_of_range warning.
+  const ui = loadUi(sim);
+  for (const preset of ["multiday_camping", "city", "homegrown", "remote_city"]) {
+    const hi = ui.run(presetUiState(sim, preset, 150000), { draws: 100 });
+    const m = hi.det.calibrationV2Meta;
+    assert(m.profit_blocked === true && m.warnings.some((w) => w.startsWith("out_of_range:")), preset + " at 150k blocks net/P(profit) and warns out_of_range");
+    assert(hi.kpiK47 === "blocked" && hi.mcP50 === "blocked" && hi.mcPProfit === "blocked", preset + " at 150k shows blocked net and P(profit) in the UI");
+    const mid = ui.run(presetUiState(sim, preset, 40000), { draws: 100 });
+    assert(!mid.pnlWarning.hidden && /Experimental calibration\.<\/strong> Costs use Grade D estimates; revenue still uses Master Budget pricing/.test(mid.pnlWarning.innerHTML),
+      preset + " shows the experimental warning next to the P&L");
+    assert(!mid.mcWarning.hidden && /Experimental calibration/.test(mid.mcWarning.innerHTML), preset + " shows the experimental warning next to Monte Carlo results");
+    assert(/uncalibrated/.test(mid.pnlHtml) && /Net margin/.test(mid.pnlHtml) && mid.kpiK47 !== "blocked", preset + " marks net and margin uncalibrated in the P&L");
+    const off = ui.run(Object.assign(presetUiState(sim, preset, 40000), { calibrationV2Enabled: false }), { draws: 50 });
+    assert(off.pnlWarning.hidden && off.mcWarning.hidden && !/uncalibrated/.test(off.pnlHtml), preset + " with v2 off shows no experimental warning or badges");
+  }
+  const low = ui.run(presetUiState(sim, "city", 3000), false);
+  assert(/unsourced assumptions/.test(low.pnlWarning.innerHTML), "Below 7,888 the UI labels fixed-cost shares as assumptions");
+  assert(low.det.calibrationV2Meta.low_end_fixed_shares.status === "assumption" && low.det.calibrationV2Meta.low_end_fixed_shares.sourced === false,
+    "Metadata labels low-end fixed shares as unsourced assumptions");
+
+  // 7. Reset to sheet clears the v2 checkbox.
+  const ru = loadUi(sim);
+  ru.run(presetUiState(sim, "city", 40000), false);
+  ru.reset();
+  assert(ru.element("calibrationV2Enabled").checked === false, "Reset to sheet clears the Calibration v2 checkbox");
+  const after = ru.run({}, false);
+  assert(!after.det.calibrationV2Meta, "After Reset to sheet the default Master Budget path is used");
 }
 
 console.log("ALL CALIBRATION V2 CHECKS PASSED");

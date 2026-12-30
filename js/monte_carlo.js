@@ -191,7 +191,7 @@
 
       const r = engine.compute(model, {
         ...baseOptions,
-        ...(baseOptions && baseOptions.calibrationV2 === true && base.calibrationV2Meta ? { calibrationV2TemplateId: base.calibrationV2Meta.selected_template } : {}),
+        // Calibration v2 draws select and blend templates by their own attendance; the cost curve is continuous.
         ...(baseOptions && baseOptions.calibrationV2 === true ? scaleCalibrationAttendance(baseOptions, base.N, N) : {}),
         N,
         ticket,
@@ -301,6 +301,7 @@
       baseNet: base.K47,
       weather: weatherCtx,
       conformal: conformal,
+      calibrationV2Meta: baseOptions && baseOptions.calibrationV2 === true ? base.calibrationV2Meta || null : null,
       drawsDetail: drawsDetail,
     };
   }

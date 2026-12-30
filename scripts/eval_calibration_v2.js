@@ -318,9 +318,10 @@ for (const et of gridTypes) {
 // UI-path grid: the same js/app.js readForm()/recalculate()/runMonteCarlo() path as the browser.
 const { loadUi, presetUiState } = require("./lib/calibration_ui");
 const uiGrid = [];
+const uiGridNs = [1000, 5000, 10000, 14900, 15000, 15100, 20000, 25000, 40000, 76000, 100000, 150000];
 for (const preset of gridTypes) {
   const ui = loadUi(sim);
-  for (const N of gridNs) {
+  for (const N of uiGridNs) {
     const q = ui.run(presetUiState(sim, preset, N), { draws: 500, seed: 42 });
     const meta = q.det.calibrationV2Meta;
     uiGrid.push({
@@ -332,8 +333,10 @@ for (const preset of gridTypes) {
       out_of_range: meta.out_of_range,
       warnings: meta.warnings,
       v2_opex: Math.round(q.det.total_opex),
-      v2_net_p50: Math.round(q.mc.P50),
-      v2_pProfit_pct: Number((q.mc.pProfit * 100).toFixed(1)),
+      commercial_weight: meta.commercial_weight,
+      profit_blocked: meta.profit_blocked,
+      v2_net_p50: meta.profit_blocked ? null : Math.round(q.mc.P50),
+      v2_pProfit_pct: meta.profit_blocked ? null : Number((q.mc.pProfit * 100).toFixed(1)),
     });
   }
 }

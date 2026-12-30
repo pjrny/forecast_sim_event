@@ -8,10 +8,15 @@
  *      returns exact Master Budget dollars (G3=$1,210,666.57, delta=0.0000).
  *    - All presets (city, homegrown, remote_city, multiday_camping) preserve exact 0.0% delta at N=7,888
  *      and continuous ticketing across 7887/7888/7889.
- *    - Large commercial festival templates (15k-50k, 50k+) use unanchored (free-intercept, free-slope)
+ *    - Large commercial festival templates (merged 15k+ band) use unanchored (free-intercept, free-slope)
  *      within-template scaling fitted on n=17 Grade D Muse festival estimates (N=20k-76k, ~$329-$703/head).
- *      Outside the calibrated range (e.g. N > 76,000), within-template scaling is CLAMPED and an
- *      out_of_range warning is emitted — never extrapolating one curve to 100k+.
+ *      Above 76,000, costs are held at the 76,000 level, an out_of_range warning is emitted, and net /
+ *      margin / P(profit) are blocked. Between 10,000 and 25,000 the preset and commercial curves are
+ *      blended in log space so costs are continuous across 15,000.
+ *    - Slope estimates (three different tables, do not mix):
+ *      preset-normalised at N0: site 0.929, misc 1.228, ticketing 1.407 (range 0.664-1.407);
+ *      raw log-log of dollars on N: site 0.805, misc 0.756;
+ *      deployed within-template bWithin: talent 0.987 ... ticketing 1.300 (cap).
  *    - Small (<5k), homegrown, and non-festival types (conference, film, food_wine, road_race) have
  *      n=0 audited single-event P&Ls and are explicitly marked status="draft", confidence="low".
  * 2. Capacity step blocks (optional, disabled by default):
@@ -55,7 +60,8 @@
     annual_ops: 27013.7586,
   };
 
-  // Illustrative fixed-cost floor shares for draft <5k / 5k-7.888k scaling (n=0 snapshots below 20k).
+  // ASSUMPTION (unsourced): illustrative fixed-cost floor shares 0.05-0.35 for draft <5k / 5k-7.888k scaling (n=0 snapshots below 20k).
+  // No audited or estimated P&L supports these shares; they are modelling assumptions, labelled as such in metadata and UI.
   // Represents approximate non-scalable baseline overhead (minimum stage/PA, permits, core crew, insurance).
   // Exact 1.0000 continuity at N = N0 = 7888: nMult = fLow + (1 - fLow) * (N / N0).
   const LOW_END_FIXED_SHARE = {
@@ -88,32 +94,29 @@
   // Draft non-festival templates mirror data/benchmarks/presets_v2/{conference,film,food_wine,road_race}.v2.draft.json.
   const TEMPLATE_BANK = [
     // --- multiday_camping ---
-    { id: "multiday_camping__lt_5k", event_type: "multiday_camping", size_band: "<5k", n_min: 1, n_max: 4999, calibrated_min: 5000, calibrated_max: 15000, n_ref: 7888, mode: "anchor_preset", status: "draft", confidence: "low", n_snapshots: 0, evidence_grade: "NO_DATA_FOUND", data_source: "Master Budget + illustrative low-end floors (n=0 snapshots <20k)" },
-    { id: "multiday_camping__5k_15k", event_type: "multiday_camping", size_band: "5k-15k", n_min: 5000, n_max: 15000, calibrated_min: 5000, calibrated_max: 15000, n_ref: 7888, mode: "anchor_preset", status: "anchor", confidence: "baseline", n_snapshots: 1, evidence_grade: "Baseline", data_source: "Master Budget workbook (exact anchor at N=7,888)" },
-    { id: "multiday_camping__15k_50k", event_type: "multiday_camping", size_band: "15k-50k", n_min: 15001, n_max: 49999, calibrated_min: 20000, calibrated_max: 50000, n_ref: 45000, mode: "empirical_grade_d", status: "draft", confidence: "low", n_snapshots: 0, evidence_grade: "D (pooled)", data_source: "Pooled Grade D Muse estimates (n=0 direct multi-day in 15k-50k)" },
-    { id: "multiday_camping__50k_plus", event_type: "multiday_camping", size_band: "50k+", n_min: 50000, n_max: Infinity, calibrated_min: 50000, calibrated_max: 76000, n_ref: 45000, mode: "empirical_grade_d", status: "calibrated_grade_d", confidence: "low_grade_d", n_snapshots: 3, evidence_grade: "D", data_source: "Muse Grade D estimates (Bonnaroo 2018/2025, Louder Than Life 2024)" },
+    { id: "multiday_camping__lt_5k", event_type: "multiday_camping", size_band: "<5k", n_min: 1, n_max: 4999, reference_n: 2500, calibrated_min: 5000, calibrated_max: 15000, n_ref: 7888, mode: "anchor_preset", status: "draft", confidence: "low", n_snapshots: 0, evidence_grade: "NO_DATA_FOUND", data_source: "Master Budget + illustrative low-end floors (n=0 snapshots <20k)" },
+    { id: "multiday_camping__5k_15k", event_type: "multiday_camping", size_band: "5k-15k", n_min: 5000, n_max: 15000, reference_n: 7888, calibrated_min: 5000, calibrated_max: 15000, n_ref: 7888, mode: "anchor_preset", status: "anchor", confidence: "baseline", n_snapshots: 1, evidence_grade: "Baseline", data_source: "Master Budget workbook (exact anchor at N=7,888)" },
+    { id: "multiday_camping__15k_plus", event_type: "multiday_camping", size_band: "15k+", n_min: 15001, n_max: Infinity, reference_n: 31690.4, calibrated_min: 20000, calibrated_max: 76000, n_ref: 45000, mode: "empirical_grade_d", status: "draft", confidence: "low_grade_d", n_snapshots: 3, evidence_grade: "D", data_source: "Grade D Muse estimates, pooled across 20k-76k (Bonnaroo 2018/2025, Louder Than Life 2024; n=0 direct multi-day in 15k-50k). Former 15k-50k and 50k+ bands shared one fitted curve, so they are merged." },
 
     // --- city ---
-    { id: "city__lt_5k", event_type: "city", size_band: "<5k", n_min: 1, n_max: 4999, calibrated_min: 5000, calibrated_max: 15000, n_ref: 7888, mode: "anchor_preset", status: "draft", confidence: "low", n_snapshots: 0, evidence_grade: "NO_DATA_FOUND", data_source: "City preset + illustrative low-end floors (n=0 snapshots <20k)" },
-    { id: "city__5k_15k", event_type: "city", size_band: "5k-15k", n_min: 5000, n_max: 15000, calibrated_min: 5000, calibrated_max: 15000, n_ref: 7888, mode: "anchor_preset", status: "draft", confidence: "low", n_snapshots: 0, evidence_grade: "Preset", data_source: "City preset anchored at N=7,888 (n=0 snapshots <20k)" },
-    { id: "city__15k_50k", event_type: "city", size_band: "15k-50k", n_min: 15001, n_max: 49999, calibrated_min: 26000, calibrated_max: 45000, n_ref: 45000, mode: "empirical_grade_d", status: "calibrated_grade_d", confidence: "low_grade_d", n_snapshots: 4, evidence_grade: "D", data_source: "Muse Grade D estimates (Besame Mucho, MN Yacht Club, Sand In My Boots, South Star)" },
-    { id: "city__50k_plus", event_type: "city", size_band: "50k+", n_min: 50000, n_max: Infinity, calibrated_min: 50000, calibrated_max: 65000, n_ref: 45000, mode: "empirical_grade_d", status: "calibrated_grade_d", confidence: "low_grade_d", n_snapshots: 6, evidence_grade: "D", data_source: "Muse Grade D estimates (Country Calling, Dreamville, Lovers & Friends, Portola, Sick New World, Suenos)" },
+    { id: "city__lt_5k", event_type: "city", size_band: "<5k", n_min: 1, n_max: 4999, reference_n: 2500, calibrated_min: 5000, calibrated_max: 15000, n_ref: 7888, mode: "anchor_preset", status: "draft", confidence: "low", n_snapshots: 0, evidence_grade: "NO_DATA_FOUND", data_source: "City preset + illustrative low-end floors (n=0 snapshots <20k)" },
+    { id: "city__5k_15k", event_type: "city", size_band: "5k-15k", n_min: 5000, n_max: 15000, reference_n: 7888, calibrated_min: 5000, calibrated_max: 15000, n_ref: 7888, mode: "anchor_preset", status: "draft", confidence: "low", n_snapshots: 0, evidence_grade: "Preset", data_source: "City preset anchored at N=7,888 (n=0 snapshots <20k)" },
+    { id: "city__15k_plus", event_type: "city", size_band: "15k+", n_min: 15001, n_max: Infinity, reference_n: 31690.4, calibrated_min: 20000, calibrated_max: 76000, n_ref: 45000, mode: "empirical_grade_d", status: "calibrated_grade_d", confidence: "low_grade_d", n_snapshots: 10, evidence_grade: "D", data_source: "Grade D Muse estimates, pooled across 20k-76k (Besame Mucho, MN Yacht Club, Sand In My Boots, South Star, Country Calling, Dreamville, Lovers & Friends, Portola, Sick New World, Suenos). Former 15k-50k and 50k+ bands shared one fitted curve, so they are merged." },
 
     // --- remote_city (camping) ---
-    { id: "remote_city__lt_5k", event_type: "remote_city", size_band: "<5k", n_min: 1, n_max: 4999, calibrated_min: 5000, calibrated_max: 15000, n_ref: 7888, mode: "anchor_preset", status: "draft", confidence: "low", n_snapshots: 0, evidence_grade: "NO_DATA_FOUND", data_source: "Remote camping preset + illustrative low-end floors (n=0 snapshots <20k)" },
-    { id: "remote_city__5k_15k", event_type: "remote_city", size_band: "5k-15k", n_min: 5000, n_max: 15000, calibrated_min: 5000, calibrated_max: 15000, n_ref: 7888, mode: "anchor_preset", status: "draft", confidence: "low", n_snapshots: 0, evidence_grade: "Preset", data_source: "Remote camping preset anchored at N=7,888 (n=0 snapshots <20k)" },
-    { id: "remote_city__15k_50k", event_type: "remote_city", size_band: "15k-50k", n_min: 15001, n_max: 49999, calibrated_min: 20000, calibrated_max: 33000, n_ref: 45000, mode: "empirical_grade_d", status: "calibrated_grade_d", confidence: "low_grade_d", n_snapshots: 2, evidence_grade: "D", data_source: "Muse Grade D estimates (Field & Stream 2025, Texas Eclipse 2024)" },
-    { id: "remote_city__50k_plus", event_type: "remote_city", size_band: "50k+", n_min: 50000, n_max: Infinity, calibrated_min: 50000, calibrated_max: 52000, n_ref: 45000, mode: "empirical_grade_d", status: "calibrated_grade_d", confidence: "low_grade_d", n_snapshots: 2, evidence_grade: "D", data_source: "Muse Grade D estimates (Blue Ridge Rock 2023, Electric Forest 2024)" },
+    { id: "remote_city__lt_5k", event_type: "remote_city", size_band: "<5k", n_min: 1, n_max: 4999, reference_n: 2500, calibrated_min: 5000, calibrated_max: 15000, n_ref: 7888, mode: "anchor_preset", status: "draft", confidence: "low", n_snapshots: 0, evidence_grade: "NO_DATA_FOUND", data_source: "Remote camping preset + illustrative low-end floors (n=0 snapshots <20k)" },
+    { id: "remote_city__5k_15k", event_type: "remote_city", size_band: "5k-15k", n_min: 5000, n_max: 15000, reference_n: 7888, calibrated_min: 5000, calibrated_max: 15000, n_ref: 7888, mode: "anchor_preset", status: "draft", confidence: "low", n_snapshots: 0, evidence_grade: "Preset", data_source: "Remote camping preset anchored at N=7,888 (n=0 snapshots <20k)" },
+    { id: "remote_city__15k_plus", event_type: "remote_city", size_band: "15k+", n_min: 15001, n_max: Infinity, reference_n: 31690.4, calibrated_min: 20000, calibrated_max: 76000, n_ref: 45000, mode: "empirical_grade_d", status: "calibrated_grade_d", confidence: "low_grade_d", n_snapshots: 4, evidence_grade: "D", data_source: "Grade D Muse estimates, pooled across 20k-76k (Field & Stream 2025, Texas Eclipse 2024, Blue Ridge Rock 2023, Electric Forest 2024). Former 15k-50k and 50k+ bands shared one fitted curve, so they are merged." },
 
     // --- homegrown ---
-    { id: "homegrown__lt_5k", event_type: "homegrown", size_band: "<5k", n_min: 1, n_max: 4999, calibrated_min: 250, calibrated_max: 5000, n_ref: 7888, mode: "anchor_preset", status: "draft", confidence: "low", n_snapshots: 0, evidence_grade: "NO_DATA_FOUND", data_source: "Homegrown preset + illustrative low-end floors (n=0 snapshots; pricing uncalibrated)" },
-    { id: "homegrown__5k_15k", event_type: "homegrown", size_band: "5k-15k", n_min: 5000, n_max: 15000, calibrated_min: 5000, calibrated_max: 15000, n_ref: 7888, mode: "anchor_preset", status: "draft", confidence: "low", n_snapshots: 0, evidence_grade: "Preset", data_source: "Homegrown preset anchored at N=7,888 (n=0 snapshots; pricing uncalibrated)" },
+    { id: "homegrown__lt_5k", event_type: "homegrown", size_band: "<5k", n_min: 1, n_max: 4999, reference_n: 2500, calibrated_min: 250, calibrated_max: 5000, n_ref: 7888, mode: "anchor_preset", status: "draft", confidence: "low", n_snapshots: 0, evidence_grade: "NO_DATA_FOUND", data_source: "Homegrown preset + illustrative low-end floors (n=0 snapshots; pricing uncalibrated)" },
+    { id: "homegrown__5k_15k", event_type: "homegrown", size_band: "5k-15k", n_min: 5000, n_max: 15000, reference_n: 7888, calibrated_min: 5000, calibrated_max: 15000, n_ref: 7888, mode: "anchor_preset", status: "draft", confidence: "low", n_snapshots: 0, evidence_grade: "Preset", data_source: "Homegrown preset anchored at N=7,888 (n=0 snapshots; pricing uncalibrated)" },
 
     // --- Non-festival draft templates (wired from data/benchmarks/presets_v2/*.v2.draft.json) ---
-    { id: "conference__draft", event_type: "conference", size_band: "all", n_min: 1, n_max: Infinity, calibrated_min: 250, calibrated_max: 5000, n_ref: 7888, mode: "draft_non_festival", status: "draft", confidence: "low", n_snapshots: 0, evidence_grade: "NO_DATA_FOUND", data_source: "presets_v2/conference.v2.draft.json (NO_DATA_FOUND single-event P&Ls; org 990 context only)" },
-    { id: "film__draft", event_type: "film", size_band: "all", n_min: 1, n_max: Infinity, calibrated_min: 500, calibrated_max: 15000, n_ref: 7888, mode: "draft_non_festival", status: "draft", confidence: "low", n_snapshots: 0, evidence_grade: "NO_DATA_FOUND", data_source: "presets_v2/film.v2.draft.json (NO_DATA_FOUND itemized P&Ls; org 990 context only)" },
-    { id: "food_wine__draft", event_type: "food_wine", size_band: "all", n_min: 1, n_max: Infinity, calibrated_min: 500, calibrated_max: 10000, n_ref: 7888, mode: "draft_non_festival", status: "draft", confidence: "low", n_snapshots: 0, evidence_grade: "NO_DATA_FOUND", data_source: "presets_v2/food_wine.v2.draft.json (NO_DATA_FOUND itemized P&Ls; org 990 context only)" },
-    { id: "road_race__draft", event_type: "road_race", size_band: "all", n_min: 1, n_max: Infinity, calibrated_min: 500, calibrated_max: 25000, n_ref: 7888, mode: "draft_non_festival", status: "draft", confidence: "low", n_snapshots: 0, evidence_grade: "NO_DATA_FOUND", data_source: "presets_v2/road_race.v2.draft.json (NO_DATA_FOUND itemized P&Ls; org 990 context only)" },
+    { id: "conference__draft", event_type: "conference", size_band: "all", n_min: 1, n_max: Infinity, reference_n: 7888, calibrated_min: 250, calibrated_max: 5000, n_ref: 7888, mode: "draft_non_festival", status: "placeholder", confidence: "low", n_snapshots: 0, evidence_grade: "NO_DATA_FOUND", placeholder: true, data_source: "PLACEHOLDER: uses the multiday_camping festival curve and Master Budget departments; presets_v2 is not loaded at runtime. Source file presets_v2/conference.v2.draft.json (NO_DATA_FOUND single-event P&Ls; org 990 context only)" },
+    { id: "film__draft", event_type: "film", size_band: "all", n_min: 1, n_max: Infinity, reference_n: 7888, calibrated_min: 500, calibrated_max: 15000, n_ref: 7888, mode: "draft_non_festival", status: "placeholder", confidence: "low", n_snapshots: 0, evidence_grade: "NO_DATA_FOUND", placeholder: true, data_source: "PLACEHOLDER: uses the multiday_camping festival curve and Master Budget departments; presets_v2 is not loaded at runtime. Source file presets_v2/film.v2.draft.json (NO_DATA_FOUND itemized P&Ls; org 990 context only)" },
+    { id: "food_wine__draft", event_type: "food_wine", size_band: "all", n_min: 1, n_max: Infinity, reference_n: 7888, calibrated_min: 500, calibrated_max: 10000, n_ref: 7888, mode: "draft_non_festival", status: "placeholder", confidence: "low", n_snapshots: 0, evidence_grade: "NO_DATA_FOUND", placeholder: true, data_source: "PLACEHOLDER: uses the multiday_camping festival curve and Master Budget departments; presets_v2 is not loaded at runtime. Source file presets_v2/food_wine.v2.draft.json (NO_DATA_FOUND itemized P&Ls; org 990 context only)" },
+    { id: "road_race__draft", event_type: "road_race", size_band: "all", n_min: 1, n_max: Infinity, reference_n: 7888, calibrated_min: 500, calibrated_max: 25000, n_ref: 7888, mode: "draft_non_festival", status: "placeholder", confidence: "low", n_snapshots: 0, evidence_grade: "NO_DATA_FOUND", placeholder: true, data_source: "PLACEHOLDER: uses the multiday_camping festival curve and Master Budget departments; presets_v2 is not loaded at runtime. Source file presets_v2/road_race.v2.draft.json (NO_DATA_FOUND itemized P&Ls; org 990 context only)" },
   ];
 
   // Computed signed log-CQR conformity score arrays E_i = max(ln(P10_i/y_i), ln(y_i/P90_i))
@@ -255,17 +258,49 @@
    * Dynamic Template Selector: picks the closest template from TEMPLATE_BANK by event_type x attendance N,
    * clamps within-template scaling to the template's valid range, and emits out-of-range / draft warnings.
    */
+  // Transition zone between the preset curve (<=15k structure) and the commercial Grade D curve.
+  // Log-space smoothstep blend: weight 0 at/below 10,000, weight 1 at/above 25,000, 0.5 at sqrt(10k*25k) = 15,811.
+  const BLEND_ZONE = { lo: 10000, hi: 25000 };
+  const BLEND_MID = Math.sqrt(BLEND_ZONE.lo * BLEND_ZONE.hi);
+
+  function commercialWeight(N) {
+    if (N <= BLEND_ZONE.lo) return 0;
+    if (N >= BLEND_ZONE.hi) return 1;
+    const t = Math.log(N / BLEND_ZONE.lo) / Math.log(BLEND_ZONE.hi / BLEND_ZONE.lo);
+    return t * t * (3 - 2 * t);
+  }
+
+  function isFestivalType(t) {
+    return t === "multiday_camping" || t === "city" || t === "remote_city" || t === "homegrown";
+  }
+
+  /**
+   * Dynamic Template Selector.
+   * Picks the closest template by log-distance from N to each candidate's reference attendance
+   * (<5k: 2,500; 5k-15k: 7,888 anchor; merged 15k+ commercial: 45,000 reference).
+   * Inside the 10k-25k transition the preset and commercial curves are blended (see scaleDepartments);
+   * the closest pick switches to the commercial template at the blend midpoint (15,811), where its weight is 0.5.
+   * Homegrown has no data above 15,000; its commercial side is the city curve (most snapshots, 10).
+   */
   function selectTemplate(ctx) {
     const N = Math.max(1, num(ctx.N, ANCHOR.N0));
     const eventType = normalizeEventType(ctx.event_type);
-    const locked = ctx.template_id ? TEMPLATE_BANK.find((t) => t.id === ctx.template_id) : null;
-    const candidates = TEMPLATE_BANK.filter((t) => t.event_type === eventType);
-    // No homegrown data exists above 15,000. Fall back to city, the commercial type with the most
-    // snapshots, rather than extrapolating the homegrown preset or freezing its 15,000-person cost.
-    const pool = eventType === "homegrown" && N > 15000
-      ? TEMPLATE_BANK.filter((t) => t.event_type === "city")
-      : candidates;
-    let tpl = locked || pool.find((t) => N >= t.n_min && N <= t.n_max) || pool[pool.length - 1] || TEMPLATE_BANK[1];
+    const w = isFestivalType(eventType) ? commercialWeight(N) : 0;
+    let pool = TEMPLATE_BANK.filter((t) => t.event_type === eventType);
+    if (eventType === "homegrown") {
+      pool = pool.concat(TEMPLATE_BANK.filter((t) => t.event_type === "city" && t.mode === "empirical_grade_d"));
+    }
+    let tpl;
+    if (eventType === "homegrown" && w >= 0.5) {
+      tpl = pool.find((t) => t.event_type === "city");
+    } else {
+      const own = pool.filter((t) => t.event_type === eventType && !(t.mode === "empirical_grade_d" && w < 0.5));
+      const cands = own.length ? own : pool;
+      tpl = cands.reduce((best, t) => (Math.abs(Math.log(N / t.reference_n)) < Math.abs(Math.log(N / best.reference_n)) - 1e-12 ? t : best), cands[0]);
+      if (w >= 0.5 && isFestivalType(eventType)) {
+        tpl = pool.find((t) => t.mode === "empirical_grade_d") || tpl;
+      }
+    }
     const fallback = eventType === "homegrown" && tpl.event_type === "city";
     if (fallback) {
       tpl = Object.assign({}, tpl, {
@@ -273,44 +308,56 @@
         confidence: "low",
         n_snapshots: 0,
         evidence_grade: "NO_DATA_FOUND",
-        data_source: "Homegrown >15,000: no homegrown data; fallback to " + tpl.id + " (" + tpl.data_source + ")",
+        data_source: "Homegrown commercial side: no homegrown data; fallback to " + tpl.id + " (" + tpl.data_source + ")",
       });
     }
 
     const warnings = [];
     let outOfRange = false;
     let nClamped = N;
+    let profitBlocked = false;
+    let profitBlockReason = null;
 
-    if (tpl.mode === "empirical_grade_d") {
-      if (N < CALIBRATED_RANGE_LARGE.min) {
-        outOfRange = true;
-        nClamped = CALIBRATED_RANGE_LARGE.min;
-        warnings.push("Attendance " + N + " is below calibrated Grade D range (" + CALIBRATED_RANGE_LARGE.min + "-" + CALIBRATED_RANGE_LARGE.max + "); clamped at " + nClamped + ".");
-      } else if (N > CALIBRATED_RANGE_LARGE.max) {
+    if (tpl.mode === "empirical_grade_d" || (isFestivalType(eventType) && w > 0)) {
+      if (N > CALIBRATED_RANGE_LARGE.max) {
         outOfRange = true;
         nClamped = CALIBRATED_RANGE_LARGE.max;
-        warnings.push("Attendance " + N + " exceeds calibrated Grade D maximum (" + CALIBRATED_RANGE_LARGE.max + "); within-template scaling clamped at " + nClamped + " — add capacity_blocks or written vendor quotes for >76k scale.");
+        profitBlocked = true;
+        profitBlockReason = "Attendance " + N + " is above the calibrated Grade D maximum (76,000). Costs are held at the 76,000 level while revenue keeps growing, so net, margin and P(profit) are blocked.";
+        warnings.push("Attendance " + N + " exceeds calibrated Grade D maximum (76,000); costs held at 76,000 and net / P(profit) blocked — add capacity_blocks or written vendor quotes for >76k scale.");
+      } else if (N < CALIBRATED_RANGE_LARGE.min && w >= 1) {
+        warnings.push("Attendance " + N + " is below the calibrated Grade D range (20,000-76,000); commercial curve evaluated below its fitted range inside the 10k-25k transition.");
       }
-    } else if (tpl.mode === "draft_non_festival") {
+    }
+    if (tpl.mode === "draft_non_festival") {
       if (N < tpl.calibrated_min || N > tpl.calibrated_max) {
         outOfRange = true;
         nClamped = Math.max(tpl.calibrated_min, Math.min(tpl.calibrated_max, N));
         warnings.push("Attendance " + N + " outside draft " + eventType + " range (" + tpl.calibrated_min + "-" + tpl.calibrated_max + "); clamped at " + nClamped + ".");
       }
+      if (N > tpl.calibrated_max) {
+        profitBlocked = true;
+        profitBlockReason = "Attendance " + N + " is above the draft " + eventType + " range; costs are held at " + tpl.calibrated_max + " while revenue keeps growing, so net, margin and P(profit) are blocked.";
+      }
+      warnings.push("Placeholder template (" + tpl.id + "): " + eventType + " uses the multiday_camping festival cost curve; presets_v2 is not loaded at runtime. Low confidence.");
     } else if (tpl.size_band === "<5k") {
-      warnings.push("Draft <5k template (n=0 empirical snapshots below 20k); low-end fixed shares are illustrative floors.");
+      warnings.push("Draft <5k template (n=0 empirical snapshots below 20k); low-end fixed shares (0.05-0.35) are unsourced assumptions.");
     }
 
-    if (fallback) {
+    if (eventType === "homegrown" && N > 15000) {
       outOfRange = true;
-      warnings.unshift("Attendance " + N + " exceeds the homegrown template range (<=15,000); falling back to " + tpl.id + " with low confidence.");
-    } else if (tpl.size_band === "<5k") {
+      warnings.unshift("Attendance " + N + " exceeds the homegrown template range (<=15,000); falling back to the city commercial curve with low confidence.");
+    }
+    if (tpl.size_band === "<5k") {
       outOfRange = true;
       warnings[warnings.length - 1] = "Attendance " + N + " is below the 5,000 attendance range of the preset template. " + warnings[warnings.length - 1];
     }
+    if (w > 0 && w < 1) {
+      warnings.push("Transition zone 10,000-25,000: preset and commercial curves blended in log space (commercial weight " + w.toFixed(2) + ").");
+    }
 
-    // Days and stages adjust costs within the selected type x size template.
-    if (tpl.mode === "empirical_grade_d") {
+    // Days and stages adjust costs within the commercial curve.
+    if (w > 0) {
       const dd = ctx.show_days != null ? Number(ctx.show_days) : ANCHOR.D0;
       const ss = ctx.stages != null ? Number(ctx.stages) : ANCHOR.S0;
       if (dd < 1 || dd > 5 || ss < 2 || ss > 7) {
@@ -319,7 +366,7 @@
       }
     }
 
-    if (tpl.status === "draft" && tpl.size_band !== "<5k" && !fallback) {
+    if (tpl.status === "draft" && tpl.size_band !== "<5k" && !fallback && tpl.mode !== "draft_non_festival") {
       warnings.push("Draft template (" + tpl.id + ", confidence=" + tpl.confidence + ", n=" + tpl.n_snapshots + " snapshots): " + tpl.data_source + ".");
     }
 
@@ -330,11 +377,14 @@
     return {
       template: tpl,
       fallback: fallback,
+      commercial_weight: w,
       event_type: eventType,
       size_band: tpl.size_band,
       n_requested: N,
       n_clamped: nClamped,
       out_of_range: outOfRange,
+      profit_blocked: profitBlocked,
+      profit_block_reason: profitBlockReason,
       warnings,
     };
   }
@@ -344,7 +394,7 @@
    * - At Master Budget anchor (N=7888, D=3, S=3, multiday_camping, no preset): exact identity (delta=0).
    * - At N=7888 for any preset: exact 0.0% preset distortion and continuous ticketing across 7887/7888/7889.
    * - For N > 15,000 on music festivals (city, multiday_camping, remote_city): uses unanchored Grade D
-   *   within-template scaling clamped to [20,000, 76,000] so no single curve extrapolates to 100k+.
+   *   within-template scaling, blended with the preset curve over 10,000-25,000 and held at 76,000 above that.
    */
   function scaleDepartments(baseDeptsAtN0, ctx) {
     const N = Math.max(1, num(ctx.N, ANCHOR.N0));
@@ -376,6 +426,19 @@
       experimental: true,
       selected_template: tpl.id,
       fallback: sel.fallback,
+      commercial_weight: Number(sel.commercial_weight.toFixed(4)),
+      blend_zone: isFestivalType(sel.event_type) ? [BLEND_ZONE.lo, BLEND_ZONE.hi] : null,
+      placeholder: tpl.mode === "draft_non_festival",
+      profit_blocked: sel.profit_blocked,
+      profit_block_reason: sel.profit_block_reason,
+      net_calibrated: false,
+      low_end_fixed_shares: {
+        status: "assumption",
+        sourced: false,
+        note: "Fixed-cost shares 0.05-0.35 used below N=7,888 are unsourced modelling assumptions.",
+        shares: LOW_END_FIXED_SHARE,
+      },
+      experimental_warning: "Experimental calibration. Costs use Grade D estimates; revenue still uses Master Budget pricing, so net and profit probability are not reliable above 15,000.",
       show_days: days,
       stages: stages,
       event_type: sel.event_type,
@@ -419,88 +482,64 @@
     const dRatio = days / ANCHOR.D0;
     const sRatio = stages / ANCHOR.S0;
     const out = {};
+    const w = sel.commercial_weight;
 
-    if (tpl.mode === "empirical_grade_d") {
-      // Unanchored Grade D within-template scaling clamped to [20,000, 76,000]
-      const nScale = sel.n_clamped / N_REF_LARGE;
-      for (const deptId of Object.keys(LARGE_TEMPLATE_PARAMS)) {
-        const p = paramTable[deptId] || LARGE_TEMPLATE_PARAMS[deptId];
-        if (deptId === "annual_ops") {
-          const b0 = num(baseDeptsAtN0.annual_ops, BASE_DEPTS.annual_ops);
-          out.annual_ops = b0 * (sel.n_clamped / N0);
-          continue;
-        }
-        const calcType = sel.fallback ? tpl.event_type : sel.event_type;
-        const base = p.baseByType && p.baseByType[calcType] != null ? p.baseByType[calcType] : p.basePool;
-        let scaled = base * Math.pow(nScale, p.bWithin) * Math.pow(dRatio, p.cDays || 0) * Math.pow(sRatio, p.dStages || 0);
-        if (deptId === "ticketing") {
-          // 50/50 blend with dynamic revenue-based fee floor (3% CC + $2.50/head) inside commercial templates
-          const ccFloor = 0.03 * revenue + 2.5 * paidTickets;
-          scaled = 0.5 * scaled + 0.5 * ccFloor;
-        }
-        out[deptId] = scaled;
-      }
-    } else {
-      // anchor_preset (<=15k festivals, homegrown) & draft_non_festival:
-      // Exact 1.0000 at N=N0 for EVERY preset (0.0% distortion at N=7,888) and continuous ticketing across 7887/7888/7889.
-      const nEff = sel.n_clamped;
+    function presetCurve(nEff) {
+      const res = {};
       const nRatio = nEff / N0;
       for (const deptId of Object.keys(BASE_DEPTS)) {
         const baseVal = num(baseDeptsAtN0[deptId], BASE_DEPTS[deptId]);
         let nMult;
         if (nEff < N0) {
+          // Below N0 the fixed shares are unsourced assumptions (see LOW_END_FIXED_SHARE).
           const fLow = LOW_END_FIXED_SHARE[deptId] != null ? LOW_END_FIXED_SHARE[deptId] : 0.20;
           nMult = fLow + (1 - fLow) * nRatio;
         } else {
-          // Linear within-template scaling inside 7,888..15,000 (keeps $/head consistent with the mid-size template)
           nMult = nRatio;
         }
-        out[deptId] = baseVal * nMult;
+        res[deptId] = baseVal * nMult;
       }
+      return res;
     }
 
-    // A clamp above the upper bound must never cost less than the top in-range value.
-    let upper = null;
-    if (tpl.mode === "empirical_grade_d") upper = CALIBRATED_RANGE_LARGE.max;
-    else if (tpl.mode === "draft_non_festival") upper = tpl.calibrated_max;
-    if (upper != null && uniqueAttendees > upper && !ctx._atUpperBound) {
-      const top = scaleDepartments(baseDeptsAtN0, Object.assign({}, ctx, {
-        N: upper,
-        paid_tickets: Math.min(paidTickets, upper),
-        comps: 0,
-        unique_attendees: upper,
-        peak_occupancy: upper,
-        revenue: revenue * (upper / uniqueAttendees),
-        capacity_blocks: null,
-        template_id: tpl.id,
-        _atUpperBound: true,
-      }));
-      for (const deptId of Object.keys(out)) {
-        if (out[deptId] < top.departments[deptId]) out[deptId] = top.departments[deptId];
+    function commercialCurve(nEval, rev, paid) {
+      const res = {};
+      const nScale = nEval / N_REF_LARGE;
+      const calcType = sel.event_type === "homegrown" ? "city" : sel.event_type;
+      for (const deptId of Object.keys(LARGE_TEMPLATE_PARAMS)) {
+        const p = paramTable[deptId] || LARGE_TEMPLATE_PARAMS[deptId];
+        if (deptId === "annual_ops") {
+          res.annual_ops = num(baseDeptsAtN0.annual_ops, BASE_DEPTS.annual_ops) * (nEval / N0);
+          continue;
+        }
+        const base = p.baseByType && p.baseByType[calcType] != null ? p.baseByType[calcType] : p.basePool;
+        let scaled = base * Math.pow(nScale, p.bWithin) * Math.pow(dRatio, p.cDays || 0) * Math.pow(sRatio, p.dStages || 0);
+        if (deptId === "ticketing") {
+          const ccFloor = 0.03 * rev + 2.5 * paid;
+          scaled = 0.5 * scaled + 0.5 * ccFloor;
+        }
+        res[deptId] = scaled;
       }
+      return res;
     }
 
-    // Moving into a larger commercial template must not reduce total department costs
-    // below the cost at the top of the preceding preset template (15,000).
-    if (tpl.mode === "empirical_grade_d" && !ctx._atUpperBound && !ctx._skipTransitionFloor) {
-      const prevId = sel.event_type + "__5k_15k";
-      const prev = TEMPLATE_BANK.find((t) => t.id === prevId);
-      if (prev) {
-        const topPrev = scaleDepartments(baseDeptsAtN0, Object.assign({}, ctx, {
-          N: 15000,
-          paid_tickets: 15000,
-          comps: 0,
-          unique_attendees: 15000,
-          peak_occupancy: 15000,
-          revenue: revenue * (15000 / uniqueAttendees),
-          capacity_blocks: null,
-          template_id: prevId,
-          _skipTransitionFloor: true,
-        })).departments;
-        const sum = (d) => Object.keys(BASE_DEPTS).reduce((acc, k) => acc + num(d[k], 0), 0);
-        const currentSum = sum(out), prevSum = sum(topPrev);
-        if (currentSum > 0 && currentSum < prevSum) {
-          for (const deptId of Object.keys(out)) out[deptId] *= prevSum / currentSum;
+    if (tpl.mode === "draft_non_festival") {
+      Object.assign(out, presetCurve(sel.n_clamped));
+    } else if (w <= 0) {
+      Object.assign(out, presetCurve(uniqueAttendees));
+    } else {
+      // Above 76,000 the commercial curve is held at 76,000 (revenue scaled proportionally for ticketing).
+      const frozen = uniqueAttendees > CALIBRATED_RANGE_LARGE.max;
+      const nEval = frozen ? CALIBRATED_RANGE_LARGE.max : uniqueAttendees;
+      const ratio = nEval / uniqueAttendees;
+      const comm = commercialCurve(nEval, revenue * ratio, paidTickets * ratio);
+      if (w >= 1) {
+        Object.assign(out, comm);
+      } else {
+        const pre = presetCurve(uniqueAttendees);
+        for (const deptId of Object.keys(BASE_DEPTS)) {
+          const a = pre[deptId], b = comm[deptId];
+          out[deptId] = a > 0 && b > 0 ? Math.exp((1 - w) * Math.log(a) + w * Math.log(b)) : (1 - w) * a + w * b;
         }
       }
     }
@@ -601,6 +640,9 @@
     LOW_END_FIXED_SHARE,
     LARGE_TEMPLATE_PARAMS,
     TEMPLATE_BANK,
+    BLEND_ZONE,
+    BLEND_MID,
+    commercialWeight,
     CQR_CALIBRATION_SCORES,
     PRESET_TYPE_MAP,
     mapPresetType,

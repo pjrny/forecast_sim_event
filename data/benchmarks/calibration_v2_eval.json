@@ -5,13 +5,13 @@
   "clustering_note": "67 banded fields are clustered within n=17 festivals (3-4 correlated fields per festival); per-festival full-coverage CI reflects independent festival count.",
   "overall": {
     "main_mape": 67.7,
-    "v2_loo_mape": 22.1,
+    "v2_loo_mape": 21.9,
     "main_median_ape": 85,
-    "v2_loo_median_ape": 18.5,
+    "v2_loo_median_ape": 18.3,
     "main_p10_p90_coverage_pct": 13.4,
     "main_p10_p90_hits": "9/67",
-    "v2_raw_p10_p90_coverage_pct": 41.8,
-    "v2_raw_p10_p90_hits": "28/67",
+    "v2_raw_p10_p90_coverage_pct": 38.8,
+    "v2_raw_p10_p90_hits": "26/67",
     "v2_cqr_loo_coverage_pct": 82.1,
     "v2_cqr_loo_hits": "55/67",
     "v2_cqr_overall_wilson_95_ci": [
@@ -25,7 +25,7 @@
       82.7
     ],
     "raw_median_p90_p10": 1.22,
-    "cqr_median_p90_p10": 2.48
+    "cqr_median_p90_p10": 2.49
   },
   "free_vs_anchored_slopes": [
     {
@@ -97,8 +97,8 @@
       "n": 16,
       "main_hits": "0/16",
       "main_pct": 0,
-      "v2_raw_hits": "10/16",
-      "v2_raw_pct": 62.5,
+      "v2_raw_hits": "9/16",
+      "v2_raw_pct": 56.3,
       "v2_cqr_hits": "13/16",
       "v2_cqr_pct": 81.3,
       "v2_cqr_wilson_95_ci": [
@@ -114,16 +114,16 @@
       "n": 17,
       "main_hits": "0/17",
       "main_pct": 0,
-      "v2_raw_hits": "9/17",
-      "v2_raw_pct": 52.9,
+      "v2_raw_hits": "8/17",
+      "v2_raw_pct": 47.1,
       "v2_cqr_hits": "14/17",
       "v2_cqr_pct": 82.4,
       "v2_cqr_wilson_95_ci": [
         59,
         93.8
       ],
-      "raw_median_p90_p10": 1.33,
-      "cqr_median_p90_p10": 2.46,
+      "raw_median_p90_p10": 1.34,
+      "cqr_median_p90_p10": 2.48,
       "full_sample_q_log": 0.3085,
       "full_sample_mult": 1.36
     },
@@ -165,7 +165,7 @@
   "per_festival_coverage": [
     {
       "id": "besame-mucho-2024",
-      "template": "city__15k_50k",
+      "template": "city__15k_plus",
       "fields": 4,
       "raw_hits": 0,
       "cqr_hits": 2,
@@ -173,7 +173,7 @@
     },
     {
       "id": "blue-ridge-rock-festival-2023",
-      "template": "remote_city__50k_plus",
+      "template": "remote_city__15k_plus",
       "fields": 4,
       "raw_hits": 3,
       "cqr_hits": 4,
@@ -181,7 +181,7 @@
     },
     {
       "id": "bonnaroo-2018",
-      "template": "multiday_camping__50k_plus",
+      "template": "multiday_camping__15k_plus",
       "fields": 3,
       "raw_hits": 2,
       "cqr_hits": 3,
@@ -189,7 +189,7 @@
     },
     {
       "id": "bonnaroo-2025",
-      "template": "multiday_camping__50k_plus",
+      "template": "multiday_camping__15k_plus",
       "fields": 4,
       "raw_hits": 1,
       "cqr_hits": 4,
@@ -197,7 +197,7 @@
     },
     {
       "id": "country-calling-2024",
-      "template": "city__50k_plus",
+      "template": "city__15k_plus",
       "fields": 4,
       "raw_hits": 1,
       "cqr_hits": 2,
@@ -205,7 +205,7 @@
     },
     {
       "id": "dreamville-2025",
-      "template": "city__50k_plus",
+      "template": "city__15k_plus",
       "fields": 4,
       "raw_hits": 2,
       "cqr_hits": 3,
@@ -213,7 +213,7 @@
     },
     {
       "id": "electric-forest-2024",
-      "template": "remote_city__50k_plus",
+      "template": "remote_city__15k_plus",
       "fields": 4,
       "raw_hits": 1,
       "cqr_hits": 3,
@@ -221,15 +221,15 @@
     },
     {
       "id": "field-and-stream-music-fest-2024",
-      "template": "remote_city__15k_50k",
+      "template": "remote_city__15k_plus",
       "fields": 4,
-      "raw_hits": 3,
+      "raw_hits": 1,
       "cqr_hits": 4,
       "fully_covered": true
     },
     {
       "id": "louder-than-life-2024",
-      "template": "multiday_camping__50k_plus",
+      "template": "multiday_camping__15k_plus",
       "fields": 4,
       "raw_hits": 3,
       "cqr_hits": 4,
@@ -237,7 +237,7 @@
     },
     {
       "id": "lovers-friends-2024",
-      "template": "city__50k_plus",
+      "template": "city__15k_plus",
       "fields": 4,
       "raw_hits": 3,
       "cqr_hits": 4,
@@ -245,7 +245,7 @@
     },
     {
       "id": "minnesota-yacht-club-2024",
-      "template": "city__15k_50k",
+      "template": "city__15k_plus",
       "fields": 4,
       "raw_hits": 1,
       "cqr_hits": 4,
@@ -253,7 +253,7 @@
     },
     {
       "id": "portola-2024",
-      "template": "city__50k_plus",
+      "template": "city__15k_plus",
       "fields": 4,
       "raw_hits": 3,
       "cqr_hits": 4,
@@ -261,7 +261,7 @@
     },
     {
       "id": "sand-in-my-boots-2025",
-      "template": "city__15k_50k",
+      "template": "city__15k_plus",
       "fields": 4,
       "raw_hits": 0,
       "cqr_hits": 0,
@@ -269,7 +269,7 @@
     },
     {
       "id": "sick-new-world-2025",
-      "template": "city__50k_plus",
+      "template": "city__15k_plus",
       "fields": 4,
       "raw_hits": 1,
       "cqr_hits": 4,
@@ -277,7 +277,7 @@
     },
     {
       "id": "south-star-2024",
-      "template": "city__15k_50k",
+      "template": "city__15k_plus",
       "fields": 4,
       "raw_hits": 3,
       "cqr_hits": 4,
@@ -285,7 +285,7 @@
     },
     {
       "id": "suenos-2024",
-      "template": "city__50k_plus",
+      "template": "city__15k_plus",
       "fields": 4,
       "raw_hits": 1,
       "cqr_hits": 4,
@@ -293,7 +293,7 @@
     },
     {
       "id": "texas-eclipse-2024",
-      "template": "remote_city__15k_50k",
+      "template": "remote_city__15k_plus",
       "fields": 4,
       "raw_hits": 0,
       "cqr_hits": 2,
@@ -311,8 +311,8 @@
       -0.0655,
       -0.0655,
       -0.0503,
-      -0.0445,
       0.0097,
+      0.0896,
       0.1133,
       0.216,
       0.2635,
@@ -320,15 +320,15 @@
       0.4558
     ],
     "total_expenses": [
-      -0.0825,
-      -0.0643,
+      -0.0642,
       -0.0616,
-      -0.0454,
+      -0.0543,
       -0.0429,
       -0.0393,
       -0.0363,
       -0.0291,
       -0.0026,
+      0.0055,
       0.0122,
       0.0151,
       0.062,
@@ -382,57 +382,57 @@
       "field": "dept:talent",
       "n": 16,
       "main_mape": 93.9,
-      "v2_loo_mape": 29.6,
-      "delta_pp": -64.3
+      "v2_loo_mape": 30.2,
+      "delta_pp": -63.7
     },
     {
       "field": "dept:production",
       "n": 16,
       "main_mape": 92.6,
-      "v2_loo_mape": 23.1,
-      "delta_pp": -69.5
+      "v2_loo_mape": 21.8,
+      "delta_pp": -70.8
     },
     {
       "field": "dept:site",
       "n": 16,
       "main_mape": 64.6,
-      "v2_loo_mape": 22.3,
-      "delta_pp": -42.4
+      "v2_loo_mape": 21.1,
+      "delta_pp": -43.6
     },
     {
       "field": "dept:staff",
       "n": 16,
       "main_mape": 78.9,
-      "v2_loo_mape": 22.3,
-      "delta_pp": -56.6
+      "v2_loo_mape": 22.9,
+      "delta_pp": -56
     },
     {
       "field": "dept:marketing",
       "n": 16,
       "main_mape": 91.9,
-      "v2_loo_mape": 23.3,
-      "delta_pp": -68.6
+      "v2_loo_mape": 23.9,
+      "delta_pp": -68
     },
     {
       "field": "dept:ticketing",
       "n": 15,
       "main_mape": 40.3,
-      "v2_loo_mape": 20.5,
-      "delta_pp": -19.8
+      "v2_loo_mape": 19.8,
+      "delta_pp": -20.5
     },
     {
       "field": "dept:misc",
       "n": 16,
       "main_mape": 79.5,
-      "v2_loo_mape": 24,
-      "delta_pp": -55.4
+      "v2_loo_mape": 23.4,
+      "delta_pp": -56.1
     },
     {
       "field": "total_expenses",
       "n": 17,
       "main_mape": 86.8,
-      "v2_loo_mape": 19.1,
-      "delta_pp": -67.7
+      "v2_loo_mape": 19.8,
+      "delta_pp": -67
     },
     {
       "field": "revenue:gross",
@@ -452,8 +452,8 @@
       "field": "dept:pre_production",
       "n": 9,
       "main_mape": 93.1,
-      "v2_loo_mape": 21.2,
-      "delta_pp": -71.9
+      "v2_loo_mape": 18.8,
+      "delta_pp": -74.4
     }
   ],
   "by_segment": [
@@ -461,8 +461,8 @@
       "segment": "camping × 15-50k",
       "fields": 22,
       "main_mape": 62.9,
-      "v2_loo_mape": 28.4,
-      "delta_pp": -34.5
+      "v2_loo_mape": 26.5,
+      "delta_pp": -36.4
     },
     {
       "segment": "camping × 50k+",
@@ -503,7 +503,7 @@
       "out_of_range": true,
       "n_clamped": 1000,
       "warnings": [
-        "out_of_range: Attendance 1000 is below the 5,000 attendance range of the preset template. Draft <5k template (n=0 empirical snapshots below 20k); low-end fixed shares are illustrative floors."
+        "out_of_range: Attendance 1000 is below the 5,000 attendance range of the preset template. Draft <5k template (n=0 empirical snapshots below 20k); low-end fixed shares (0.05-0.35) are unsourced assumptions."
       ],
       "base_opex": 1084328,
       "v2_opex": 359359,
@@ -536,24 +536,26 @@
       "confidence": "baseline",
       "out_of_range": false,
       "n_clamped": 15000,
-      "warnings": [],
+      "warnings": [
+        "Transition zone 10,000-25,000: preset and commercial curves blended in log space (commercial weight 0.41)."
+      ],
       "base_opex": 1341114,
-      "v2_opex": 2302231,
+      "v2_opex": 3464144,
       "base_net_p50": 2666847,
-      "v2_net_p50": 1715849,
+      "v2_net_p50": 649871,
       "base_pProfit_pct": 100,
-      "v2_pProfit_pct": 100
+      "v2_pProfit_pct": 91.8
     },
     {
       "event_type": "multiday_camping",
       "N": 40000,
-      "selected_template": "multiday_camping__15k_50k",
+      "selected_template": "multiday_camping__15k_plus",
       "status": "draft",
-      "confidence": "low",
+      "confidence": "low_grade_d",
       "out_of_range": false,
       "n_clamped": 40000,
       "warnings": [
-        "Draft template (multiday_camping__15k_50k, confidence=low, n=0 snapshots): Pooled Grade D Muse estimates (n=0 direct multi-day in 15k-50k)."
+        "Draft template (multiday_camping__15k_plus, confidence=low_grade_d, n=3 snapshots): Grade D Muse estimates, pooled across 20k-76k (Bonnaroo 2018/2025, Louder Than Life 2024; n=0 direct multi-day in 15k-50k). Former 15k-50k and 50k+ bands shared one fitted curve, so they are merged.."
       ],
       "base_opex": 1799662,
       "v2_opex": 16089872,
@@ -565,18 +567,19 @@
     {
       "event_type": "multiday_camping",
       "N": 100000,
-      "selected_template": "multiday_camping__50k_plus",
-      "status": "calibrated_grade_d",
+      "selected_template": "multiday_camping__15k_plus",
+      "status": "draft",
       "confidence": "low_grade_d",
       "out_of_range": true,
       "n_clamped": 76000,
       "warnings": [
-        "out_of_range: Attendance 100000 exceeds calibrated Grade D maximum (76000); within-template scaling clamped at 76000 — add capacity_blocks or written vendor quotes for >76k scale."
+        "out_of_range: Attendance 100000 exceeds calibrated Grade D maximum (76,000); costs held at 76,000 and net / P(profit) blocked — add capacity_blocks or written vendor quotes for >76k scale.",
+        "Draft template (multiday_camping__15k_plus, confidence=low_grade_d, n=3 snapshots): Grade D Muse estimates, pooled across 20k-76k (Bonnaroo 2018/2025, Louder Than Life 2024; n=0 direct multi-day in 15k-50k). Former 15k-50k and 50k+ bands shared one fitted curve, so they are merged.."
       ],
       "base_opex": 2900176,
-      "v2_opex": 30253148,
+      "v2_opex": 30133167,
       "base_net_p50": 23701374,
-      "v2_net_p50": -4270808,
+      "v2_net_p50": -4157232,
       "base_pProfit_pct": 100,
       "v2_pProfit_pct": 10
     },
@@ -589,7 +592,7 @@
       "out_of_range": true,
       "n_clamped": 1000,
       "warnings": [
-        "out_of_range: Attendance 1000 is below the 5,000 attendance range of the preset template. Draft <5k template (n=0 empirical snapshots below 20k); low-end fixed shares are illustrative floors."
+        "out_of_range: Attendance 1000 is below the 5,000 attendance range of the preset template. Draft <5k template (n=0 empirical snapshots below 20k); low-end fixed shares (0.05-0.35) are unsourced assumptions."
       ],
       "base_opex": 1053170,
       "v2_opex": 376153,
@@ -625,19 +628,20 @@
       "out_of_range": false,
       "n_clamped": 15000,
       "warnings": [
+        "Transition zone 10,000-25,000: preset and commercial curves blended in log space (commercial weight 0.41).",
         "Draft template (city__5k_15k, confidence=low, n=0 snapshots): City preset anchored at N=7,888 (n=0 snapshots <20k)."
       ],
       "base_opex": 1472022,
-      "v2_opex": 2394609,
+      "v2_opex": 3568180,
       "base_net_p50": 1829634,
-      "v2_net_p50": 930014,
+      "v2_net_p50": -138574,
       "base_pProfit_pct": 100,
-      "v2_pProfit_pct": 100
+      "v2_pProfit_pct": 35.2
     },
     {
       "event_type": "city",
       "N": 40000,
-      "selected_template": "city__15k_50k",
+      "selected_template": "city__15k_plus",
       "status": "calibrated_grade_d",
       "confidence": "low_grade_d",
       "out_of_range": false,
@@ -653,18 +657,18 @@
     {
       "event_type": "city",
       "N": 100000,
-      "selected_template": "city__50k_plus",
+      "selected_template": "city__15k_plus",
       "status": "calibrated_grade_d",
       "confidence": "low_grade_d",
       "out_of_range": true,
       "n_clamped": 76000,
       "warnings": [
-        "out_of_range: Attendance 100000 exceeds calibrated Grade D maximum (76000); within-template scaling clamped at 76000 — add capacity_blocks or written vendor quotes for >76k scale."
+        "out_of_range: Attendance 100000 exceeds calibrated Grade D maximum (76,000); costs held at 76,000 and net / P(profit) blocked — add capacity_blocks or written vendor quotes for >76k scale."
       ],
       "base_opex": 4015054,
-      "v2_opex": 30861415,
+      "v2_opex": 30757266,
       "base_net_p50": 17840856,
-      "v2_net_p50": -9599530,
+      "v2_net_p50": -9518056,
       "base_pProfit_pct": 100,
       "v2_pProfit_pct": 0
     },
@@ -677,7 +681,7 @@
       "out_of_range": true,
       "n_clamped": 1000,
       "warnings": [
-        "out_of_range: Attendance 1000 is below the 5,000 attendance range of the preset template. Draft <5k template (n=0 empirical snapshots below 20k); low-end fixed shares are illustrative floors."
+        "out_of_range: Attendance 1000 is below the 5,000 attendance range of the preset template. Draft <5k template (n=0 empirical snapshots below 20k); low-end fixed shares (0.05-0.35) are unsourced assumptions."
       ],
       "base_opex": 386138,
       "v2_opex": 152600,
@@ -714,26 +718,26 @@
       "out_of_range": false,
       "n_clamped": 15000,
       "warnings": [
-        "Draft template (homegrown__5k_15k, confidence=low, n=0 snapshots): Homegrown preset anchored at N=7,888 (n=0 snapshots; pricing uncalibrated).",
-        "Staff budget ($105,540) is below NFPA 101 + Purple Guide Tier 5 guidance ($166,000)."
+        "Transition zone 10,000-25,000: preset and commercial curves blended in log space (commercial weight 0.41).",
+        "Draft template (homegrown__5k_15k, confidence=low, n=0 snapshots): Homegrown preset anchored at N=7,888 (n=0 snapshots; pricing uncalibrated)."
       ],
       "base_opex": 642925,
-      "v2_opex": 974538,
+      "v2_opex": 1990121,
       "base_net_p50": 3391596,
-      "v2_net_p50": 3057949,
+      "v2_net_p50": 2124135,
       "base_pProfit_pct": 100,
       "v2_pProfit_pct": 100
     },
     {
       "event_type": "homegrown",
       "N": 40000,
-      "selected_template": "city__15k_50k",
+      "selected_template": "city__15k_plus",
       "status": "draft",
       "confidence": "low",
       "out_of_range": true,
       "n_clamped": 40000,
       "warnings": [
-        "out_of_range: Attendance 40000 exceeds the homegrown template range (<=15,000); falling back to city__15k_50k with low confidence."
+        "out_of_range: Attendance 40000 exceeds the homegrown template range (<=15,000); falling back to the city commercial curve with low confidence."
       ],
       "base_opex": 1101472,
       "v2_opex": 16369846,
@@ -745,21 +749,21 @@
     {
       "event_type": "homegrown",
       "N": 100000,
-      "selected_template": "city__50k_plus",
+      "selected_template": "city__15k_plus",
       "status": "draft",
       "confidence": "low",
       "out_of_range": true,
       "n_clamped": 76000,
       "warnings": [
-        "out_of_range: Attendance 100000 exceeds the homegrown template range (<=15,000); falling back to city__50k_plus with low confidence.",
-        "out_of_range: Attendance 100000 exceeds calibrated Grade D maximum (76000); within-template scaling clamped at 76000 — add capacity_blocks or written vendor quotes for >76k scale."
+        "out_of_range: Attendance 100000 exceeds the homegrown template range (<=15,000); falling back to the city commercial curve with low confidence.",
+        "out_of_range: Attendance 100000 exceeds calibrated Grade D maximum (76,000); costs held at 76,000 and net / P(profit) blocked — add capacity_blocks or written vendor quotes for >76k scale."
       ],
       "base_opex": 2201987,
-      "v2_opex": 30832295,
+      "v2_opex": 30712314,
       "base_net_p50": 24398865,
-      "v2_net_p50": -4825432,
+      "v2_net_p50": -4719832,
       "base_pProfit_pct": 100,
-      "v2_pProfit_pct": 7.8
+      "v2_pProfit_pct": 8.6
     },
     {
       "event_type": "remote_city",
@@ -770,7 +774,7 @@
       "out_of_range": true,
       "n_clamped": 1000,
       "warnings": [
-        "out_of_range: Attendance 1000 is below the 5,000 attendance range of the preset template. Draft <5k template (n=0 empirical snapshots below 20k); low-end fixed shares are illustrative floors."
+        "out_of_range: Attendance 1000 is below the 5,000 attendance range of the preset template. Draft <5k template (n=0 empirical snapshots below 20k); low-end fixed shares (0.05-0.35) are unsourced assumptions."
       ],
       "base_opex": 1138267,
       "v2_opex": 398284,
@@ -806,19 +810,20 @@
       "out_of_range": false,
       "n_clamped": 15000,
       "warnings": [
+        "Transition zone 10,000-25,000: preset and commercial curves blended in log space (commercial weight 0.41).",
         "Draft template (remote_city__5k_15k, confidence=low, n=0 snapshots): Remote camping preset anchored at N=7,888 (n=0 snapshots <20k)."
       ],
       "base_opex": 1544258,
-      "v2_opex": 2544399,
+      "v2_opex": 3618527,
       "base_net_p50": 2463082,
-      "v2_net_p50": 1475659,
+      "v2_net_p50": 492905,
       "base_pProfit_pct": 100,
-      "v2_pProfit_pct": 100
+      "v2_pProfit_pct": 88
     },
     {
       "event_type": "remote_city",
       "N": 40000,
-      "selected_template": "remote_city__15k_50k",
+      "selected_template": "remote_city__15k_plus",
       "status": "calibrated_grade_d",
       "confidence": "low_grade_d",
       "out_of_range": false,
@@ -834,20 +839,20 @@
     {
       "event_type": "remote_city",
       "N": 100000,
-      "selected_template": "remote_city__50k_plus",
+      "selected_template": "remote_city__15k_plus",
       "status": "calibrated_grade_d",
       "confidence": "low_grade_d",
       "out_of_range": true,
       "n_clamped": 76000,
       "warnings": [
-        "out_of_range: Attendance 100000 exceeds calibrated Grade D maximum (76000); within-template scaling clamped at 76000 — add capacity_blocks or written vendor quotes for >76k scale."
+        "out_of_range: Attendance 100000 exceeds calibrated Grade D maximum (76,000); costs held at 76,000 and net / P(profit) blocked — add capacity_blocks or written vendor quotes for >76k scale."
       ],
       "base_opex": 4009208,
-      "v2_opex": 29298941,
+      "v2_opex": 29178960,
       "base_net_p50": 22604759,
-      "v2_net_p50": -3309577,
+      "v2_net_p50": -3193906,
       "base_pProfit_pct": 100,
-      "v2_pProfit_pct": 14.4
+      "v2_pProfit_pct": 15.2
     }
   ],
   "ui_grid": [
@@ -859,9 +864,11 @@
       "confidence": "low",
       "out_of_range": true,
       "warnings": [
-        "out_of_range: Attendance 1000 is below the 5,000 attendance range of the preset template. Draft <5k template (n=0 empirical snapshots below 20k); low-end fixed shares are illustrative floors."
+        "out_of_range: Attendance 1000 is below the 5,000 attendance range of the preset template. Draft <5k template (n=0 empirical snapshots below 20k); low-end fixed shares (0.05-0.35) are unsourced assumptions."
       ],
       "v2_opex": 398097,
+      "commercial_weight": 0,
+      "profit_blocked": false,
       "v2_net_p50": -82012,
       "v2_pProfit_pct": 0.6
     },
@@ -874,8 +881,40 @@
       "out_of_range": false,
       "warnings": [],
       "v2_opex": 962851,
+      "commercial_weight": 0,
+      "profit_blocked": false,
       "v2_net_p50": 409608,
       "v2_pProfit_pct": 99.6
+    },
+    {
+      "preset": "multiday_camping",
+      "N": 10000,
+      "selected_template": "multiday_camping__5k_15k",
+      "status": "anchor",
+      "confidence": "baseline",
+      "out_of_range": false,
+      "warnings": [],
+      "v2_opex": 1737580,
+      "commercial_weight": 0,
+      "profit_blocked": false,
+      "v2_net_p50": 948904,
+      "v2_pProfit_pct": 100
+    },
+    {
+      "preset": "multiday_camping",
+      "N": 14900,
+      "selected_template": "multiday_camping__5k_15k",
+      "status": "anchor",
+      "confidence": "baseline",
+      "out_of_range": false,
+      "warnings": [
+        "Transition zone 10,000-25,000: preset and commercial curves blended in log space (commercial weight 0.40)."
+      ],
+      "v2_opex": 3888473,
+      "commercial_weight": 0.4034,
+      "profit_blocked": false,
+      "v2_net_p50": 219864,
+      "v2_pProfit_pct": 64.8
     },
     {
       "preset": "multiday_camping",
@@ -884,38 +923,129 @@
       "status": "anchor",
       "confidence": "baseline",
       "out_of_range": false,
-      "warnings": [],
-      "v2_opex": 2606371,
-      "v2_net_p50": 1400136,
-      "v2_pProfit_pct": 100
+      "warnings": [
+        "Transition zone 10,000-25,000: preset and commercial curves blended in log space (commercial weight 0.41)."
+      ],
+      "v2_opex": 3957189,
+      "commercial_weight": 0.4141,
+      "profit_blocked": false,
+      "v2_net_p50": 181262,
+      "v2_pProfit_pct": 61.2
+    },
+    {
+      "preset": "multiday_camping",
+      "N": 15100,
+      "selected_template": "multiday_camping__5k_15k",
+      "status": "anchor",
+      "confidence": "baseline",
+      "out_of_range": false,
+      "warnings": [
+        "Transition zone 10,000-25,000: preset and commercial curves blended in log space (commercial weight 0.42)."
+      ],
+      "v2_opex": 4026785,
+      "commercial_weight": 0.4249,
+      "profit_blocked": false,
+      "v2_net_p50": 145384,
+      "v2_pProfit_pct": 58.8
+    },
+    {
+      "preset": "multiday_camping",
+      "N": 20000,
+      "selected_template": "multiday_camping__15k_plus",
+      "status": "draft",
+      "confidence": "low_grade_d",
+      "out_of_range": false,
+      "warnings": [
+        "Transition zone 10,000-25,000: preset and commercial curves blended in log space (commercial weight 0.85).",
+        "Draft template (multiday_camping__15k_plus, confidence=low_grade_d, n=3 snapshots): Grade D Muse estimates, pooled across 20k-76k (Bonnaroo 2018/2025, Louder Than Life 2024; n=0 direct multi-day in 15k-50k). Former 15k-50k and 50k+ bands shared one fitted curve, so they are merged.."
+      ],
+      "v2_opex": 8142198,
+      "commercial_weight": 0.851,
+      "profit_blocked": false,
+      "v2_net_p50": -2565361,
+      "v2_pProfit_pct": 0
+    },
+    {
+      "preset": "multiday_camping",
+      "N": 25000,
+      "selected_template": "multiday_camping__15k_plus",
+      "status": "draft",
+      "confidence": "low_grade_d",
+      "out_of_range": false,
+      "warnings": [
+        "Draft template (multiday_camping__15k_plus, confidence=low_grade_d, n=3 snapshots): Grade D Muse estimates, pooled across 20k-76k (Bonnaroo 2018/2025, Louder Than Life 2024; n=0 direct multi-day in 15k-50k). Former 15k-50k and 50k+ bands shared one fitted curve, so they are merged.."
+      ],
+      "v2_opex": 11685123,
+      "commercial_weight": 1,
+      "profit_blocked": false,
+      "v2_net_p50": -4905807,
+      "v2_pProfit_pct": 0
     },
     {
       "preset": "multiday_camping",
       "N": 40000,
-      "selected_template": "multiday_camping__15k_50k",
+      "selected_template": "multiday_camping__15k_plus",
       "status": "draft",
-      "confidence": "low",
+      "confidence": "low_grade_d",
       "out_of_range": false,
       "warnings": [
-        "Draft template (multiday_camping__15k_50k, confidence=low, n=0 snapshots): Pooled Grade D Muse estimates (n=0 direct multi-day in 15k-50k)."
+        "Draft template (multiday_camping__15k_plus, confidence=low_grade_d, n=3 snapshots): Grade D Muse estimates, pooled across 20k-76k (Bonnaroo 2018/2025, Louder Than Life 2024; n=0 direct multi-day in 15k-50k). Former 15k-50k and 50k+ bands shared one fitted curve, so they are merged.."
       ],
       "v2_opex": 18196593,
+      "commercial_weight": 1,
+      "profit_blocked": false,
       "v2_net_p50": -7529217,
       "v2_pProfit_pct": 0
     },
     {
       "preset": "multiday_camping",
+      "N": 76000,
+      "selected_template": "multiday_camping__15k_plus",
+      "status": "draft",
+      "confidence": "low_grade_d",
+      "out_of_range": false,
+      "warnings": [
+        "Draft template (multiday_camping__15k_plus, confidence=low_grade_d, n=3 snapshots): Grade D Muse estimates, pooled across 20k-76k (Bonnaroo 2018/2025, Louder Than Life 2024; n=0 direct multi-day in 15k-50k). Former 15k-50k and 50k+ bands shared one fitted curve, so they are merged.."
+      ],
+      "v2_opex": 33467987,
+      "commercial_weight": 1,
+      "profit_blocked": false,
+      "v2_net_p50": -12827242,
+      "v2_pProfit_pct": 0
+    },
+    {
+      "preset": "multiday_camping",
       "N": 100000,
-      "selected_template": "multiday_camping__50k_plus",
-      "status": "calibrated_grade_d",
+      "selected_template": "multiday_camping__15k_plus",
+      "status": "draft",
       "confidence": "low_grade_d",
       "out_of_range": true,
       "warnings": [
-        "out_of_range: Attendance 100000 exceeds calibrated Grade D maximum (76000); within-template scaling clamped at 76000 — add capacity_blocks or written vendor quotes for >76k scale."
+        "out_of_range: Attendance 100000 exceeds calibrated Grade D maximum (76,000); costs held at 76,000 and net / P(profit) blocked — add capacity_blocks or written vendor quotes for >76k scale.",
+        "Draft template (multiday_camping__15k_plus, confidence=low_grade_d, n=3 snapshots): Grade D Muse estimates, pooled across 20k-76k (Bonnaroo 2018/2025, Louder Than Life 2024; n=0 direct multi-day in 15k-50k). Former 15k-50k and 50k+ bands shared one fitted curve, so they are merged.."
       ],
-      "v2_opex": 33587968,
-      "v2_net_p50": -7675000,
-      "v2_pProfit_pct": 3.6
+      "v2_opex": 33467987,
+      "commercial_weight": 1,
+      "profit_blocked": true,
+      "v2_net_p50": null,
+      "v2_pProfit_pct": null
+    },
+    {
+      "preset": "multiday_camping",
+      "N": 150000,
+      "selected_template": "multiday_camping__15k_plus",
+      "status": "draft",
+      "confidence": "low_grade_d",
+      "out_of_range": true,
+      "warnings": [
+        "out_of_range: Attendance 150000 exceeds calibrated Grade D maximum (76,000); costs held at 76,000 and net / P(profit) blocked — add capacity_blocks or written vendor quotes for >76k scale.",
+        "Draft template (multiday_camping__15k_plus, confidence=low_grade_d, n=3 snapshots): Grade D Muse estimates, pooled across 20k-76k (Bonnaroo 2018/2025, Louder Than Life 2024; n=0 direct multi-day in 15k-50k). Former 15k-50k and 50k+ bands shared one fitted curve, so they are merged.."
+      ],
+      "v2_opex": 33467987,
+      "commercial_weight": 1,
+      "profit_blocked": true,
+      "v2_net_p50": null,
+      "v2_pProfit_pct": null
     },
     {
       "preset": "city",
@@ -925,9 +1055,11 @@
       "confidence": "low",
       "out_of_range": true,
       "warnings": [
-        "out_of_range: Attendance 1000 is below the 5,000 attendance range of the preset template. Draft <5k template (n=0 empirical snapshots below 20k); low-end fixed shares are illustrative floors."
+        "out_of_range: Attendance 1000 is below the 5,000 attendance range of the preset template. Draft <5k template (n=0 empirical snapshots below 20k); low-end fixed shares (0.05-0.35) are unsourced assumptions."
       ],
       "v2_opex": 409462,
+      "commercial_weight": 0,
+      "profit_blocked": false,
       "v2_net_p50": -139655,
       "v2_pProfit_pct": 0
     },
@@ -942,8 +1074,43 @@
         "Draft template (city__5k_15k, confidence=low, n=0 snapshots): City preset anchored at N=7,888 (n=0 snapshots <20k)."
       ],
       "v2_opex": 986049,
+      "commercial_weight": 0,
+      "profit_blocked": false,
       "v2_net_p50": 148291,
       "v2_pProfit_pct": 89
+    },
+    {
+      "preset": "city",
+      "N": 10000,
+      "selected_template": "city__5k_15k",
+      "status": "draft",
+      "confidence": "low",
+      "out_of_range": false,
+      "warnings": [
+        "Draft template (city__5k_15k, confidence=low, n=0 snapshots): City preset anchored at N=7,888 (n=0 snapshots <20k)."
+      ],
+      "v2_opex": 1777821,
+      "commercial_weight": 0,
+      "profit_blocked": false,
+      "v2_net_p50": 444930,
+      "v2_pProfit_pct": 96.4
+    },
+    {
+      "preset": "city",
+      "N": 14900,
+      "selected_template": "city__5k_15k",
+      "status": "draft",
+      "confidence": "low",
+      "out_of_range": false,
+      "warnings": [
+        "Transition zone 10,000-25,000: preset and commercial curves blended in log space (commercial weight 0.40).",
+        "Draft template (city__5k_15k, confidence=low, n=0 snapshots): City preset anchored at N=7,888 (n=0 snapshots <20k)."
+      ],
+      "v2_opex": 3959717,
+      "commercial_weight": 0.4034,
+      "profit_blocked": false,
+      "v2_net_p50": -543206,
+      "v2_pProfit_pct": 12.8
     },
     {
       "preset": "city",
@@ -953,37 +1120,121 @@
       "confidence": "low",
       "out_of_range": false,
       "warnings": [
+        "Transition zone 10,000-25,000: preset and commercial curves blended in log space (commercial weight 0.41).",
         "Draft template (city__5k_15k, confidence=low, n=0 snapshots): City preset anchored at N=7,888 (n=0 snapshots <20k)."
       ],
-      "v2_opex": 2666732,
-      "v2_net_p50": 640716,
-      "v2_pProfit_pct": 95.6
+      "v2_opex": 4029193,
+      "commercial_weight": 0.4141,
+      "profit_blocked": false,
+      "v2_net_p50": -587370,
+      "v2_pProfit_pct": 10.8
+    },
+    {
+      "preset": "city",
+      "N": 15100,
+      "selected_template": "city__5k_15k",
+      "status": "draft",
+      "confidence": "low",
+      "out_of_range": false,
+      "warnings": [
+        "Transition zone 10,000-25,000: preset and commercial curves blended in log space (commercial weight 0.42).",
+        "Draft template (city__5k_15k, confidence=low, n=0 snapshots): City preset anchored at N=7,888 (n=0 snapshots <20k)."
+      ],
+      "v2_opex": 4099552,
+      "commercial_weight": 0.4249,
+      "profit_blocked": false,
+      "v2_net_p50": -635811,
+      "v2_pProfit_pct": 10
+    },
+    {
+      "preset": "city",
+      "N": 20000,
+      "selected_template": "city__15k_plus",
+      "status": "calibrated_grade_d",
+      "confidence": "low_grade_d",
+      "out_of_range": false,
+      "warnings": [
+        "Transition zone 10,000-25,000: preset and commercial curves blended in log space (commercial weight 0.85)."
+      ],
+      "v2_opex": 8253775,
+      "commercial_weight": 0.851,
+      "profit_blocked": false,
+      "v2_net_p50": -3623345,
+      "v2_pProfit_pct": 0
+    },
+    {
+      "preset": "city",
+      "N": 25000,
+      "selected_template": "city__15k_plus",
+      "status": "calibrated_grade_d",
+      "confidence": "low_grade_d",
+      "out_of_range": false,
+      "warnings": [],
+      "v2_opex": 11836396,
+      "commercial_weight": 1,
+      "profit_blocked": false,
+      "v2_net_p50": -6278805,
+      "v2_pProfit_pct": 0
     },
     {
       "preset": "city",
       "N": 40000,
-      "selected_template": "city__15k_50k",
+      "selected_template": "city__15k_plus",
       "status": "calibrated_grade_d",
       "confidence": "low_grade_d",
       "out_of_range": false,
       "warnings": [],
       "v2_opex": 18457880,
+      "commercial_weight": 1,
+      "profit_blocked": false,
       "v2_net_p50": -9711498,
       "v2_pProfit_pct": 0
     },
     {
       "preset": "city",
+      "N": 76000,
+      "selected_template": "city__15k_plus",
+      "status": "calibrated_grade_d",
+      "confidence": "low_grade_d",
+      "out_of_range": false,
+      "warnings": [],
+      "v2_opex": 34010294,
+      "commercial_weight": 1,
+      "profit_blocked": false,
+      "v2_net_p50": -16947933,
+      "v2_pProfit_pct": 0
+    },
+    {
+      "preset": "city",
       "N": 100000,
-      "selected_template": "city__50k_plus",
+      "selected_template": "city__15k_plus",
       "status": "calibrated_grade_d",
       "confidence": "low_grade_d",
       "out_of_range": true,
       "warnings": [
-        "out_of_range: Attendance 100000 exceeds calibrated Grade D maximum (76000); within-template scaling clamped at 76000 — add capacity_blocks or written vendor quotes for >76k scale."
+        "out_of_range: Attendance 100000 exceeds calibrated Grade D maximum (76,000); costs held at 76,000 and net / P(profit) blocked — add capacity_blocks or written vendor quotes for >76k scale."
       ],
-      "v2_opex": 34114443,
-      "v2_net_p50": -12897697,
-      "v2_pProfit_pct": 0
+      "v2_opex": 34010294,
+      "commercial_weight": 1,
+      "profit_blocked": true,
+      "v2_net_p50": null,
+      "v2_pProfit_pct": null
+    },
+    {
+      "preset": "city",
+      "N": 150000,
+      "selected_template": "city__15k_plus",
+      "status": "calibrated_grade_d",
+      "confidence": "low_grade_d",
+      "out_of_range": true,
+      "warnings": [
+        "out_of_range: Attendance 150000 exceeds calibrated Grade D maximum (76,000); costs held at 76,000 and net / P(profit) blocked — add capacity_blocks or written vendor quotes for >76k scale."
+      ],
+      "v2_opex": 34010294,
+      "commercial_weight": 1,
+      "profit_blocked": true,
+      "v2_net_p50": null,
+      "v2_pProfit_pct": null
     },
     {
       "preset": "homegrown",
@@ -993,9 +1244,11 @@
       "confidence": "low",
       "out_of_range": true,
       "warnings": [
-        "out_of_range: Attendance 1000 is below the 5,000 attendance range of the preset template. Draft <5k template (n=0 empirical snapshots below 20k); low-end fixed shares are illustrative floors."
+        "out_of_range: Attendance 1000 is below the 5,000 attendance range of the preset template. Draft <5k template (n=0 empirical snapshots below 20k); low-end fixed shares (0.05-0.35) are unsourced assumptions."
       ],
       "v2_opex": 151856,
+      "commercial_weight": 0,
+      "profit_blocked": false,
       "v2_net_p50": 166484,
       "v2_pProfit_pct": 100
     },
@@ -1011,7 +1264,43 @@
         "Staff budget ($40,260) is below NFPA 101 + Purple Guide Tier 3 guidance ($51,000)."
       ],
       "v2_opex": 363628,
+      "commercial_weight": 0,
+      "profit_blocked": false,
       "v2_net_p50": 1012329,
+      "v2_pProfit_pct": 100
+    },
+    {
+      "preset": "homegrown",
+      "N": 10000,
+      "selected_template": "homegrown__5k_15k",
+      "status": "draft",
+      "confidence": "low",
+      "out_of_range": false,
+      "warnings": [
+        "Draft template (homegrown__5k_15k, confidence=low, n=0 snapshots): Homegrown preset anchored at N=7,888 (n=0 snapshots; pricing uncalibrated).",
+        "Staff budget ($70,360) is below NFPA 101 + Purple Guide Tier 4 guidance ($107,000)."
+      ],
+      "v2_opex": 654826,
+      "commercial_weight": 0,
+      "profit_blocked": false,
+      "v2_net_p50": 2044879,
+      "v2_pProfit_pct": 100
+    },
+    {
+      "preset": "homegrown",
+      "N": 14900,
+      "selected_template": "homegrown__5k_15k",
+      "status": "draft",
+      "confidence": "low",
+      "out_of_range": false,
+      "warnings": [
+        "Transition zone 10,000-25,000: preset and commercial curves blended in log space (commercial weight 0.40).",
+        "Draft template (homegrown__5k_15k, confidence=low, n=0 snapshots): Homegrown preset anchored at N=7,888 (n=0 snapshots; pricing uncalibrated)."
+      ],
+      "v2_opex": 2050677,
+      "commercial_weight": 0.4034,
+      "profit_blocked": false,
+      "v2_net_p50": 2047207,
       "v2_pProfit_pct": 100
     },
     {
@@ -1022,41 +1311,132 @@
       "confidence": "low",
       "out_of_range": false,
       "warnings": [
-        "Draft template (homegrown__5k_15k, confidence=low, n=0 snapshots): Homegrown preset anchored at N=7,888 (n=0 snapshots; pricing uncalibrated).",
-        "Staff budget ($105,540) is below NFPA 101 + Purple Guide Tier 5 guidance ($166,000)."
+        "Transition zone 10,000-25,000: preset and commercial curves blended in log space (commercial weight 0.41).",
+        "Draft template (homegrown__5k_15k, confidence=low, n=0 snapshots): Homegrown preset anchored at N=7,888 (n=0 snapshots; pricing uncalibrated)."
       ],
-      "v2_opex": 982240,
-      "v2_net_p50": 3041192,
+      "v2_opex": 2108426,
+      "commercial_weight": 0.4141,
+      "profit_blocked": false,
+      "v2_net_p50": 2017991,
       "v2_pProfit_pct": 100
     },
     {
       "preset": "homegrown",
-      "N": 40000,
-      "selected_template": "city__15k_50k",
+      "N": 15100,
+      "selected_template": "homegrown__5k_15k",
       "status": "draft",
       "confidence": "low",
       "out_of_range": true,
       "warnings": [
-        "out_of_range: Attendance 40000 exceeds the homegrown template range (<=15,000); falling back to city__15k_50k with low confidence."
+        "out_of_range: Attendance 15100 exceeds the homegrown template range (<=15,000); falling back to the city commercial curve with low confidence.",
+        "Transition zone 10,000-25,000: preset and commercial curves blended in log space (commercial weight 0.42).",
+        "Draft template (homegrown__5k_15k, confidence=low, n=0 snapshots): Homegrown preset anchored at N=7,888 (n=0 snapshots; pricing uncalibrated).",
+        "Staff budget ($194,256) is below NFPA 101 + Purple Guide Tier 5 guidance ($205,050)."
+      ],
+      "v2_opex": 2167682,
+      "commercial_weight": 0.4249,
+      "profit_blocked": false,
+      "v2_net_p50": 1990423,
+      "v2_pProfit_pct": 100
+    },
+    {
+      "preset": "homegrown",
+      "N": 20000,
+      "selected_template": "city__15k_plus",
+      "status": "draft",
+      "confidence": "low",
+      "out_of_range": true,
+      "warnings": [
+        "out_of_range: Attendance 20000 exceeds the homegrown template range (<=15,000); falling back to the city commercial curve with low confidence.",
+        "Transition zone 10,000-25,000: preset and commercial curves blended in log space (commercial weight 0.85)."
+      ],
+      "v2_opex": 6894725,
+      "commercial_weight": 0.851,
+      "profit_blocked": false,
+      "v2_net_p50": -1183356,
+      "v2_pProfit_pct": 14.2
+    },
+    {
+      "preset": "homegrown",
+      "N": 25000,
+      "selected_template": "city__15k_plus",
+      "status": "draft",
+      "confidence": "low",
+      "out_of_range": true,
+      "warnings": [
+        "out_of_range: Attendance 25000 exceeds the homegrown template range (<=15,000); falling back to the city commercial curve with low confidence."
+      ],
+      "v2_opex": 11821609,
+      "commercial_weight": 1,
+      "profit_blocked": false,
+      "v2_net_p50": -4963368,
+      "v2_pProfit_pct": 0
+    },
+    {
+      "preset": "homegrown",
+      "N": 40000,
+      "selected_template": "city__15k_plus",
+      "status": "draft",
+      "confidence": "low",
+      "out_of_range": true,
+      "warnings": [
+        "out_of_range: Attendance 40000 exceeds the homegrown template range (<=15,000); falling back to the city commercial curve with low confidence."
       ],
       "v2_opex": 18434222,
+      "commercial_weight": 1,
+      "profit_blocked": false,
       "v2_net_p50": -7773997,
       "v2_pProfit_pct": 0
     },
     {
       "preset": "homegrown",
-      "N": 100000,
-      "selected_template": "city__50k_plus",
+      "N": 76000,
+      "selected_template": "city__15k_plus",
       "status": "draft",
       "confidence": "low",
       "out_of_range": true,
       "warnings": [
-        "out_of_range: Attendance 100000 exceeds the homegrown template range (<=15,000); falling back to city__50k_plus with low confidence.",
-        "out_of_range: Attendance 100000 exceeds calibrated Grade D maximum (76000); within-template scaling clamped at 76000 — add capacity_blocks or written vendor quotes for >76k scale."
+        "out_of_range: Attendance 76000 exceeds the homegrown template range (<=15,000); falling back to the city commercial curve with low confidence."
       ],
-      "v2_opex": 34085324,
-      "v2_net_p50": -8280737,
-      "v2_pProfit_pct": 2.6
+      "v2_opex": 33965343,
+      "commercial_weight": 1,
+      "profit_blocked": false,
+      "v2_net_p50": -13321403,
+      "v2_pProfit_pct": 0
+    },
+    {
+      "preset": "homegrown",
+      "N": 100000,
+      "selected_template": "city__15k_plus",
+      "status": "draft",
+      "confidence": "low",
+      "out_of_range": true,
+      "warnings": [
+        "out_of_range: Attendance 100000 exceeds the homegrown template range (<=15,000); falling back to the city commercial curve with low confidence.",
+        "out_of_range: Attendance 100000 exceeds calibrated Grade D maximum (76,000); costs held at 76,000 and net / P(profit) blocked — add capacity_blocks or written vendor quotes for >76k scale."
+      ],
+      "v2_opex": 33965343,
+      "commercial_weight": 1,
+      "profit_blocked": true,
+      "v2_net_p50": null,
+      "v2_pProfit_pct": null
+    },
+    {
+      "preset": "homegrown",
+      "N": 150000,
+      "selected_template": "city__15k_plus",
+      "status": "draft",
+      "confidence": "low",
+      "out_of_range": true,
+      "warnings": [
+        "out_of_range: Attendance 150000 exceeds the homegrown template range (<=15,000); falling back to the city commercial curve with low confidence.",
+        "out_of_range: Attendance 150000 exceeds calibrated Grade D maximum (76,000); costs held at 76,000 and net / P(profit) blocked — add capacity_blocks or written vendor quotes for >76k scale."
+      ],
+      "v2_opex": 33965343,
+      "commercial_weight": 1,
+      "profit_blocked": true,
+      "v2_net_p50": null,
+      "v2_pProfit_pct": null
     },
     {
       "preset": "remote_city",
@@ -1066,9 +1446,11 @@
       "confidence": "low",
       "out_of_range": true,
       "warnings": [
-        "out_of_range: Attendance 1000 is below the 5,000 attendance range of the preset template. Draft <5k template (n=0 empirical snapshots below 20k); low-end fixed shares are illustrative floors."
+        "out_of_range: Attendance 1000 is below the 5,000 attendance range of the preset template. Draft <5k template (n=0 empirical snapshots below 20k); low-end fixed shares (0.05-0.35) are unsourced assumptions."
       ],
       "v2_opex": 438117,
+      "commercial_weight": 0,
+      "profit_blocked": false,
       "v2_net_p50": -122070,
       "v2_pProfit_pct": 0
     },
@@ -1083,8 +1465,43 @@
         "Draft template (remote_city__5k_15k, confidence=low, n=0 snapshots): Remote camping preset anchored at N=7,888 (n=0 snapshots <20k)."
       ],
       "v2_opex": 1055652,
+      "commercial_weight": 0,
+      "profit_blocked": false,
       "v2_net_p50": 316598,
       "v2_pProfit_pct": 99.2
+    },
+    {
+      "preset": "remote_city",
+      "N": 10000,
+      "selected_template": "remote_city__5k_15k",
+      "status": "draft",
+      "confidence": "low",
+      "out_of_range": false,
+      "warnings": [
+        "Draft template (remote_city__5k_15k, confidence=low, n=0 snapshots): Remote camping preset anchored at N=7,888 (n=0 snapshots <20k)."
+      ],
+      "v2_opex": 1903540,
+      "commercial_weight": 0,
+      "profit_blocked": false,
+      "v2_net_p50": 781948,
+      "v2_pProfit_pct": 100
+    },
+    {
+      "preset": "remote_city",
+      "N": 14900,
+      "selected_template": "remote_city__5k_15k",
+      "status": "draft",
+      "confidence": "low",
+      "out_of_range": false,
+      "warnings": [
+        "Transition zone 10,000-25,000: preset and commercial curves blended in log space (commercial weight 0.40).",
+        "Draft template (remote_city__5k_15k, confidence=low, n=0 snapshots): Remote camping preset anchored at N=7,888 (n=0 snapshots <20k)."
+      ],
+      "v2_opex": 4035845,
+      "commercial_weight": 0.4034,
+      "profit_blocked": false,
+      "v2_net_p50": 82025,
+      "v2_pProfit_pct": 55.2
     },
     {
       "preset": "remote_city",
@@ -1094,37 +1511,121 @@
       "confidence": "low",
       "out_of_range": false,
       "warnings": [
+        "Transition zone 10,000-25,000: preset and commercial curves blended in log space (commercial weight 0.41).",
         "Draft template (remote_city__5k_15k, confidence=low, n=0 snapshots): Remote camping preset anchored at N=7,888 (n=0 snapshots <20k)."
       ],
-      "v2_opex": 2855310,
-      "v2_net_p50": 1150242,
-      "v2_pProfit_pct": 99.8
+      "v2_opex": 4101470,
+      "commercial_weight": 0.4141,
+      "profit_blocked": false,
+      "v2_net_p50": 45194,
+      "v2_pProfit_pct": 53
+    },
+    {
+      "preset": "remote_city",
+      "N": 15100,
+      "selected_template": "remote_city__5k_15k",
+      "status": "draft",
+      "confidence": "low",
+      "out_of_range": false,
+      "warnings": [
+        "Transition zone 10,000-25,000: preset and commercial curves blended in log space (commercial weight 0.42).",
+        "Draft template (remote_city__5k_15k, confidence=low, n=0 snapshots): Remote camping preset anchored at N=7,888 (n=0 snapshots <20k)."
+      ],
+      "v2_opex": 4167849,
+      "commercial_weight": 0.4249,
+      "profit_blocked": false,
+      "v2_net_p50": 9810,
+      "v2_pProfit_pct": 50.8
+    },
+    {
+      "preset": "remote_city",
+      "N": 20000,
+      "selected_template": "remote_city__15k_plus",
+      "status": "calibrated_grade_d",
+      "confidence": "low_grade_d",
+      "out_of_range": false,
+      "warnings": [
+        "Transition zone 10,000-25,000: preset and commercial curves blended in log space (commercial weight 0.85)."
+      ],
+      "v2_opex": 8000265,
+      "commercial_weight": 0.851,
+      "profit_blocked": false,
+      "v2_net_p50": -2377827,
+      "v2_pProfit_pct": 0
+    },
+    {
+      "preset": "remote_city",
+      "N": 25000,
+      "selected_template": "remote_city__15k_plus",
+      "status": "calibrated_grade_d",
+      "confidence": "low_grade_d",
+      "out_of_range": false,
+      "warnings": [],
+      "v2_opex": 11283860,
+      "commercial_weight": 1,
+      "profit_blocked": false,
+      "v2_net_p50": -4506067,
+      "v2_pProfit_pct": 0
     },
     {
       "preset": "remote_city",
       "N": 40000,
-      "selected_template": "remote_city__15k_50k",
+      "selected_template": "remote_city__15k_plus",
       "status": "calibrated_grade_d",
       "confidence": "low_grade_d",
       "out_of_range": false,
       "warnings": [],
       "v2_opex": 17545819,
+      "commercial_weight": 1,
+      "profit_blocked": false,
       "v2_net_p50": -6831485,
       "v2_pProfit_pct": 0
     },
     {
       "preset": "remote_city",
+      "N": 76000,
+      "selected_template": "remote_city__15k_plus",
+      "status": "calibrated_grade_d",
+      "confidence": "low_grade_d",
+      "out_of_range": false,
+      "warnings": [],
+      "v2_opex": 32210189,
+      "commercial_weight": 1,
+      "profit_blocked": false,
+      "v2_net_p50": -11507184,
+      "v2_pProfit_pct": 0
+    },
+    {
+      "preset": "remote_city",
       "N": 100000,
-      "selected_template": "remote_city__50k_plus",
+      "selected_template": "remote_city__15k_plus",
       "status": "calibrated_grade_d",
       "confidence": "low_grade_d",
       "out_of_range": true,
       "warnings": [
-        "out_of_range: Attendance 100000 exceeds calibrated Grade D maximum (76000); within-template scaling clamped at 76000 — add capacity_blocks or written vendor quotes for >76k scale."
+        "out_of_range: Attendance 100000 exceeds calibrated Grade D maximum (76,000); costs held at 76,000 and net / P(profit) blocked — add capacity_blocks or written vendor quotes for >76k scale."
       ],
-      "v2_opex": 32330170,
-      "v2_net_p50": -6421892,
-      "v2_pProfit_pct": 5.2
+      "v2_opex": 32210189,
+      "commercial_weight": 1,
+      "profit_blocked": true,
+      "v2_net_p50": null,
+      "v2_pProfit_pct": null
+    },
+    {
+      "preset": "remote_city",
+      "N": 150000,
+      "selected_template": "remote_city__15k_plus",
+      "status": "calibrated_grade_d",
+      "confidence": "low_grade_d",
+      "out_of_range": true,
+      "warnings": [
+        "out_of_range: Attendance 150000 exceeds calibrated Grade D maximum (76,000); costs held at 76,000 and net / P(profit) blocked — add capacity_blocks or written vendor quotes for >76k scale."
+      ],
+      "v2_opex": 32210189,
+      "commercial_weight": 1,
+      "profit_blocked": true,
+      "v2_net_p50": null,
+      "v2_pProfit_pct": null
     }
   ]
 }

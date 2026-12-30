@@ -185,10 +185,10 @@
               <option value="city">City event</option>
               <option value="homegrown">Homegrown</option>
               <option value="remote_city">Build-a-city (remote camping)</option>
-              <option value="conference">Conference (draft)</option>
-              <option value="film">Film (draft)</option>
-              <option value="food_wine">Food &amp; wine (draft)</option>
-              <option value="road_race">Road race (draft)</option>
+              <option value="conference">Conference (placeholder)</option>
+              <option value="film">Film (placeholder)</option>
+              <option value="food_wine">Food &amp; wine (placeholder)</option>
+              <option value="road_race">Road race (placeholder)</option>
             </select>
           </label>
           <p class="footer-note" style="text-align:left;padding:0.25rem 0;margin:0">
@@ -201,6 +201,7 @@
             <label>Comps <input type="number" id="calibrationV2Comps" min="0" step="1" placeholder="0" /></label>
             <label>Unique attendees <input type="number" id="calibrationV2Unique" min="1" step="1" placeholder="paid + comps" /></label>
           </div>
+          <p class="footer-note" style="text-align:left;padding:0.25rem 0;margin:0">Assumptions: below 7,888 attendees, fixed-cost shares of 0.05–0.35 per department are unsourced modelling assumptions. Conference, film, food &amp; wine and road race are placeholders that use the multi-day camping festival cost curve.</p>
           <p class="footer-note" id="calibrationV2Status" style="text-align:left;padding:0.25rem 0;margin:0">
             Off by default (Master Budget workbook unchanged). Experimental: calibrated on 17 Grade D festival estimates (20k–76k); drafts marked low-confidence.
           </p>
@@ -373,6 +374,7 @@
       <!-- Always-visible compact P&L when on early steps -->
       <section class="card ax-main-panel" data-ax-main="1,2,3" id="axMainEarly">
         <h2>Deterministic P&amp;L <span class="cell-ref">workbook model</span></h2>
+        <div id="calibrationV2PnlWarning" class="banner warn" role="alert" hidden style="margin-bottom:0.6rem"></div>
         <div id="pnlTable"></div>
       </section>
 
@@ -433,6 +435,7 @@
           <button type="button" id="btnMC" class="primary" disabled title="Confirm ROS first">Run 5,000 draws</button>
         </div>
         <p id="mcStatus" class="footer-note" style="text-align:left"></p>
+        <div id="calibrationV2McWarning" class="banner warn" role="alert" hidden style="margin-bottom:0.6rem"></div>
         <div id="mcNumbersBlock">
           <p id="mcSentence" style="font-size:0.95rem;line-height:1.45;margin:0.5rem 0 1rem"></p>
           <div class="kpi-row" style="margin-bottom:1rem">

@@ -474,8 +474,28 @@
     );
   }
 
+  const CALV2_BADGE = ' <span class="cell-ref calv2-uncal" title="Uncalibrated: Calibration v2 costs use Grade D estimates while revenue uses Master Budget pricing">uncalibrated</span>';
+
+  // Visible Calibration v2 notice next to the P&L and Monte Carlo results (not only the collapsed status line).
+  function renderCalibrationV2Notice(id, meta) {
+    const el = $(id);
+    if (!el) return;
+    if (!meta) { el.hidden = true; el.innerHTML = ""; return; }
+    let html = "<strong>Experimental calibration.</strong> Costs use Grade D estimates; revenue still uses Master Budget pricing, so net and profit probability are not reliable above 15,000.";
+    html += " Template: " + meta.selected_template + ".";
+    if (meta.placeholder) html += " Placeholder: this type uses the multi-day camping festival cost curve.";
+    if (meta.low_end_fixed_shares && meta.n_requested < 7888) html += " Below 7,888 attendees, fixed-cost shares are unsourced assumptions.";
+    if (meta.profit_blocked) html += " <strong>Net, margin and P(profit) are blocked:</strong> " + meta.profit_block_reason;
+    el.innerHTML = html;
+    el.hidden = false;
+  }
+
   function renderPnL(r) {
     lastPnL = r;
+    const calMeta = r.calibrationV2Meta || null;
+    const calBadge = calMeta ? CALV2_BADGE : "";
+    const calBlocked = !!(calMeta && calMeta.profit_blocked);
+    renderCalibrationV2Notice("#calibrationV2PnlWarning", calMeta);
     const setKpi = (id, val, money) => {
       const el = $(id);
       el.textContent = money ? fmtMoney(val) : fmtNum(val);
@@ -486,6 +506,13 @@
     setKpi("#kpiOpex", r.G3_master != null ? r.G3_master : r.G3, true);
     setKpi("#kpiK24", r.K24, true);
     setKpi("#kpiK47", r.K47, true);
+    ["#kpiK24", "#kpiK47"].forEach(function (id) {
+      const el = $(id);
+      if (!el) return;
+      el.style.opacity = calMeta ? "0.55" : "";
+      el.title = calMeta ? (calBlocked ? "Blocked: " + calMeta.profit_block_reason : "Uncalibrated under experimental Calibration v2") : "";
+      if (calBlocked) { el.textContent = "blocked"; el.classList.remove("pos", "neg"); }
+    });
 
     const rows = [
       ["Site", r.departments.site, "C17"],
@@ -566,8 +593,8 @@
       fmtMoney2(r.K2) +
       "</td></tr>";
     html +=
-      "<tr><td>Profit pre-ancillary</td><td class='cell'>K24</td><td class='num'>" +
-      fmtMoney2(r.K24) +
+      "<tr><td>Profit pre-ancillary" + calBadge + "</td><td class='cell'>K24</td><td class='num'" + (calMeta ? " style='opacity:0.55'" : "") + ">" +
+      (calBlocked ? "blocked" : fmtMoney2(r.K24)) +
       "</td></tr>";
     html +=
       "<tr class='sub'><td>+ Kickback (K27)</td><td class='cell'>K27</td><td class='num'>" +
@@ -578,7 +605,7 @@
       fmtMoney2(r.owner) +
       "</td></tr>";
     html +=
-      "<tr><td>After addbacks</td><td class='cell'>K30</td><td class='num'>" +
+      "<tr><td>After addbacks" + calBadge + "</td><td class='cell'>K30</td><td class='num'" + (calMeta ? " style='opacity:0.55'" : "") + ">" +
       fmtMoney2(r.K30) +
       "</td></tr>";
     html +=
@@ -592,9 +619,16 @@
         "</td></tr>";
     }
     html +=
-      "<tr class='total'><td>Full profit</td><td class='cell'>K47</td><td class='num'>" +
-      fmtMoney2(r.K47) +
+      "<tr class='total'><td>Full profit" + calBadge + "</td><td class='cell'>K47</td><td class='num'" + (calMeta ? " style='opacity:0.55'" : "") + ">" +
+      (calBlocked ? "blocked" : fmtMoney2(r.K47)) +
       "</td></tr>";
+    if (calMeta) {
+      const revenueBase = (r.K22 || 0) + (r.ancTotal || 0) + (r.sponsors_booths_income || 0);
+      html +=
+        "<tr class='sub'><td>Net margin (full profit / revenue)" + calBadge + "</td><td class='cell'>K47/rev</td><td class='num' style='opacity:0.55'>" +
+        (calBlocked ? "blocked" : revenueBase > 0 ? (100 * r.K47 / revenueBase).toFixed(1) + "%" : "—") +
+        "</td></tr>";
+    }
     html += "</tbody></table>";
 
     if (r.marketingPct != null) {
@@ -684,6 +718,8 @@
     if ($("#presetEventType")) $("#presetEventType").value = "multiday_camping";
     if ($("#presetLineup")) $("#presetLineup").value = "zero";
     if ($("#presetActs")) $("#presetActs").value = "";
+    if ($("#calibrationV2Enabled")) $("#calibrationV2Enabled").checked = false;
+    ["#calibrationV2Type", "#calibrationV2Stages", "#calibrationV2Hours", "#calibrationV2Paid", "#calibrationV2Comps", "#calibrationV2Unique"].forEach(function (sel) { if ($(sel)) $(sel).value = ""; });
     lastPresetSuggestN = null;
     renderPresetHint();
     // Raw sheet: no wizard multipliers, no marketing slider, ancillaries unscaled
@@ -1363,11 +1399,28 @@
   }
 
   function renderMcNumbers(result) {
-    $("#mcSentence").textContent = result.sentence;
-    $("#mcP10").textContent = fmtMoney(result.P10);
-    $("#mcP50").textContent = fmtMoney(result.P50);
-    $("#mcP90").textContent = fmtMoney(result.P90);
-    $("#mcPProfit").textContent = Math.round(result.pProfit * 100) + "%";
+    const calMeta = result && result.calibrationV2Meta ? result.calibrationV2Meta : null;
+    const calBlocked = !!(calMeta && calMeta.profit_blocked);
+    renderCalibrationV2Notice("#calibrationV2McWarning", calMeta);
+    $("#mcSentence").textContent = calBlocked
+      ? "Net percentiles and P(profit) are blocked: " + calMeta.profit_block_reason
+      : result.sentence + (calMeta ? " (Net and P(profit) are uncalibrated under experimental Calibration v2.)" : "");
+    $("#mcP10").textContent = calBlocked ? "blocked" : fmtMoney(result.P10);
+    $("#mcP50").textContent = calBlocked ? "blocked" : fmtMoney(result.P50);
+    $("#mcP90").textContent = calBlocked ? "blocked" : fmtMoney(result.P90);
+    $("#mcPProfit").textContent = calBlocked ? "blocked" : Math.round(result.pProfit * 100) + "%";
+    ["#mcP10", "#mcP50", "#mcP90", "#mcPProfit"].forEach(function (id) {
+      const el = $(id);
+      if (!el) return;
+      el.style.opacity = calMeta ? "0.55" : "";
+      el.title = calMeta ? (calBlocked ? "Blocked above calibrated range" : "Uncalibrated under experimental Calibration v2") : "";
+      const label = el.parentElement && el.parentElement.querySelector ? el.parentElement.querySelector(".label") : null;
+      if (label) {
+        const base = label.getAttribute("data-base-label") || label.textContent.replace(/ · uncalibrated$/, "");
+        label.setAttribute("data-base-label", base);
+        label.textContent = calMeta ? base + " · uncalibrated" : base;
+      }
+    });
     $("#mcPCover").textContent = Math.round(result.pCover * 100) + "%";
 
     const maxSwing = Math.max(...result.tornado.map((t) => t.swing), 1);
