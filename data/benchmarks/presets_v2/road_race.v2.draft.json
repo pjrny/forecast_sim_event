@@ -1,0 +1,29 @@
+{
+  "preset_id": "road_race",
+  "version": "calibration_v2_draft",
+  "status": "draft_non_festival_type",
+  "evidence_grade": "A (2 multi-event org 990 portfolios: Boston Athletic Association FY2025 $36.4M exp; New York Road Runners FY2025 $140.9M exp)",
+  "empirical_anchors": [
+    {
+      "name": "Boston Athletic Association FY2025 (Form 990 Portfolio)",
+      "total_expenses_usd": 36400000,
+      "program_share_pct": 89,
+      "grade": "A",
+      "scope": "multi_event_org_portfolio"
+    },
+    {
+      "name": "New York Road Runners FY2025 (Form 990 Portfolio)",
+      "total_expenses_usd": 140900000,
+      "program_share_pct": 87,
+      "grade": "A",
+      "scope": "multi_event_org_portfolio"
+    }
+  ],
+  "line_item_shares": "NO_DATA_FOUND — single-race itemized P&L not separated from multi-event org 990s",
+  "regulatory_floors": {
+    "crowd_managers": "NFPA 101 1:250",
+    "medical": "Purple Guide Tier 4-5 mass-gathering medical",
+    "sanitation": "CIEH <=8h 1:75F/1:100M start/finish corral ratios"
+  },
+  "caveats": "Draft only. Both Form 990s are multi-event annual portfolios (not single-race P&Ls). Commercial headliner talent is ~$0 (replaced by elite prize purses / course permitting / municipal police)."
+}

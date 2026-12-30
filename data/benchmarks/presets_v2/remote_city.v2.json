@@ -1,0 +1,67 @@
+{
+  "preset_id": "remote_city",
+  "version": "calibration_v2_proposed",
+  "status": "proposed_awaiting_3rd_brain_review",
+  "evidence_grade": "NO_DATA_FOUND for direct remote_city snapshots; uses camping/city hierarchical prior + logistics/travel uplift from existing presets_model.json",
+  "anchor_baseline": {
+    "N0": 7888,
+    "show_days": 3,
+    "stages": 3,
+    "camping": false
+  },
+  "scaling_exponents": {
+    "talent": {
+      "form": "power_law_stages",
+      "b_N": 1.605,
+      "c_days": 0,
+      "d_stages": 0.15,
+      "shrinkage": "full_pooled_prior"
+    },
+    "production": {
+      "form": "power_law_days_stages",
+      "b_N": 1.503,
+      "c_days": 0.205,
+      "d_stages": 0.2,
+      "shrinkage": "full_pooled_prior"
+    },
+    "site": {
+      "form": "stepwise_sanitation_power",
+      "b_N": 1.578,
+      "c_days": 0.308
+    },
+    "staff": {
+      "form": "stepwise_nfpa_medical_power",
+      "b_N": 1.462,
+      "c_days": 0.391
+    },
+    "marketing": {
+      "form": "power_law",
+      "b_N": 1.434,
+      "c_days": 0
+    },
+    "ticketing": {
+      "form": "per_head_pct_rev",
+      "b_N": 1.421,
+      "cc_rate": 0.03,
+      "per_head_usd": 2.5
+    },
+    "misc": {
+      "form": "power_law",
+      "b_N": 1.354,
+      "c_days": 0
+    },
+    "pre_production": {
+      "form": "power_law",
+      "b_N": 1.509,
+      "c_days": 0
+    },
+    "annual_ops": {
+      "form": "stepwise_insurance_tax",
+      "b_N": 1
+    }
+  },
+  "no_data_found_cells": [
+    "remote_city single-event audited P&L"
+  ],
+  "caveats": "Zero remote_city snapshots in repo. Inherits pooled scaling exponents on top of existing remote_city preset multipliers."
+}

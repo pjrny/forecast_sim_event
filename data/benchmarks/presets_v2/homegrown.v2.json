@@ -1,0 +1,68 @@
+{
+  "preset_id": "homegrown",
+  "version": "calibration_v2_proposed",
+  "status": "proposed_awaiting_3rd_brain_review",
+  "evidence_grade": "NO_DATA_FOUND for <1,000 audited single-event P&Ls; shrunk to pooled festival prior + Grade A small-org 990 proxies (Telluride Wine $218k, Telluride Institute $466k)",
+  "anchor_baseline": {
+    "N0": 7888,
+    "show_days": 2,
+    "stages": 2,
+    "camping": false
+  },
+  "scaling_exponents": {
+    "talent": {
+      "form": "power_law_stages",
+      "b_N": 1.605,
+      "c_days": 0,
+      "d_stages": 0.15,
+      "shrinkage": "full_pooled_prior"
+    },
+    "production": {
+      "form": "power_law_days_stages",
+      "b_N": 1.503,
+      "c_days": 0.205,
+      "d_stages": 0.2,
+      "shrinkage": "full_pooled_prior"
+    },
+    "site": {
+      "form": "stepwise_sanitation_power",
+      "b_N": 1.578,
+      "c_days": 0.308
+    },
+    "staff": {
+      "form": "stepwise_nfpa_medical_power",
+      "b_N": 1.462,
+      "c_days": 0.391
+    },
+    "marketing": {
+      "form": "power_law",
+      "b_N": 1.434,
+      "c_days": 0
+    },
+    "ticketing": {
+      "form": "per_head_pct_rev",
+      "b_N": 1.421,
+      "cc_rate": 0.03,
+      "per_head_usd": 2.5
+    },
+    "misc": {
+      "form": "power_law",
+      "b_N": 1.354,
+      "c_days": 0
+    },
+    "pre_production": {
+      "form": "power_law",
+      "b_N": 1.509,
+      "c_days": 0
+    },
+    "annual_ops": {
+      "form": "stepwise_insurance_tax",
+      "b_N": 1
+    }
+  },
+  "no_data_found_cells": [
+    "<1k audited single-event P&L",
+    "1-10k for-profit itemized P&L"
+  ],
+  "caveats": "Zero homegrown snapshots currently in repo. Uses pooled hierarchical prior anchored to Master Budget N0=7888 and bounded by Telluride Wine ($218k) and Telluride Institute ($466k) Form 990s. Do not treat as validated below 1,000 attendees."
+}

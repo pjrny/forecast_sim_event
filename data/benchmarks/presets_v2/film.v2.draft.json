@@ -1,0 +1,18 @@
+{
+  "preset_id": "film",
+  "version": "calibration_v2_draft",
+  "status": "draft_non_festival_type",
+  "evidence_grade": "A (Sundance Institute audited FY2023 festival-only program share: $19.9M = $16.8M Film + $3.1M Digital, excl. year-round labs)",
+  "empirical_anchors": [
+    {
+      "name": "Sundance Film Festival FY2023 Program Share",
+      "total_expenses_usd": 19900000,
+      "film_program_usd": 16800000,
+      "digital_program_usd": 3100000,
+      "grade": "A",
+      "scope": "audited_festival_program_share"
+    }
+  ],
+  "line_item_shares": "NO_DATA_FOUND — itemized venue/projection/hospitality splits not separated in audit summary",
+  "caveats": "Draft only. Anchors 50k+ hybrid film festival program spend at ~$19.9M ($16.8M in-person + $3.1M digital). Small/mid film festival P&Ls are NO_DATA_FOUND."
+}

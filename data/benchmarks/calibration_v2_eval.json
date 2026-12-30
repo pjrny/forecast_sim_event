@@ -1,0 +1,109 @@
+{
+  "snapshots_scored": 17,
+  "fields_scored": 154,
+  "overall": {
+    "main_mape": 73.9,
+    "v2_loo_mape": 27.5,
+    "main_median_ape": 86.5,
+    "v2_loo_median_ape": 25.8,
+    "main_p10_p90_coverage_pct": 2,
+    "main_p10_p90_hits": "1/50",
+    "v2_raw_p10_p90_coverage_pct": 32,
+    "v2_cqr_loo_coverage_pct": 88,
+    "v2_cqr_loo_hits": "44/50"
+  },
+  "by_field": [
+    {
+      "field": "dept:talent",
+      "n": 16,
+      "main_mape": 93.9,
+      "v2_loo_mape": 32.3
+    },
+    {
+      "field": "dept:production",
+      "n": 16,
+      "main_mape": 92.6,
+      "v2_loo_mape": 31.3
+    },
+    {
+      "field": "dept:site",
+      "n": 16,
+      "main_mape": 64.6,
+      "v2_loo_mape": 31.6
+    },
+    {
+      "field": "dept:staff",
+      "n": 16,
+      "main_mape": 78.9,
+      "v2_loo_mape": 21.2
+    },
+    {
+      "field": "dept:marketing",
+      "n": 16,
+      "main_mape": 91.9,
+      "v2_loo_mape": 25.7
+    },
+    {
+      "field": "dept:ticketing",
+      "n": 15,
+      "main_mape": 40.3,
+      "v2_loo_mape": 19.5
+    },
+    {
+      "field": "dept:misc",
+      "n": 16,
+      "main_mape": 79.5,
+      "v2_loo_mape": 31.6
+    },
+    {
+      "field": "total_expenses",
+      "n": 17,
+      "main_mape": 86.8,
+      "v2_loo_mape": 25.1
+    },
+    {
+      "field": "revenue:gross",
+      "n": 17,
+      "main_mape": 25.5,
+      "v2_loo_mape": 25.5
+    },
+    {
+      "field": "dept:pre_production",
+      "n": 9,
+      "main_mape": 93.1,
+      "v2_loo_mape": 33.6
+    }
+  ],
+  "by_segment": [
+    {
+      "segment": "camping × 15-50k",
+      "fields": 20,
+      "main_mape": 68.2,
+      "v2_loo_mape": 29.8
+    },
+    {
+      "segment": "camping × 50k+",
+      "fields": 18,
+      "main_mape": 73.1,
+      "v2_loo_mape": 24.4
+    },
+    {
+      "segment": "city × 15-50k",
+      "fields": 38,
+      "main_mape": 75.7,
+      "v2_loo_mape": 30.4
+    },
+    {
+      "segment": "city × 50k+",
+      "fields": 57,
+      "main_mape": 74.5,
+      "v2_loo_mape": 26.1
+    },
+    {
+      "segment": "multi-day × 50k+",
+      "fields": 21,
+      "main_mape": 74.7,
+      "v2_loo_mape": 26.7
+    }
+  ]
+}

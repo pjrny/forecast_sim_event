@@ -299,6 +299,32 @@
     let staff = sumDept(depts.staff, N, ctx);
     let annual_ops = sumDept(depts.annual_ops, N, ctx);
 
+    let calibrationV2Meta = null;
+    if (options.calibrationV2 === true && typeof global.CalibrationV2 !== "undefined" && global.CalibrationV2) {
+      const calRes = global.CalibrationV2.scaleDepartments(
+        { site, production, talent, marketing, pre_production, misc, ticketing, staff, annual_ops },
+        {
+          N,
+          N0,
+          revenue: R,
+          show_days: options.show_days != null ? options.show_days : (options.rfid && options.rfid.show_days),
+          stages: options.stages,
+          hours_per_day: options.hours_per_day,
+          event_type: options.event_type || (options.preset && options.preset.event_type),
+        }
+      );
+      site = calRes.departments.site;
+      production = calRes.departments.production;
+      talent = calRes.departments.talent;
+      marketing = calRes.departments.marketing;
+      pre_production = calRes.departments.pre_production;
+      misc = calRes.departments.misc;
+      ticketing = calRes.departments.ticketing;
+      staff = calRes.departments.staff;
+      annual_ops = calRes.departments.annual_ops;
+      calibrationV2Meta = calRes.meta;
+    }
+
     const base = {
       site,
       production,

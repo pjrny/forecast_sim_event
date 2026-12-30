@@ -1,0 +1,22 @@
+{
+  "preset_id": "food_wine",
+  "version": "calibration_v2_draft",
+  "status": "draft_non_festival_type",
+  "evidence_grade": "A (1 org-level 990: Telluride Wine Festival FY2019 $278k rev / $218k exp) + C (Northeast Iowa food festivals cluster economic impact)",
+  "empirical_anchors": [
+    {
+      "name": "Telluride Wine Festival FY2019 (Form 990)",
+      "total_expenses_usd": 218000,
+      "gross_revenue_usd": 278000,
+      "grade": "A",
+      "scope": "org_level_990"
+    }
+  ],
+  "line_item_shares": "NO_DATA_FOUND — no audited single-event line-item P&L in research pack",
+  "regulatory_floors": {
+    "sanitation": "CIEH 1:75 female / 1:100 male (tighter with alcohol/food)",
+    "crowd_managers": "NFPA 101 1:250 above 250",
+    "medical": "UK Purple Guide 5 tiers"
+  },
+  "caveats": "Draft only. Total budget scale anchored at ~$218k for small/mid food & wine festivals; itemized department shares are NO_DATA_FOUND and must not be extrapolated from commercial music headliner shares."
+}

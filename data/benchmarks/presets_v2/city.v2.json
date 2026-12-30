@@ -1,0 +1,72 @@
+{
+  "preset_id": "city",
+  "version": "calibration_v2_proposed",
+  "status": "proposed_awaiting_3rd_brain_review",
+  "evidence_grade": "D (single-event line items, n=10 snapshots 26k-65k) + A (org-level citywide anchors: Big Ears $2.5M, Savannah $4.1M, NO Jazz & Heritage $62.2M)",
+  "anchor_baseline": {
+    "N0": 7888,
+    "show_days": 2,
+    "stages": 3,
+    "camping": false
+  },
+  "scaling_exponents": {
+    "talent": {
+      "form": "power_law_stages",
+      "b_N": 1.618,
+      "c_days": 0,
+      "d_stages": 0.15
+    },
+    "production": {
+      "form": "power_law_days_stages",
+      "b_N": 1.494,
+      "c_days": 0.205,
+      "d_stages": 0.2
+    },
+    "site": {
+      "form": "stepwise_sanitation_power",
+      "b_N": 1.577,
+      "c_days": 0.308,
+      "toilet_ratio_gt8h": 67,
+      "toilet_ratio_le8h": 86
+    },
+    "staff": {
+      "form": "stepwise_nfpa_medical_power",
+      "b_N": 1.469,
+      "c_days": 0.391,
+      "nfpa_crowd_manager_ratio": 250,
+      "purple_guide_tiers": 5
+    },
+    "marketing": {
+      "form": "power_law",
+      "b_N": 1.431,
+      "c_days": 0
+    },
+    "ticketing": {
+      "form": "per_head_pct_rev",
+      "b_N": 1.436,
+      "cc_rate": 0.03,
+      "per_head_usd": 2.5,
+      "eventbrite_benchmark": "3.7% + $1.79 + 2.9%"
+    },
+    "misc": {
+      "form": "power_law",
+      "b_N": 1.328,
+      "c_days": 0
+    },
+    "pre_production": {
+      "form": "power_law",
+      "b_N": 1.477,
+      "c_days": 0
+    },
+    "annual_ops": {
+      "form": "stepwise_insurance_tax",
+      "b_N": 1
+    }
+  },
+  "no_show_priors": {
+    "paid_median": 0.17,
+    "free_median": 0.28,
+    "grade": "C"
+  },
+  "caveats": "City festivals show slightly steeper talent scaling (b=1.618 vs 1.584) due to 1-2 day headliner concentration (e.g., Besame Mucho, Sick New World, Lovers & Friends). Big Ears ($2.5M) carries a 34% government-grant revenue skew."
+}

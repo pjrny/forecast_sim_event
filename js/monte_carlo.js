@@ -241,6 +241,29 @@
       weatherCtx: weatherCtx,
     });
 
+    let conformal = null;
+    const useConformal = (baseOptions && baseOptions.calibrationV2 === true) || opts.conformalCalibration === true;
+    if (useConformal && typeof global.CalibrationV2 !== "undefined" && global.CalibrationV2) {
+      const C = global.CalibrationV2;
+      const addbacks = (base.kickback || 0) + (base.owner || 0);
+      const revArr = drawsDetail.map((d) => d.net + d.opexAdj - addbacks).sort((a, b) => a - b);
+      const expArr = drawsDetail.map((d) => d.opexAdj).sort((a, b) => a - b);
+      const tktArr = drawsDetail.map((d) => d.K22).sort((a, b) => a - b);
+      const talArr = drawsDetail.map((d) => base.departments.talent * d.shocks.talentMult).sort((a, b) => a - b);
+      const rawBand = (arr) => ({ p10: percentile(arr, 0.1), p50: percentile(arr, 0.5), p90: percentile(arr, 0.9) });
+      conformal = {
+        alpha: C.CQR_DEFAULTS.alpha,
+        n_cal: C.CQR_DEFAULTS.n_cal,
+        bands: {
+          net: C.conformalizeBand({ p10: P10, p50: P50, p90: P90 }, base.K47, "net"),
+          total_expenses: C.conformalizeBand(rawBand(expArr), base.total_opex, "total_expenses"),
+          revenue: C.conformalizeBand(rawBand(revArr), base.K22 + (base.ancillary_total || 0), "revenue"),
+          ticket_revenue: C.conformalizeBand(rawBand(tktArr), base.K22, "ticket_revenue"),
+          talent: C.conformalizeBand(rawBand(talArr), base.departments.talent, "talent"),
+        },
+      };
+    }
+
     return {
       draws,
       preset: presetName,
@@ -254,6 +277,7 @@
       sentence,
       baseNet: base.K47,
       weather: weatherCtx,
+      conformal: conformal,
       drawsDetail: drawsDetail,
     };
   }
