@@ -251,15 +251,17 @@
       const tktArr = drawsDetail.map((d) => d.K22).sort((a, b) => a - b);
       const talArr = drawsDetail.map((d) => base.departments.talent * d.shocks.talentMult).sort((a, b) => a - b);
       const rawBand = (arr) => ({ p10: percentile(arr, 0.1), p50: percentile(arr, 0.5), p90: percentile(arr, 0.9) });
+      const qOvr = opts.conformalQRel || {};
+      const grossDet = base.K22 + (base.ancTotal || 0) + (base.sponsors_booths_income || 0);
       conformal = {
         alpha: C.CQR_DEFAULTS.alpha,
         n_cal: C.CQR_DEFAULTS.n_cal,
         bands: {
-          net: C.conformalizeBand({ p10: P10, p50: P50, p90: P90 }, base.K47, "net"),
-          total_expenses: C.conformalizeBand(rawBand(expArr), base.total_opex, "total_expenses"),
-          revenue: C.conformalizeBand(rawBand(revArr), base.K22 + (base.ancillary_total || 0), "revenue"),
-          ticket_revenue: C.conformalizeBand(rawBand(tktArr), base.K22, "ticket_revenue"),
-          talent: C.conformalizeBand(rawBand(talArr), base.departments.talent, "talent"),
+          net: C.conformalizeBand({ p10: P10, p50: P50, p90: P90 }, base.K47, "net", qOvr.net),
+          total_expenses: C.conformalizeBand(rawBand(expArr), base.total_opex, "total_expenses", qOvr.total_expenses),
+          revenue: C.conformalizeBand(rawBand(revArr), grossDet, "revenue", qOvr.revenue),
+          ticket_revenue: C.conformalizeBand(rawBand(tktArr), base.K22, "ticket_revenue", qOvr.ticket_revenue),
+          talent: C.conformalizeBand(rawBand(talArr), base.departments.talent, "talent", qOvr.talent),
         },
       };
     }

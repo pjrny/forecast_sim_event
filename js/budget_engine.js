@@ -301,8 +301,33 @@
 
     let calibrationV2Meta = null;
     if (options.calibrationV2 === true && typeof global.CalibrationV2 !== "undefined" && global.CalibrationV2) {
+      // Evaluate preset-patched departments at N0 once so per-head preset lines/adders
+      // are never double-scaled by the Calibration v2 N power law.
+      const rev0 = ticketRevenueK22({
+        N: N0,
+        ticket: d.ticket,
+        camp_fee: d.camp_fee,
+        p_camp: d.p_camp,
+        service_fee_rate: d.service_fee_rate,
+        camper_processing: d.camper_processing,
+        noncamper_processing: d.noncamper_processing,
+      });
+      const { K2: K2_0 } = computeBreakEvenK2(model, N0);
+      const ctx0 = { revenue: rev0.R, k2: K2_0, ccFeeRate: d.cc_fee_rate, N0 };
+      const baseAtN0 = {
+        site: sumDept(depts.site, N0, ctx0),
+        production: sumDept(depts.production, N0, ctx0),
+        talent: sumDept(depts.talent, N0, ctx0),
+        marketing: sumDept(depts.marketing, N0, ctx0),
+        pre_production: sumDept(depts.pre_production, N0, ctx0),
+        misc: sumDept(depts.misc, N0, ctx0),
+        ticketing: sumDept(depts.ticketing, N0, ctx0),
+        staff: sumDept(depts.staff, N0, ctx0),
+        annual_ops: sumDept(depts.annual_ops, N0, ctx0),
+      };
+      const rawAtN = { site, production, talent, marketing, pre_production, misc, ticketing, staff, annual_ops };
       const calRes = global.CalibrationV2.scaleDepartments(
-        { site, production, talent, marketing, pre_production, misc, ticketing, staff, annual_ops },
+        baseAtN0,
         {
           N,
           N0,
@@ -311,6 +336,9 @@
           stages: options.stages,
           hours_per_day: options.hours_per_day,
           event_type: options.event_type || (options.preset && options.preset.event_type),
+          hasPreset: !isEmptyPatch(presetPatch),
+          rawAtN,
+          paramsOverride: options.calibrationV2Params || null,
         }
       );
       site = calRes.departments.site;
