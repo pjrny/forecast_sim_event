@@ -245,7 +245,7 @@ assert(mcV2.conformal && mcV2.conformal.bands.total_expenses.conformal_mode === 
     const hi = ui.run(presetUiState(sim, preset, 150000), { draws: 100 });
     const m = hi.det.calibrationV2Meta;
     assert(m.profit_blocked === true && m.warnings.some((w) => w.startsWith("out_of_range:")), preset + " at 150k blocks net/P(profit) and warns out_of_range");
-    assert(hi.kpiK47 === "blocked" && hi.mcP50 === "blocked" && hi.mcPProfit === "blocked", preset + " at 150k shows blocked net and P(profit) in the UI");
+    assert(hi.kpiK47 === "blocked" && hi.mcP50 === "blocked" && hi.mcPProfit === "blocked" && ui.element("mcPCover").textContent === "blocked", preset + " at 150k shows blocked net and P(profit) in the UI");
     const mid = ui.run(presetUiState(sim, preset, 40000), { draws: 100 });
     assert(!mid.pnlWarning.hidden && /Experimental calibration\.<\/strong> Costs use Grade D estimates; revenue still uses Master Budget pricing/.test(mid.pnlWarning.innerHTML),
       preset + " shows the experimental warning next to the P&L");
@@ -274,6 +274,7 @@ assert(mcV2.conformal && mcV2.conformal.bands.total_expenses.conformal_mode === 
   const { loadUi, presetUiState } = require("./lib/calibration_ui");
   const ui = loadUi(sim);
   const high = ui.run(presetUiState(sim, "multiday_camping", 150000), { draws: 30 });
+  assert(ui.element("mcPCover").textContent === "blocked", "MC above 76k also blocks P(tickets>=opex)");
   assert(high.mcP50 === "blocked" && !high.mcWarning.hidden, "MC at 150k initially shows blocked results and v2 warning");
   const same = ui.run({}, false);
   assert(same.displayedMc === high.mc && same.mcP50 === "blocked", "Recalculating unchanged inputs keeps current MC results");
@@ -281,6 +282,7 @@ assert(mcV2.conformal && mcV2.conformal.bands.total_expenses.conformal_mode === 
   assert(!low.displayedMc && low.mcP50 === "—" && low.mcPProfit === "—" && low.mcWarning.hidden &&
     /Stale Monte Carlo results/.test(ui.element("mcStatus").textContent), "Changing N from 150k to 2k clears stale MC results and warning");
   const rerun = ui.run({}, { draws: 30 });
+  assert(ui.element("mcPCover").textContent === Math.round(rerun.mc.pCover * 100) + "%", "MC within range still shows P(tickets>=opex)");
   assert(rerun.displayedMc === rerun.mc && rerun.mcP50 !== "—" && !rerun.mcWarning.hidden, "Rerunning MC restores current results");
   for (const id of ["mcP10", "mcP50", "mcP90", "mcPProfit"]) {
     assert(/ · uncalibrated$/.test(ui.mcLabels[id].textContent), id + " label is marked uncalibrated");

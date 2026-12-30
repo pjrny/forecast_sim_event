@@ -1425,7 +1425,7 @@
 
   function setMcCalibrationLabels(calMeta) {
     const calBlocked = !!(calMeta && calMeta.profit_blocked);
-    ["#mcP10", "#mcP50", "#mcP90", "#mcPProfit"].forEach(function (id) {
+    ["#mcP10", "#mcP50", "#mcP90", "#mcPProfit", "#mcPCover"].forEach(function (id) {
       const el = $(id);
       if (!el) return;
       el.style.opacity = calMeta ? "0.55" : "";
@@ -1473,14 +1473,14 @@
     const calBlocked = !!(calMeta && calMeta.profit_blocked);
     renderCalibrationV2Notice("#calibrationV2McWarning", calMeta);
     $("#mcSentence").textContent = calBlocked
-      ? "Net percentiles and P(profit) are blocked: " + calMeta.profit_block_reason
+      ? "Net percentiles, P(profit) and P(tickets≥opex) are blocked: " + calMeta.profit_block_reason
       : result.sentence + (calMeta ? " (Net and P(profit) are uncalibrated under experimental Calibration v2.)" : "");
     $("#mcP10").textContent = calBlocked ? "blocked" : fmtMoney(result.P10);
     $("#mcP50").textContent = calBlocked ? "blocked" : fmtMoney(result.P50);
     $("#mcP90").textContent = calBlocked ? "blocked" : fmtMoney(result.P90);
     $("#mcPProfit").textContent = calBlocked ? "blocked" : Math.round(result.pProfit * 100) + "%";
     setMcCalibrationLabels(calMeta);
-    $("#mcPCover").textContent = Math.round(result.pCover * 100) + "%";
+    $("#mcPCover").textContent = calBlocked ? "blocked" : Math.round(result.pCover * 100) + "%";
 
     const maxSwing = Math.max(...result.tornado.map((t) => t.swing), 1);
     $("#tornado").innerHTML = result.tornado
