@@ -85,7 +85,7 @@ const poc = path.join(root, "poc", "cloudflare-engine");
     [(x) => ({ rfid: { enabled: true, orders: x } }), "rfid.orders", 0, 1000000],
     [(x) => ({ rfid: { enabled: true, qtyOverrides: { scanner: x } } }), "rfid.qtyOverrides.scanner", 0, 1000000],
     [(x) => ({ ancillaryOverrides: { net_merch: x } }), "ancillaryOverrides.net_merch", 0, 1e9],
-    [(x) => ({ wizard: { marketingPct: x } }), "wizard.marketingPct", 0, 100],
+    [(x) => ({ wizard: { marketingPct: x } }), "wizard.marketingPct", 5, 40],
     [(x) => ({ preset: { dept_mult: { site: x } } }), "preset.dept_mult.site", 0, 100],
     [(x) => ({ preset: { line_mult: { venue: x } } }), "preset.line_mult.venue", 0, 100],
     [(x) => ({ preset: { line_rate: { venue: x } } }), "preset.line_rate.venue", 0, 100000],
@@ -96,7 +96,7 @@ const poc = path.join(root, "poc", "cloudflare-engine");
     [(x) => ({ preset: { adders: [{ dept: "site", id: "extra", label: "Extra", per_head: x }] } }), "preset.adders[0].per_head", 0, 100000],
     [(x) => ({ ticketBuild: [{ price: x, qty: 7888 }] }), "ticketBuild[0].price", 0, 100000],
     [(x) => ({ ticketBuild: [{ price: 100, qty: x }] }), "ticketBuild[0].qty", 0, 1000000],
-    [(x) => ({ ticketBuild: [{ price: 100, qty: 7888, max: x }] }), "ticketBuild[0].max", 0, 1000000],
+    [(x) => ({ ticketBuild: [{ price: 100, qty: 0, max: x }] }), "ticketBuild[0].max", 0, 1000000],
   ];
   for (const k of ["safetyWeather", "safety_weather"]) {
     for (const [f, lo, hi] of [
@@ -223,6 +223,103 @@ const poc = path.join(root, "poc", "cloudflare-engine");
 
   const mcValid = await post({ options: { N: 7888, safetyWeather: { enabled: true, state: "TX", month: 6 } }, mc: { draws: 20 } });
   assert.strictEqual(mcValid.status, 200, JSON.stringify(mcValid.body));
+
+  // Whole-number counts; ticket quantities remain fractional to reproduce the Master Budget.
+  const integerCases = [
+    [(x) => ({ rfid: { enabled: true, orders: x } }), "rfid.orders"],
+    [(x) => ({ rfid: { enabled: true, travelers: x } }), "rfid.travelers"],
+    [(x) => ({ rfid: { enabled: true, locals: x } }), "rfid.locals"],
+    [(x) => ({ rfid: { enabled: true, qtyOverrides: { scanner: x } } }), "rfid.qtyOverrides.scanner"],
+    [(x) => ({ safetyWeather: { enabled: true, peak_occupancy: x } }), "safetyWeather.peak_occupancy"],
+    [(x) => ({ safety_weather: { enabled: true, qtyOverrides: { radios_command_post: x } } }), "safety_weather.qtyOverrides.radios_command_post"],
+    [(x) => ({ sponsorsBooths: { enabled: true, sponsors: [{ count: x, fee: 10 }] } }), "sponsorsBooths.sponsors[0].count"],
+    [(x) => ({ sponsors_booths: { enabled: true, booths: [{ count: x, price: 10 }] } }), "sponsors_booths.booths[0].count"],
+  ];
+  for (const [make, field] of integerCases) {
+    await accept(make(2));
+    await reject(make(1.5), field, /expected integer/);
+  }
+  const fractionalTickets = await accept({
+    ticketBuild: [
+      { price: 100, qty: 7099.2, max: 7100, sales_start: "2027-05-01", sales_end: "2027-05-02" },
+      { price: 100, qty: 788.8, max: 788.8 },
+    ],
+  });
+  assert(Math.abs(fractionalTickets.deterministic.K22 - 788800) < 1e-6);
+  await reject({ ticketBuild: [{ price: 100, qty: 11, max: 10 }] }, "ticketBuild[0].qty", /must not exceed max/);
+  await reject({ ticketBuild: [{ price: 100, qty: 1, max: 0 }] }, "ticketBuild[0].qty", /must not exceed max/);
+  for (const end of ["2027-05-01", "2027-04-30"]) {
+    await reject({ ticketBuild: [{ price: 100, qty: 1, sales_start: "2027-05-01", sales_end: end }] },
+      "ticketBuild[0].sales_end", /must be after sales_start/);
+  }
+  await reject({ wizard: { marketingPct: 4.99 } }, "wizard.marketingPct", /out of range \[5, 40\]/);
+  await reject({ wizard: { marketingPct: 40.01 } }, "wizard.marketingPct", /out of range \[5, 40\]/);
+
+  for (const patch of [{}, { dept_mult: { site: 1.2 } }]) {
+    const conflict = await post({ options: { N: 7888, preset: patch }, preset: { event_type: "city" }, mc: false });
+    assert.strictEqual(conflict.status, 400);
+    assert.strictEqual(conflict.body.error, "validation_failed");
+    assert(conflict.body.details.some((x) => x.startsWith("$.options.preset:") && x.includes("$.preset")));
+    rejected++;
+  }
+
+  assert.deepStrictEqual(base.warnings, []);
+  const plainMc = await post({ options: { N: 7888 }, mc: { draws: 5 } });
+  assert.deepStrictEqual(plainMc.body.warnings, []);
+  const noEffect = await accept({
+    rfid: { enabled: true, cashlessMode: "closed", orders: 10, qtyOverrides: { mail_fulfill: 20 } },
+    safetyWeather: { enabled: true, wind_hold_mph: 35, month: 6 },
+    sponsorsBooths: { enabled: true, booths: [{ count: 1, price: 10, creates_sponsor: true }] },
+    ticketBuild: [{ price: 100, qty: 7888, max: 8000 }],
+    ticket: 199,
+    cc_fee_rate: 0.05,
+    marketingPct: 50,
+    mc_attn_spread: 1,
+  });
+  for (const field of ["rfid.cashlessMode", "rfid.orders", "safetyWeather.wind_hold_mph", "safetyWeather.month",
+    "sponsorsBooths.booths[0].creates_sponsor", "ticketBuild[0].max", "ticket", "cc_fee_rate", "marketingPct", "mc_attn_spread"]) {
+    assert(noEffect.warnings.some((x) => x.startsWith("$.options." + field + ":")),
+      "missing warning for " + field + ": " + JSON.stringify(noEffect.warnings));
+  }
+  const presetWarn = await accept({ mc_talent_sigma: 0.7 }, { event_type: "city" });
+  assert(presetWarn.warnings.some((x) => x.startsWith("$.options.mc_talent_sigma:")));
+
+  // Placeholder and dummy credentials must fail closed on both authenticated routes.
+  const template = fs.readFileSync(path.join(poc, ".dev.vars.example"), "utf8");
+  const templateLine = template.split(/\r?\n/).find((l) => l.startsWith("SIM_TOKENS_JSON="));
+  const templateMap = JSON.parse(templateLine.slice("SIM_TOKENS_JSON=".length).trim().replace(/^'|'$/g, ""));
+  const weakTokens = [
+    ...Object.keys(templateMap),
+    "REPLACE_WITH_" + crypto.randomBytes(24).toString("hex"),
+    "replace_with_" + crypto.randomBytes(24).toString("hex"),
+    ..."a0X".split("").map((c) => c.repeat(32)),
+    "ab".repeat(16),
+    "changeme".repeat(4),
+    "test_".padEnd(32, "z"),
+    "012345678901234567890123456789",
+    "abcdefghijklmnopqrstuvwxyz",
+  ];
+  async function authStatus(route, presented, configured) {
+    const response = await worker.fetch(new Request("http://localhost" + route, {
+      method: "POST",
+      headers: { authorization: "Bearer " + presented, "content-type": "application/json" },
+      body: JSON.stringify(route.endsWith("/simulate") ? { mc: false } : {}),
+    }), { SIM_TOKENS_JSON: JSON.stringify(configured) });
+    await response.json();
+    return response.status;
+  }
+  const grant = { bot: "validation-test", scopes: ["festival:read", "festival:write"] };
+  for (const weak of weakTokens) {
+    for (const route of ["/v1/festival/reconcile", "/v1/festival/simulate"]) {
+      assert.strictEqual(await authStatus(route, weak, { [weak]: grant, [token]: grant }), 401,
+        "placeholder or dummy token must be rejected");
+    }
+  }
+  for (const route of ["/v1/festival/reconcile", "/v1/festival/simulate"]) {
+    assert.strictEqual(await authStatus(route, token, { [weakTokens[0]]: grant, [token]: grant }), 200);
+    assert.strictEqual(await authStatus(route, token, templateMap), 401);
+  }
+  console.log("PASS: " + weakTokens.length + " placeholder/dummy tokens rejected; random token accepted.");
 
   const doc = fs.readFileSync(path.join(root, "docs", "CLOUDFLARE_ENGINE.md"), "utf8");
   const section = doc.split("**Token holders")[1];

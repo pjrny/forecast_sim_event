@@ -34,6 +34,7 @@ import "./presets.js";
 import { HttpError, json, readBodyLimited, parseJsonBody, canonicalJson, sha256Hex, MAX_BODY_BYTES } from "./lib/http.js";
 import { authenticate, requireScope } from "./lib/auth.js";
 import { validateReconcile, validateSimulate, MAX_DRAWS } from "./lib/validate.js";
+import { inputWarnings } from "./lib/warnings.js";
 
 const E = globalThis.BudgetEngine;
 const MC = globalThis.MonteCarlo;
@@ -96,6 +97,7 @@ function simulate(input) {
   }
   const det = E.compute(budgetModel, options);
   const out = {
+    warnings: inputWarnings(input, options, budgetModel),
     deterministic: {
       N: det.N, G3: det.G3, K2: det.K2, K22: det.K22, K24: det.K24, K30: det.K30, K47: det.K47,
       departments: det.departments, ancTotal: det.ancTotal, warnings: det.warnings,

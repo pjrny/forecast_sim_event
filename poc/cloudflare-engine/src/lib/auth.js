@@ -20,6 +20,31 @@ function ctEqual(a, b) {
   return diff === 0;
 }
 
+// Public placeholder values are never valid credentials. The build also embeds every token key
+// currently present in .dev.vars.example.
+const KNOWN_PLACEHOLDERS = [
+  "REPLACE_WITH_RANDOM_TOKEN_nightly_routine_xxxxxxxx",
+  "REPLACE_WITH_RANDOM_TOKEN_polecon_test_xxxxxxxxxxx",
+];
+const EXAMPLE_PLACEHOLDERS = typeof __EXAMPLE_TOKENS__ !== "undefined" ? __EXAMPLE_TOKENS__ : [];
+
+function isPlaceholder(tok) {
+  if (KNOWN_PLACEHOLDERS.includes(tok) || EXAMPLE_PLACEHOLDERS.includes(tok)) return true;
+  const lower = tok.toLowerCase();
+  if (lower.includes("replace_with_") || lower.includes("replace-with-")) return true;
+  // All-same-character strings and short repeated patterns (aaaa..., ababab...).
+  for (let size = 1; size <= 8; size++) {
+    const unit = tok.slice(0, size);
+    if (unit.repeat(Math.ceil(tok.length / size)).slice(0, tok.length) === tok) return true;
+  }
+  const compact = lower.replace(/[^a-z0-9]/g, "");
+  if (/^(?:test|testing|dummy|placeholder|changeme|changeit|password|secret|token|example|default|yourtoken|yoursecret|yourapikey|inserttoken|admin|x)+$/.test(compact)) return true;
+  if (/^(?:test|dummy|placeholder|changeme|example|your[_-]?(?:token|secret|api[_-]?key)|insert[_-]?token)(?:[_-]|$)/.test(lower)) return true;
+  if ("0123456789012345678901234567890123456789".includes(tok)) return true;
+  if ("abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz".includes(lower)) return true;
+  return false;
+}
+
 let cache = { raw: null, entries: null };
 async function loadEntries(env) {
   const raw = env && typeof env.SIM_TOKENS_JSON === "string" ? env.SIM_TOKENS_JSON : "";
@@ -32,7 +57,7 @@ async function loadEntries(env) {
   }
   const entries = [];
   for (const [tok, info] of Object.entries(map || {})) {
-    if (typeof tok !== "string" || tok.length < 24) continue; // ignore weak/placeholder tokens
+    if (typeof tok !== "string" || tok.length < 24 || isPlaceholder(tok)) continue; // ignore weak/placeholder tokens
     const scopes = Array.isArray(info && info.scopes) ? info.scopes.filter((s) => KNOWN_SCOPES.includes(s)) : [];
     entries.push({ d: await digest(tok), bot: String((info && info.bot) || "unknown").slice(0, 64), scopes });
   }

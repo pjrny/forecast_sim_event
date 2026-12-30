@@ -14,7 +14,7 @@ const date = { kind: "date" };
 const isObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 
 const money = n(0, 1e9);
-const count = n(0, 1000000);
+const count = n(0, 1000000, true);
 const price = n(0, 100000);
 const days = n(0, 365);
 const fraction = n(0, 1);
@@ -30,14 +30,16 @@ export function addonSchemas(ids) {
 
   const weather = obj({
     enabled: bool,
-    peak_occupancy: n(0, 1000000, false, true),
+    peak_occupancy: n(0, 1000000, true, true),
     show_days: days,
     load_in_days: days,
     camping,
     venue_mode: venue,
     weather_service_budget: money,
     cancellation_reserve_pct: n(0, 100),
-    qtyOverrides: map(ids.weather, count),
+    // The cancellation reserve quantity is a multiplier, so it may be fractional.
+    qtyOverrides: { kind: "object", required: [], fields: Object.fromEntries((ids.weather || []).map((id) =>
+      [id, id === "cancellation_reserve" ? n(0, 1000000) : count])) },
     ahj_fire_permit_status: en("unknown", "in_progress", "approved"),
     lightning_stand_down_miles: n(0, 10000),
     wind_hold_mph: n(0, 1000),
@@ -82,7 +84,7 @@ export function addonSchemas(ids) {
       experienceFocus: focus,
       camping,
       lastMinuteProduction: focus,
-      marketingPct: n(0, 100),
+      marketingPct: n(5, 40),
       marketingHardCap: n(0, 1e9, false, true),
       venue_mode: venue,
     }),
@@ -102,7 +104,8 @@ export function addonSchemas(ids) {
         id: str(),
         name: str(),
         price,
-        qty: count,
+        // Expected ticket counts from the Master Budget can be fractional (N × camping share).
+        qty: n(0, 1000000),
         max: n(0, 1000000, false, true),
         sales_start: date,
         sales_end: date,
@@ -181,7 +184,17 @@ function check(v, spec, path, errs) {
 
 export function checkAddon(name, value, path, errs, enums) {
   const schemas = addonSchemas(enums && enums.addon_ids);
+  const before = errs.length;
   check(value, schemas[name], path, errs);
+  if (name === "ticketBuild" && Array.isArray(value) && errs.length === before) {
+    value.forEach((row, i) => {
+      const p = path + "[" + i + "]";
+      if (row.max != null && row.qty > row.max) errs.push(p + ".qty: must not exceed max (" + row.max + ")");
+      if (row.sales_start && row.sales_end && row.sales_end <= row.sales_start) {
+        errs.push(p + ".sales_end: must be after sales_start");
+      }
+    });
+  }
   if (
     name === "rfid" && isObj(value) &&
     typeof value.show_days === "number" && typeof value.active_days === "number" &&

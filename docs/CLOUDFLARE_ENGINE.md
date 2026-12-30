@@ -165,7 +165,15 @@ even when the add-on is disabled. Values are not coerced. Supplying both aliases
 no RFID adoption input, so that field is rejected as unknown (with an additional error if it is not a valid fraction).
 `ticketBuild` is an array of rows with `price` and `qty` (or `{}` for none). JSON size limits still apply
 (depth ≤ 6, ≤ 200 keys, ≤ 500 array items, strings ≤ 200 chars, forbidden `__proto__`).
-Run `node scripts/verify_cloudflare_validation.js` after building the PoC.
+RFID, sponsor and booth counts, quantity overrides and peak occupancy must be whole numbers. Ticket `qty` and
+`max` may be fractional because the Master Budget's expected ticket counts are N × the camping share; the
+`cancellation_reserve` quantity is a multiplier and may also be fractional. Ticket `qty` cannot exceed `max`, and when
+both sales dates are present `sales_end` must be after `sales_start`. `wizard.marketingPct` must be 5..40, matching
+the engine. The core `options.marketingPct` retains its 0..100 range for compatibility; the engine clamps it to 5..40
+and the response warns when that happens. Sending both `$.preset` and `$.options.preset` → 400.
+Every simulate response includes a top-level `warnings` array naming accepted fields that have no effect or are
+overridden; the engine's own warnings remain in `deterministic.warnings`.
+Run `node scripts/verify_cloudflare_validation.js`, which builds the PoC and runs the checks.
 
 #### 2.3.2 Run id scheme (one scheme everywhere)
 
@@ -246,7 +254,7 @@ t-digest) and merge percentiles. Keep the default 2,000 draws / fixed seeds so b
   `wrangler secret put`. Never in chat, docs, the repo or sheets. Local testing uses a gitignored `.dev.vars`
   (template: `poc/cloudflare-engine/.dev.vars.example`, placeholders only).
 - Comparison is constant-time: the presented token and every configured token are hashed to SHA-256 digests and
-  compared with an XOR accumulator over all entries (no early exit). Tokens shorter than 24 characters and a
+  compared with an XOR accumulator over all entries (no early exit). Tokens shorter than 24 characters, placeholder or dummy tokens, and a
   malformed secret are ignored (fail closed → 401).
 - Scopes: `festival:read` (reconcile, runs, segments), `festival:write` (simulate, snapshot, eval, benchmark,
   sweep, fit — anything that creates a run), `polecon:read`, `polecon:write`. No scope lets a bot change presets,

@@ -131,6 +131,9 @@ export function validateSimulate(body, enums) {
   }
 
   let preset = null;
+  if (body.preset !== undefined && Object.prototype.hasOwnProperty.call(options, "preset")) {
+    errs.push("$.options.preset: cannot be combined with $.preset; supply only one");
+  }
   if (body.preset !== undefined) {
     const p = body.preset;
     if (!isObj(p)) errs.push("$.preset: expected object");
