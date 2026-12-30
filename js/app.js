@@ -162,6 +162,7 @@
         },
       },
       mcPreset: $("#mcPreset").value,
+      calibrationV2: !!($("#calibrationV2Enabled") && $("#calibrationV2Enabled").checked),
       rfid: {
         enabled: !!($("#rfidEnabled") && $("#rfidEnabled").checked),
         cashlessMode: $("#cashlessMode") ? $("#cashlessMode").value : "hybrid",
@@ -473,8 +474,28 @@
     );
   }
 
+  const CALV2_BADGE = ' <span class="cell-ref calv2-uncal" title="Uncalibrated: Calibration v2 costs use Grade D estimates while revenue uses Master Budget pricing">uncalibrated</span>';
+
+  // Visible Calibration v2 notice next to the P&L and Monte Carlo results (not only the collapsed status line).
+  function renderCalibrationV2Notice(id, meta) {
+    const el = $(id);
+    if (!el) return;
+    if (!meta) { el.hidden = true; el.innerHTML = ""; return; }
+    let html = "<strong>Experimental calibration.</strong> Costs use Grade D estimates; revenue still uses Master Budget pricing, so net and profit probability are not reliable above 15,000.";
+    html += " Template: " + meta.selected_template + ".";
+    if (meta.placeholder) html += " Placeholder: this type uses the multi-day camping festival cost curve.";
+    if (meta.low_end_fixed_shares && meta.n_requested < 7888) html += " Below 7,888 attendees, fixed-cost shares are unsourced assumptions.";
+    if (meta.profit_blocked) html += " <strong>Net, margin and P(profit) are blocked:</strong> " + meta.profit_block_reason;
+    el.innerHTML = html;
+    el.hidden = false;
+  }
+
   function renderPnL(r) {
     lastPnL = r;
+    const calMeta = r.calibrationV2Meta || null;
+    const calBadge = calMeta ? CALV2_BADGE : "";
+    const calBlocked = !!(calMeta && calMeta.profit_blocked);
+    renderCalibrationV2Notice("#calibrationV2PnlWarning", calMeta);
     const setKpi = (id, val, money) => {
       const el = $(id);
       el.textContent = money ? fmtMoney(val) : fmtNum(val);
@@ -485,6 +506,13 @@
     setKpi("#kpiOpex", r.G3_master != null ? r.G3_master : r.G3, true);
     setKpi("#kpiK24", r.K24, true);
     setKpi("#kpiK47", r.K47, true);
+    ["#kpiK24", "#kpiK47"].forEach(function (id) {
+      const el = $(id);
+      if (!el) return;
+      el.style.opacity = calMeta ? "0.55" : "";
+      el.title = calMeta ? (calBlocked ? "Blocked: " + calMeta.profit_block_reason : "Uncalibrated under experimental Calibration v2") : "";
+      if (calBlocked) { el.textContent = "blocked"; el.classList.remove("pos", "neg"); }
+    });
 
     const rows = [
       ["Site", r.departments.site, "C17"],
@@ -565,8 +593,8 @@
       fmtMoney2(r.K2) +
       "</td></tr>";
     html +=
-      "<tr><td>Profit pre-ancillary</td><td class='cell'>K24</td><td class='num'>" +
-      fmtMoney2(r.K24) +
+      "<tr><td>Profit pre-ancillary" + calBadge + "</td><td class='cell'>K24</td><td class='num'" + (calMeta ? " style='opacity:0.55'" : "") + ">" +
+      (calBlocked ? "blocked" : fmtMoney2(r.K24)) +
       "</td></tr>";
     html +=
       "<tr class='sub'><td>+ Kickback (K27)</td><td class='cell'>K27</td><td class='num'>" +
@@ -577,7 +605,7 @@
       fmtMoney2(r.owner) +
       "</td></tr>";
     html +=
-      "<tr><td>After addbacks</td><td class='cell'>K30</td><td class='num'>" +
+      "<tr><td>After addbacks" + calBadge + "</td><td class='cell'>K30</td><td class='num'" + (calMeta ? " style='opacity:0.55'" : "") + ">" +
       fmtMoney2(r.K30) +
       "</td></tr>";
     html +=
@@ -591,9 +619,16 @@
         "</td></tr>";
     }
     html +=
-      "<tr class='total'><td>Full profit</td><td class='cell'>K47</td><td class='num'>" +
-      fmtMoney2(r.K47) +
+      "<tr class='total'><td>Full profit" + calBadge + "</td><td class='cell'>K47</td><td class='num'" + (calMeta ? " style='opacity:0.55'" : "") + ">" +
+      (calBlocked ? "blocked" : fmtMoney2(r.K47)) +
       "</td></tr>";
+    if (calMeta) {
+      const revenueBase = (r.K22 || 0) + (r.ancTotal || 0) + (r.sponsors_booths_income || 0);
+      html +=
+        "<tr class='sub'><td>Net margin (full profit / revenue)" + calBadge + "</td><td class='cell'>K47/rev</td><td class='num' style='opacity:0.55'>" +
+        (calBlocked ? "blocked" : revenueBase > 0 ? (100 * r.K47 / revenueBase).toFixed(1) + "%" : "—") +
+        "</td></tr>";
+    }
     html += "</tbody></table>";
 
     if (r.marketingPct != null) {
@@ -678,11 +713,16 @@
 
   function resetToSheet() {
     if (!model) return;
+    if (mcUiState.active) {
+      clearMcResults("Monte Carlo results cleared by Reset to sheet. Run Monte Carlo again for the current inputs.");
+    }
     applyDefaultsToForm();
     baselineMode = true;
     if ($("#presetEventType")) $("#presetEventType").value = "multiday_camping";
     if ($("#presetLineup")) $("#presetLineup").value = "zero";
     if ($("#presetActs")) $("#presetActs").value = "";
+    if ($("#calibrationV2Enabled")) $("#calibrationV2Enabled").checked = false;
+    ["#calibrationV2Type", "#calibrationV2Stages", "#calibrationV2Hours", "#calibrationV2Paid", "#calibrationV2Comps", "#calibrationV2Unique"].forEach(function (sel) { if ($(sel)) $(sel).value = ""; });
     lastPresetSuggestN = null;
     renderPresetHint();
     // Raw sheet: no wizard multipliers, no marketing slider, ancillaries unscaled
@@ -986,6 +1026,51 @@
     };
   }
 
+  // Shared by deterministic recalculation and Monte Carlo. Default (off) leaves options unchanged.
+  function applyCalibrationV2(options, form) {
+    if (!form.calibrationV2) return options;
+    options.calibrationV2 = true;
+    const C = typeof CalibrationV2 !== "undefined" ? CalibrationV2 : null;
+    const val = function (sel) { const el = $(sel); return el && el.value != null ? String(el.value).trim() : ""; };
+    const optional = function (sel, min) {
+      const raw = val(sel);
+      if (raw === "") return undefined;
+      const n = Number(raw);
+      return Number.isFinite(n) && n >= min ? n : undefined;
+    };
+
+    const presetId = form.baselineMode ? "multiday_camping" : (form.preset && form.preset.event_type) || "multiday_camping";
+    const override = val("#calibrationV2Type");
+    let type = override || presetId;
+    if (!override && !form.baselineMode && presetId === "multiday_camping" && C) {
+      // Free-text profile only selects draft non-festival types; its default "Camping"
+      // subtype must not override the Multi-day camping preset.
+      const profileTypes = [form.profile.type, form.profile.subtype].map(function (t) { return C.mapPresetType(t); });
+      for (const t of profileTypes) {
+        if (t === "conference" || t === "film" || t === "food_wine" || t === "road_race") { type = t; break; }
+      }
+    }
+    options.event_type = C ? C.normalizeEventType(type) : type;
+
+    const days = optional("#showDays", 1);
+    const dateDays = eventShowDays();
+    const rfidDays = form.rfid ? optional("#rfidShowDays", 1) : undefined;
+    options.show_days = days != null ? days : dateDays != null ? dateDays : rfidDays != null ? rfidDays : 3;
+    const stages = optional("#calibrationV2Stages", 1);
+    options.stages = stages != null ? stages : 3;
+    const hours = optional("#calibrationV2Hours", 0.1);
+    if (hours != null) options.hours_per_day = hours;
+
+    // Forward only entered breakdown fields so Monte Carlo draws vary attendance otherwise.
+    options.attendance_basis = {
+      paid_tickets: optional("#calibrationV2Paid", 0),
+      comps: optional("#calibrationV2Comps", 0),
+      unique_attendees: optional("#calibrationV2Unique", 1),
+      peak_occupancy: optional("#peakOccupancy", 1),
+    };
+    return options;
+  }
+
   function recalculate() {
     if (typeof renderPresetHint === "function") renderPresetHint();
     if (!model) return;
@@ -1019,7 +1104,18 @@
     options.ticketBuild = form.options.ticketBuild;
     options.limit_registrations = form.options.limit_registrations;
     options.tiers = form.options.tiers;
+    applyCalibrationV2(options, form);
+    invalidateMcIfChanged(form);
     const r = BudgetEngine.compute(model, options);
+    const calStatusEl = $("#calibrationV2Status");
+    if (calStatusEl) {
+      if (r.calibrationV2Meta) {
+        const m = r.calibrationV2Meta;
+        calStatusEl.textContent = "Template: " + m.selected_template + " (" + m.status + ", confidence: " + m.confidence + ")" + (m.warnings && m.warnings.length ? " — " + m.warnings.join(" ") : "");
+      } else {
+        calStatusEl.textContent = "Off by default (Master Budget workbook unchanged). Experimental: calibrated on 17 Grade D festival estimates (20k–76k); drafts marked low-confidence.";
+      }
+    }
     lastBudget = r;
     renderRfidPanel(r);
     renderSafetyWeatherPanel(r);
@@ -1306,13 +1402,85 @@
     goAxStep(6);
   }
 
+  const mcUiState = { signature: null, active: false, v2: false, pending: false, runId: 0 };
+
+  function currentMcSignature() {
+    const f = readForm();
+    f.options.rfid = f.rfid;
+    f.options.safetyWeather = f.safetyWeather;
+    f.options.profile = f.profile;
+    f.options.state = f.profile.state;
+    f.options.city = f.profile.city;
+    f.options.start_date = f.profile.start_date;
+    applyCalibrationV2(f.options, f);
+    return JSON.stringify({
+      options: f.options,
+      preset: f.preset,
+      profile: f.profile,
+      mcPreset: f.mcPreset,
+      calibrationV2: f.calibrationV2,
+      baselineMode: f.baselineMode,
+    });
+  }
+
+  function setMcCalibrationLabels(calMeta) {
+    const calBlocked = !!(calMeta && calMeta.profit_blocked);
+    ["#mcP10", "#mcP50", "#mcP90", "#mcPProfit", "#mcPCover"].forEach(function (id) {
+      const el = $(id);
+      if (!el) return;
+      el.style.opacity = calMeta ? "0.55" : "";
+      el.title = calMeta ? (calBlocked ? "Blocked above calibrated range" : "Uncalibrated under experimental Calibration v2") : "";
+      // P(profit) is a nested span; its label belongs to the surrounding KPI.
+      const container = (el.closest && el.closest(".kpi")) || el.parentElement;
+      const label = container && container.querySelector ? container.querySelector(".label") : null;
+      if (label) {
+        const base = label.getAttribute("data-base-label") || label.textContent.replace(/ · uncalibrated$/, "");
+        label.setAttribute("data-base-label", base);
+        label.textContent = calMeta ? base + " · uncalibrated" : base;
+      }
+    });
+  }
+
+  function clearMcResults(message) {
+    mcUiState.runId++;
+    mcUiState.active = false;
+    mcUiState.pending = false;
+    mcUiState.v2 = false;
+    mcUiState.signature = null;
+    lastMC = null;
+    setMcCalibrationLabels(null);
+    ["#mcP10", "#mcP50", "#mcP90", "#mcPProfit", "#mcPCover", "#mcSentence"].forEach(function (id) {
+      const el = $(id);
+      if (el) el.textContent = id === "#mcSentence" ? "" : "—";
+    });
+    if ($("#tornado")) $("#tornado").innerHTML = "";
+    renderCalibrationV2Notice("#calibrationV2McWarning", null);
+    if ($("#mcStatus")) $("#mcStatus").textContent = message;
+    if (typeof mcPres !== "undefined" && mcPres && mcPres.resetPlayback) mcPres.resetPlayback();
+    if ($("#mcJourneyShell")) $("#mcJourneyShell").hidden = true;
+    updateCreateButtons();
+  }
+
+  function invalidateMcIfChanged(form) {
+    if (!mcUiState.active) return;
+     if (currentMcSignature() !== mcUiState.signature) {
+      clearMcResults("Stale Monte Carlo results cleared because inputs changed. Run Monte Carlo again for the current inputs.");
+    }
+  }
+
   function renderMcNumbers(result) {
-    $("#mcSentence").textContent = result.sentence;
-    $("#mcP10").textContent = fmtMoney(result.P10);
-    $("#mcP50").textContent = fmtMoney(result.P50);
-    $("#mcP90").textContent = fmtMoney(result.P90);
-    $("#mcPProfit").textContent = Math.round(result.pProfit * 100) + "%";
-    $("#mcPCover").textContent = Math.round(result.pCover * 100) + "%";
+    const calMeta = result && result.calibrationV2Meta ? result.calibrationV2Meta : null;
+    const calBlocked = !!(calMeta && calMeta.profit_blocked);
+    renderCalibrationV2Notice("#calibrationV2McWarning", calMeta);
+    $("#mcSentence").textContent = calBlocked
+      ? "Net percentiles, P(profit) and P(tickets≥opex) are blocked: " + calMeta.profit_block_reason
+      : result.sentence + (calMeta ? " (Net and P(profit) are uncalibrated under experimental Calibration v2.)" : "");
+    $("#mcP10").textContent = calBlocked ? "blocked" : fmtMoney(result.P10);
+    $("#mcP50").textContent = calBlocked ? "blocked" : fmtMoney(result.P50);
+    $("#mcP90").textContent = calBlocked ? "blocked" : fmtMoney(result.P90);
+    $("#mcPProfit").textContent = calBlocked ? "blocked" : Math.round(result.pProfit * 100) + "%";
+    setMcCalibrationLabels(calMeta);
+    $("#mcPCover").textContent = calBlocked ? "blocked" : Math.round(result.pCover * 100) + "%";
 
     const maxSwing = Math.max(...result.tornado.map((t) => t.swing), 1);
     $("#tornado").innerHTML = result.tornado
@@ -1381,11 +1549,23 @@
     options.state = form.profile.state;
     options.city = form.profile.city;
     options.start_date = form.profile.start_date;
+    applyCalibrationV2(options, form);
     const preset = $("#mcPreset").value;
     $("#mcStatus").textContent = "Running 5,000 draws…";
+    const runId = ++mcUiState.runId;
+    mcUiState.signature = currentMcSignature();
+    mcUiState.active = true;
+    mcUiState.v2 = !!form.calibrationV2;
+    mcUiState.pending = true;
     // Yield to UI
     setTimeout(() => {
+      if (runId !== mcUiState.runId) return;
+      if (currentMcSignature() !== mcUiState.signature) {
+        clearMcResults("Stale Monte Carlo results cleared because inputs changed. Run Monte Carlo again for the current inputs.");
+        return;
+      }
       const result = MonteCarlo.run(model, options, { draws: 5000, preset: preset, seed: 42 });
+      mcUiState.pending = false;
       lastMC = result;
       updateCreateButtons();
       $("#mcStatus").textContent = "Numbers ready — animating P50 journey draw…";
@@ -1634,9 +1814,19 @@
     });
     // ===== END Safety / Weather listeners =====
 
+    ["calibrationV2Enabled", "calibrationV2Type", "calibrationV2Stages", "calibrationV2Hours", "calibrationV2Paid", "calibrationV2Comps", "calibrationV2Unique"].forEach(function (id) {
+      const el = $("#" + id);
+      if (!el) return;
+      el.addEventListener("change", recalculate);
+      if (el.type === "number") el.addEventListener("input", recalculate);
+    });
+
     $("#btnRecalc").addEventListener("click", recalculate);
     $("#btnReconcile").addEventListener("click", runReconcile);
     $("#btnMC").addEventListener("click", runMonteCarlo);
+    if ($("#mcPreset")) $("#mcPreset").addEventListener("change", function () {
+      if (model) invalidateMcIfChanged(readForm());
+    });
     // Phase 2 ROS gate — Run disabled until Confirm
     if ($("#btnMC")) $("#btnMC").disabled = true;
     rosGate = RosGate.createController({
@@ -1669,6 +1859,8 @@
 
     mcPres = McPresentation.create({
       onComplete: function () {
+        if (!lastMC && $("#mcStatus").textContent.indexOf("Monte Carlo results") === 0) return;
+        if (!lastMC && $("#mcStatus").textContent.indexOf("Stale Monte Carlo results") === 0) return;
         $("#mcStatus").textContent = "Journey complete — numbers above; optional replay below.";
       },
       onDownloadPack: function () {

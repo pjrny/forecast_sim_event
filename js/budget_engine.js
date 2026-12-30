@@ -299,6 +299,66 @@
     let staff = sumDept(depts.staff, N, ctx);
     let annual_ops = sumDept(depts.annual_ops, N, ctx);
 
+    let calibrationV2Meta = null;
+    if (options.calibrationV2 === true && typeof global.CalibrationV2 !== "undefined" && global.CalibrationV2) {
+      // Evaluate preset-patched departments at N0 once so per-head preset lines/adders
+      // are never double-scaled by the Calibration v2 N power law.
+      const rev0 = ticketRevenueK22({
+        N: N0,
+        ticket,
+        camp_fee,
+        p_camp,
+        service_fee_rate,
+        camper_processing,
+        noncamper_processing,
+      });
+      const { K2: K2_0 } = computeBreakEvenK2(model, N0);
+      const ctx0 = { revenue: rev0.R, k2: K2_0, ccFeeRate, N0 };
+      const baseAtN0 = {
+        site: sumDept(depts.site, N0, ctx0),
+        production: sumDept(depts.production, N0, ctx0),
+        talent: sumDept(depts.talent, N0, ctx0),
+        marketing: sumDept(depts.marketing, N0, ctx0),
+        pre_production: sumDept(depts.pre_production, N0, ctx0),
+        misc: sumDept(depts.misc, N0, ctx0),
+        ticketing: sumDept(depts.ticketing, N0, ctx0),
+        staff: sumDept(depts.staff, N0, ctx0),
+        annual_ops: sumDept(depts.annual_ops, N0, ctx0),
+      };
+      const rawAtN = { site, production, talent, marketing, pre_production, misc, ticketing, staff, annual_ops };
+      const calRes = global.CalibrationV2.scaleDepartments(
+        baseAtN0,
+        {
+          N,
+          N0,
+          revenue: R,
+          show_days: options.show_days != null ? options.show_days : (options.rfid && options.rfid.show_days),
+          stages: options.stages,
+          hours_per_day: options.hours_per_day,
+          event_type: options.event_type || (options.preset && options.preset.event_type),
+          hasPreset: !isEmptyPatch(presetPatch),
+          rawAtN,
+          paid_tickets: options.paid_tickets != null ? options.paid_tickets : (options.attendance_basis && options.attendance_basis.paid_tickets),
+          comps: options.comps != null ? options.comps : (options.attendance_basis && options.attendance_basis.comps),
+          unique_attendees: options.unique_attendees != null ? options.unique_attendees : (options.attendance_basis && options.attendance_basis.unique_attendees),
+          peak_occupancy: options.peak_occupancy != null ? options.peak_occupancy : (options.attendance_basis && options.attendance_basis.peak_occupancy),
+          capacity_blocks: options.capacity_blocks || null,
+          template_id: options.calibrationV2TemplateId || null,
+          paramsOverride: options.calibrationV2Params || null,
+        }
+      );
+      site = calRes.departments.site;
+      production = calRes.departments.production;
+      talent = calRes.departments.talent;
+      marketing = calRes.departments.marketing;
+      pre_production = calRes.departments.pre_production;
+      misc = calRes.departments.misc;
+      ticketing = calRes.departments.ticketing;
+      staff = calRes.departments.staff;
+      annual_ops = calRes.departments.annual_ops;
+      calibrationV2Meta = calRes.meta;
+    }
+
     const base = {
       site,
       production,
@@ -610,6 +670,7 @@
       marketingHardCap: Number.isFinite(marketingHardCap) ? marketingHardCap : null,
       marketingNote,
       warnings,
+      calibrationV2Meta,
       cells: {
         C17: site,
         C48: talent,

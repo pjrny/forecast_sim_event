@@ -29,7 +29,7 @@ function loadSim(root) {
   if (presetsModel) sandbox.PRESETS_MODEL = presetsModel;
   if (rfidModel) sandbox.RFID_MODEL = rfidModel;
   if (swModel) sandbox.SAFETY_WEATHER_MODEL = swModel;
-  const files = ["js/rfid_addon.js", "js/safety_weather.js", "js/budget_engine.js", "js/monte_carlo.js", "js/presets.js"];
+  const files = ["js/rfid_addon.js", "js/safety_weather.js", "js/calibration_v2.js", "js/budget_engine.js", "js/monte_carlo.js", "js/presets.js"];
   const loaded = [];
   for (const f of files) {
     const p = path.join(root, f);

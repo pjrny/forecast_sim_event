@@ -94,6 +94,23 @@
    * shocks: attendance triangular, avg ticket, talent lognormal, production,
    * sponsor beta, camp mix, on-site spend.
    */
+  // Scale user-entered attendance breakdowns with each Calibration v2 Monte Carlo draw.
+  function scaleCalibrationAttendance(o, baseN, drawN) {
+    const ratio = baseN > 0 ? drawN / baseN : 1;
+    const out = {};
+    const ab = o.attendance_basis;
+    if (ab) {
+      out.attendance_basis = Object.assign({}, ab);
+      for (const k of ["paid_tickets", "comps", "unique_attendees", "peak_occupancy"]) {
+        if (ab[k] != null) out.attendance_basis[k] = ab[k] * ratio;
+      }
+    }
+    for (const k of ["paid_tickets", "comps", "unique_attendees", "peak_occupancy"]) {
+      if (o[k] != null) out[k] = o[k] * ratio;
+    }
+    return out;
+  }
+
   function run(model, baseOptions, opts) {
     opts = opts || {};
     const draws = opts.draws || 5000;
@@ -174,6 +191,8 @@
 
       const r = engine.compute(model, {
         ...baseOptions,
+        // Calibration v2 draws select and blend templates by their own attendance; the cost curve is continuous.
+        ...(baseOptions && baseOptions.calibrationV2 === true ? scaleCalibrationAttendance(baseOptions, base.N, N) : {}),
         N,
         ticket,
         p_camp: campMix,
@@ -241,6 +260,33 @@
       weatherCtx: weatherCtx,
     });
 
+    let conformal = null;
+    const useConformal = (baseOptions && baseOptions.calibrationV2 === true) || opts.conformalCalibration === true;
+    if (useConformal && typeof global.CalibrationV2 !== "undefined" && global.CalibrationV2) {
+      const C = global.CalibrationV2;
+      const addbacks = (base.kickback || 0) + (base.owner || 0);
+      const revArr = drawsDetail.map((d) => d.net + d.opexAdj - addbacks).sort((a, b) => a - b);
+      const expArr = drawsDetail.map((d) => d.opexAdj).sort((a, b) => a - b);
+      const tktArr = drawsDetail.map((d) => d.K22).sort((a, b) => a - b);
+      const talArr = drawsDetail.map((d) => base.departments.talent * d.shocks.talentMult).sort((a, b) => a - b);
+      const rawBand = (arr) => ({ p10: percentile(arr, 0.1), p50: percentile(arr, 0.5), p90: percentile(arr, 0.9) });
+      const qOvr = opts.conformalScoresOverride || opts.conformalQRel || {};
+      const alpha = opts.conformalAlpha != null ? opts.conformalAlpha : C.CQR_CALIBRATION_SCORES.alpha;
+      const grossDet = base.K22 + (base.ancTotal || 0) + (base.sponsors_booths_income || 0);
+      conformal = {
+        alpha,
+        n_cal: C.CQR_CALIBRATION_SCORES.n_festivals,
+        method: "log_cqr (positive dollar metrics) / uncalibrated_residual (net)",
+        bands: {
+          net: C.conformalizeBand({ p10: P10, p50: P50, p90: P90 }, base.K47, "net", qOvr.net, alpha),
+          total_expenses: C.conformalizeBand(rawBand(expArr), base.total_opex, "total_expenses", qOvr.total_expenses, alpha),
+          revenue: C.conformalizeBand(rawBand(revArr), grossDet, "revenue", qOvr.revenue, alpha),
+          ticket_revenue: C.conformalizeBand(rawBand(tktArr), base.K22, "ticket_revenue", qOvr.ticket_revenue, alpha),
+          talent: C.conformalizeBand(rawBand(talArr), base.departments.talent, "talent", qOvr.talent, alpha),
+        },
+      };
+    }
+
     return {
       draws,
       preset: presetName,
@@ -254,6 +300,8 @@
       sentence,
       baseNet: base.K47,
       weather: weatherCtx,
+      conformal: conformal,
+      calibrationV2Meta: baseOptions && baseOptions.calibrationV2 === true ? base.calibrationV2Meta || null : null,
       drawsDetail: drawsDetail,
     };
   }

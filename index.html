@@ -175,6 +175,38 @@
           <input type="number" id="marketingCap" min="0" step="100" placeholder="No cap" />
         </label>
 
+        <details class="addon-acc" id="calibrationV2Card">
+          <summary>Calibration v2 (Experimental) <span class="cell-ref">opt-in</span></summary>
+          <label class="row"><input type="checkbox" id="calibrationV2Enabled" /> Enable Template Bank scaling &amp; Log-CQR bands</label>
+          <label>Template type
+            <select id="calibrationV2Type">
+              <option value="" selected>Use Event model</option>
+              <option value="multiday_camping">Multi-day camping</option>
+              <option value="city">City event</option>
+              <option value="homegrown">Homegrown</option>
+              <option value="remote_city">Build-a-city (remote camping)</option>
+              <option value="conference">Conference (placeholder)</option>
+              <option value="film">Film (placeholder)</option>
+              <option value="food_wine">Food &amp; wine (placeholder)</option>
+              <option value="road_race">Road race (placeholder)</option>
+            </select>
+          </label>
+          <p class="footer-note" style="text-align:left;padding:0.25rem 0;margin:0">
+            Uses Show days, Peak occupancy and Attendance above. If paid tickets and comps are entered, their sum is used as unique attendees unless unique attendees is set. Revenue still uses Attendance N.
+          </p>
+          <div class="grid-2">
+            <label>Stages <input type="number" id="calibrationV2Stages" min="1" step="1" placeholder="3" /></label>
+            <label>Hours per day <input type="number" id="calibrationV2Hours" min="0.1" step="0.5" placeholder="10" /></label>
+            <label>Paid tickets <input type="number" id="calibrationV2Paid" min="0" step="1" placeholder="defaults to N" /></label>
+            <label>Comps <input type="number" id="calibrationV2Comps" min="0" step="1" placeholder="0" /></label>
+            <label>Unique attendees <input type="number" id="calibrationV2Unique" min="1" step="1" placeholder="paid + comps" /></label>
+          </div>
+          <p class="footer-note" style="text-align:left;padding:0.25rem 0;margin:0">Assumptions: below 7,888 attendees, fixed-cost shares of 0.05–0.35 per department are unsourced modelling assumptions. Conference, film, food &amp; wine and road race are placeholders that use the multi-day camping festival cost curve.</p>
+          <p class="footer-note" id="calibrationV2Status" style="text-align:left;padding:0.25rem 0;margin:0">
+            Off by default (Master Budget workbook unchanged). Experimental: calibrated on 17 Grade D festival estimates (20k–76k); drafts marked low-confidence.
+          </p>
+        </details>
+
         <details class="addon-acc" id="rfidCard">
           <summary>RFID / POS add-on <span class="cell-ref">addon</span></summary>
           <label class="row"><input type="checkbox" id="rfidEnabled" /> Enable RFID / POS (Basic Scenario)</label>
@@ -342,6 +374,7 @@
       <!-- Always-visible compact P&L when on early steps -->
       <section class="card ax-main-panel" data-ax-main="1,2,3" id="axMainEarly">
         <h2>Deterministic P&amp;L <span class="cell-ref">workbook model</span></h2>
+        <div id="calibrationV2PnlWarning" class="banner warn" role="alert" hidden style="margin-bottom:0.6rem"></div>
         <div id="pnlTable"></div>
       </section>
 
@@ -402,6 +435,7 @@
           <button type="button" id="btnMC" class="primary" disabled title="Confirm ROS first">Run 5,000 draws</button>
         </div>
         <p id="mcStatus" class="footer-note" style="text-align:left"></p>
+        <div id="calibrationV2McWarning" class="banner warn" role="alert" hidden style="margin-bottom:0.6rem"></div>
         <div id="mcNumbersBlock">
           <p id="mcSentence" style="font-size:0.95rem;line-height:1.45;margin:0.5rem 0 1rem"></p>
           <div class="kpi-row" style="margin-bottom:1rem">
@@ -497,6 +531,7 @@
 
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script src="js/baked_data.js"></script>
+  <script src="js/calibration_v2.js"></script>
   <script src="js/budget_engine.js"></script>
   <script src="js/ticket_tiers.js"></script>
   <script src="js/sponsors_booths.js"></script>

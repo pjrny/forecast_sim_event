@@ -1,0 +1,72 @@
+{
+  "preset_id": "multiday_camping",
+  "version": "calibration_v2_proposed",
+  "status": "proposed_awaiting_3rd_brain_review",
+  "evidence_grade": "D (single-event line items, n=7 snapshots 20k-76k) + A (org-level scaling anchors: Burning Man BRC $52.7M, Newport ~$6.5M/fest)",
+  "anchor_baseline": {
+    "N0": 7888,
+    "show_days": 3,
+    "stages": 3,
+    "exact_master_budget_reconcile": true
+  },
+  "scaling_exponents": {
+    "talent": {
+      "form": "power_law_stages",
+      "b_N": 1.584,
+      "c_days": 0,
+      "d_stages": 0.15
+    },
+    "production": {
+      "form": "power_law_days_stages",
+      "b_N": 1.517,
+      "c_days": 0.205,
+      "d_stages": 0.2
+    },
+    "site": {
+      "form": "stepwise_sanitation_power",
+      "b_N": 1.579,
+      "c_days": 0.308,
+      "toilet_ratio_gt8h": 67,
+      "toilet_ratio_le8h": 86
+    },
+    "staff": {
+      "form": "stepwise_nfpa_medical_power",
+      "b_N": 1.451,
+      "c_days": 0.391,
+      "nfpa_crowd_manager_ratio": 250,
+      "purple_guide_tiers": 5
+    },
+    "marketing": {
+      "form": "power_law",
+      "b_N": 1.438,
+      "c_days": 0
+    },
+    "ticketing": {
+      "form": "per_head_pct_rev",
+      "b_N": 1.399,
+      "cc_rate": 0.03,
+      "per_head_usd": 2.5,
+      "eventbrite_benchmark": "3.7% + $1.79 + 2.9%"
+    },
+    "misc": {
+      "form": "power_law",
+      "b_N": 1.395,
+      "c_days": 0
+    },
+    "pre_production": {
+      "form": "power_law",
+      "b_N": 1.573,
+      "c_days": 0
+    },
+    "annual_ops": {
+      "form": "stepwise_insurance_tax",
+      "b_N": 1
+    }
+  },
+  "no_show_priors": {
+    "paid_median": 0.17,
+    "free_median": 0.28,
+    "grade": "C"
+  },
+  "caveats": "Exact 1.0x at Master Budget N0=7888, D0=3, S0=3. Grade A Burning Man ($52.7M BRC share) has $0 commercial headliner fees and serves as a temporary-city infrastructure upper bound, not a commercial talent template."
+}

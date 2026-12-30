@@ -1,0 +1,23 @@
+{
+  "preset_id": "conference",
+  "version": "calibration_v2_draft",
+  "status": "draft_non_festival_type",
+  "evidence_grade": "A (1 small multi-program org 990: The Telluride Institute FY2023 $466k exp, 88% program) + NO_DATA_FOUND for mid/large hybrid conference itemized P&Ls",
+  "empirical_anchors": [
+    {
+      "name": "The Telluride Institute FY2023 (Form 990)",
+      "total_expenses_usd": 466000,
+      "gross_revenue_usd": 494000,
+      "program_share_pct": 88,
+      "grade": "A",
+      "scope": "multi_program_org_990"
+    }
+  ],
+  "line_item_shares": "NO_DATA_FOUND — mid-size & large hybrid conference audited P&Ls explicitly marked NO_DATA_FOUND in literature review",
+  "no_show_priors": {
+    "paid_median": 0.17,
+    "free_median": 0.28,
+    "grade": "C"
+  },
+  "caveats": "Draft only. Do not extrapolate music-festival talent/production shares to conferences."
+}
