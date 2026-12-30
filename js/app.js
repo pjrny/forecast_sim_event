@@ -162,6 +162,7 @@
         },
       },
       mcPreset: $("#mcPreset").value,
+      calibrationV2: !!($("#calibrationV2Enabled") && $("#calibrationV2Enabled").checked),
       rfid: {
         enabled: !!($("#rfidEnabled") && $("#rfidEnabled").checked),
         cashlessMode: $("#cashlessMode") ? $("#cashlessMode").value : "hybrid",
@@ -1019,7 +1020,17 @@
     options.ticketBuild = form.options.ticketBuild;
     options.limit_registrations = form.options.limit_registrations;
     options.tiers = form.options.tiers;
+    options.calibrationV2 = !!form.options.calibrationV2;
     const r = BudgetEngine.compute(model, options);
+    const calStatusEl = $("#calibrationV2Status");
+    if (calStatusEl) {
+      if (r.calibrationV2Meta) {
+        const m = r.calibrationV2Meta;
+        calStatusEl.textContent = "Template: " + m.selected_template + " (" + m.status + ", confidence: " + m.confidence + ")" + (m.warnings && m.warnings.length ? " — " + m.warnings.join(" ") : "");
+      } else {
+        calStatusEl.textContent = "Off by default (Master Budget workbook unchanged). Experimental: calibrated on 17 Grade D festival estimates (20k–76k); drafts marked low-confidence.";
+      }
+    }
     lastBudget = r;
     renderRfidPanel(r);
     renderSafetyWeatherPanel(r);

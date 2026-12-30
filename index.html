@@ -175,6 +175,14 @@
           <input type="number" id="marketingCap" min="0" step="100" placeholder="No cap" />
         </label>
 
+        <details class="addon-acc" id="calibrationV2Card">
+          <summary>Calibration v2 (Experimental) <span class="cell-ref">opt-in</span></summary>
+          <label class="row"><input type="checkbox" id="calibrationV2Enabled" /> Enable Template Bank scaling &amp; Log-CQR bands</label>
+          <p class="footer-note" id="calibrationV2Status" style="text-align:left;padding:0.25rem 0;margin:0">
+            Off by default (Master Budget workbook unchanged). Experimental: calibrated on 17 Grade D festival estimates (20k–76k); drafts marked low-confidence.
+          </p>
+        </details>
+
         <details class="addon-acc" id="rfidCard">
           <summary>RFID / POS add-on <span class="cell-ref">addon</span></summary>
           <label class="row"><input type="checkbox" id="rfidEnabled" /> Enable RFID / POS (Basic Scenario)</label>
@@ -497,6 +505,7 @@
 
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script src="js/baked_data.js"></script>
+  <script src="js/calibration_v2.js"></script>
   <script src="js/budget_engine.js"></script>
   <script src="js/ticket_tiers.js"></script>
   <script src="js/sponsors_booths.js"></script>

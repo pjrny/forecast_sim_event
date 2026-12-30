@@ -174,6 +174,7 @@
 
       const r = engine.compute(model, {
         ...baseOptions,
+        ...(baseOptions && baseOptions.calibrationV2 === true && base.calibrationV2Meta ? { calibrationV2TemplateId: base.calibrationV2Meta.selected_template } : {}),
         N,
         ticket,
         p_camp: campMix,
@@ -251,17 +252,19 @@
       const tktArr = drawsDetail.map((d) => d.K22).sort((a, b) => a - b);
       const talArr = drawsDetail.map((d) => base.departments.talent * d.shocks.talentMult).sort((a, b) => a - b);
       const rawBand = (arr) => ({ p10: percentile(arr, 0.1), p50: percentile(arr, 0.5), p90: percentile(arr, 0.9) });
-      const qOvr = opts.conformalQRel || {};
+      const qOvr = opts.conformalScoresOverride || opts.conformalQRel || {};
+      const alpha = opts.conformalAlpha != null ? opts.conformalAlpha : C.CQR_CALIBRATION_SCORES.alpha;
       const grossDet = base.K22 + (base.ancTotal || 0) + (base.sponsors_booths_income || 0);
       conformal = {
-        alpha: C.CQR_DEFAULTS.alpha,
-        n_cal: C.CQR_DEFAULTS.n_cal,
+        alpha,
+        n_cal: C.CQR_CALIBRATION_SCORES.n_festivals,
+        method: "log_cqr (positive dollar metrics) / uncalibrated_residual (net)",
         bands: {
-          net: C.conformalizeBand({ p10: P10, p50: P50, p90: P90 }, base.K47, "net", qOvr.net),
-          total_expenses: C.conformalizeBand(rawBand(expArr), base.total_opex, "total_expenses", qOvr.total_expenses),
-          revenue: C.conformalizeBand(rawBand(revArr), grossDet, "revenue", qOvr.revenue),
-          ticket_revenue: C.conformalizeBand(rawBand(tktArr), base.K22, "ticket_revenue", qOvr.ticket_revenue),
-          talent: C.conformalizeBand(rawBand(talArr), base.departments.talent, "talent", qOvr.talent),
+          net: C.conformalizeBand({ p10: P10, p50: P50, p90: P90 }, base.K47, "net", qOvr.net, alpha),
+          total_expenses: C.conformalizeBand(rawBand(expArr), base.total_opex, "total_expenses", qOvr.total_expenses, alpha),
+          revenue: C.conformalizeBand(rawBand(revArr), grossDet, "revenue", qOvr.revenue, alpha),
+          ticket_revenue: C.conformalizeBand(rawBand(tktArr), base.K22, "ticket_revenue", qOvr.ticket_revenue, alpha),
+          talent: C.conformalizeBand(rawBand(talArr), base.departments.talent, "talent", qOvr.talent, alpha),
         },
       };
     }

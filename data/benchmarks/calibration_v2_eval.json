@@ -1,109 +1,857 @@
 {
+  "note": "Agreement with Grade D Muse festival estimates (n=17 reconstructed P&Ls, N=20k-76k, not audited books). Experimental opt-in Calibration v2 Template Bank.",
   "snapshots_scored": 17,
-  "fields_scored": 154,
+  "fields_scored": 171,
+  "clustering_note": "67 banded fields are clustered within n=17 festivals (3-4 correlated fields per festival); per-festival full-coverage CI reflects independent festival count.",
   "overall": {
-    "main_mape": 73.9,
-    "v2_loo_mape": 27.5,
-    "main_median_ape": 86.5,
-    "v2_loo_median_ape": 25.8,
-    "main_p10_p90_coverage_pct": 2,
-    "main_p10_p90_hits": "1/50",
-    "v2_raw_p10_p90_coverage_pct": 32,
-    "v2_cqr_loo_coverage_pct": 88,
-    "v2_cqr_loo_hits": "44/50"
+    "main_mape": 67.7,
+    "v2_loo_mape": 22.1,
+    "main_median_ape": 85,
+    "v2_loo_median_ape": 18.5,
+    "main_p10_p90_coverage_pct": 13.4,
+    "main_p10_p90_hits": "9/67",
+    "v2_raw_p10_p90_coverage_pct": 41.8,
+    "v2_raw_p10_p90_hits": "28/67",
+    "v2_cqr_loo_coverage_pct": 82.1,
+    "v2_cqr_loo_hits": "55/67",
+    "v2_cqr_overall_wilson_95_ci": [
+      71.3,
+      89.4
+    ],
+    "per_festival_fully_covered_hits": "11/17",
+    "per_festival_fully_covered_pct": 64.7,
+    "per_festival_fully_covered_wilson_95_ci": [
+      41.3,
+      82.7
+    ],
+    "raw_median_p90_p10": 1.22,
+    "cqr_median_p90_p10": 2.48
+  },
+  "free_vs_anchored_slopes": [
+    {
+      "line": "talent",
+      "n": 16,
+      "anchored_slope_thru_7888": 1.605,
+      "free_ols_slope": 1.054,
+      "free_intercept_mult_at_7888": 2.78
+    },
+    {
+      "line": "production",
+      "n": 16,
+      "anchored_slope_thru_7888": 1.473,
+      "free_ols_slope": 0.861,
+      "free_intercept_mult_at_7888": 3.12
+    },
+    {
+      "line": "site",
+      "n": 16,
+      "anchored_slope_thru_7888": 1.402,
+      "free_ols_slope": 0.929,
+      "free_intercept_mult_at_7888": 2.41
+    },
+    {
+      "line": "staff",
+      "n": 16,
+      "anchored_slope_thru_7888": 1.354,
+      "free_ols_slope": 1.037,
+      "free_intercept_mult_at_7888": 1.8
+    },
+    {
+      "line": "marketing",
+      "n": 16,
+      "anchored_slope_thru_7888": 1.434,
+      "free_ols_slope": 0.974,
+      "free_intercept_mult_at_7888": 2.35
+    },
+    {
+      "line": "ticketing",
+      "n": 15,
+      "anchored_slope_thru_7888": 1.421,
+      "free_ols_slope": 1.407,
+      "free_intercept_mult_at_7888": 1.03
+    },
+    {
+      "line": "misc",
+      "n": 16,
+      "anchored_slope_thru_7888": 1.275,
+      "free_ols_slope": 1.228,
+      "free_intercept_mult_at_7888": 1.09
+    },
+    {
+      "line": "pre_production",
+      "n": 9,
+      "anchored_slope_thru_7888": 1.509,
+      "free_ols_slope": 0.664,
+      "free_intercept_mult_at_7888": 4.75
+    },
+    {
+      "line": "total_expenses",
+      "n": 17,
+      "anchored_slope_thru_7888": 1.531,
+      "free_ols_slope": 0.978,
+      "free_intercept_mult_at_7888": 2.84
+    }
+  ],
+  "coverage_by_metric": {
+    "talent": {
+      "n": 16,
+      "main_hits": "0/16",
+      "main_pct": 0,
+      "v2_raw_hits": "10/16",
+      "v2_raw_pct": 62.5,
+      "v2_cqr_hits": "13/16",
+      "v2_cqr_pct": 81.3,
+      "v2_cqr_wilson_95_ci": [
+        57,
+        93.4
+      ],
+      "raw_median_p90_p10": 1.77,
+      "cqr_median_p90_p10": 2.99,
+      "full_sample_q_log": 0.2635,
+      "full_sample_mult": 1.3
+    },
+    "total_expenses": {
+      "n": 17,
+      "main_hits": "0/17",
+      "main_pct": 0,
+      "v2_raw_hits": "9/17",
+      "v2_raw_pct": 52.9,
+      "v2_cqr_hits": "14/17",
+      "v2_cqr_pct": 82.4,
+      "v2_cqr_wilson_95_ci": [
+        59,
+        93.8
+      ],
+      "raw_median_p90_p10": 1.33,
+      "cqr_median_p90_p10": 2.46,
+      "full_sample_q_log": 0.3085,
+      "full_sample_mult": 1.36
+    },
+    "revenue": {
+      "n": 17,
+      "main_hits": "1/17",
+      "main_pct": 5.9,
+      "v2_raw_hits": "1/17",
+      "v2_raw_pct": 5.9,
+      "v2_cqr_hits": "14/17",
+      "v2_cqr_pct": 82.4,
+      "v2_cqr_wilson_95_ci": [
+        59,
+        93.8
+      ],
+      "raw_median_p90_p10": 1.2,
+      "cqr_median_p90_p10": 2.49,
+      "full_sample_q_log": 0.3662,
+      "full_sample_mult": 1.44
+    },
+    "ticket_revenue": {
+      "n": 17,
+      "main_hits": "8/17",
+      "main_pct": 47.1,
+      "v2_raw_hits": "8/17",
+      "v2_raw_pct": 47.1,
+      "v2_cqr_hits": "14/17",
+      "v2_cqr_pct": 82.4,
+      "v2_cqr_wilson_95_ci": [
+        59,
+        93.8
+      ],
+      "raw_median_p90_p10": 1.2,
+      "cqr_median_p90_p10": 1.99,
+      "full_sample_q_log": 0.2523,
+      "full_sample_mult": 1.29
+    }
+  },
+  "per_festival_coverage": [
+    {
+      "id": "besame-mucho-2024",
+      "template": "city__15k_50k",
+      "fields": 4,
+      "raw_hits": 0,
+      "cqr_hits": 2,
+      "fully_covered": false
+    },
+    {
+      "id": "blue-ridge-rock-festival-2023",
+      "template": "remote_city__50k_plus",
+      "fields": 4,
+      "raw_hits": 3,
+      "cqr_hits": 4,
+      "fully_covered": true
+    },
+    {
+      "id": "bonnaroo-2018",
+      "template": "multiday_camping__50k_plus",
+      "fields": 3,
+      "raw_hits": 2,
+      "cqr_hits": 3,
+      "fully_covered": true
+    },
+    {
+      "id": "bonnaroo-2025",
+      "template": "multiday_camping__50k_plus",
+      "fields": 4,
+      "raw_hits": 1,
+      "cqr_hits": 4,
+      "fully_covered": true
+    },
+    {
+      "id": "country-calling-2024",
+      "template": "city__50k_plus",
+      "fields": 4,
+      "raw_hits": 1,
+      "cqr_hits": 2,
+      "fully_covered": false
+    },
+    {
+      "id": "dreamville-2025",
+      "template": "city__50k_plus",
+      "fields": 4,
+      "raw_hits": 2,
+      "cqr_hits": 3,
+      "fully_covered": false
+    },
+    {
+      "id": "electric-forest-2024",
+      "template": "remote_city__50k_plus",
+      "fields": 4,
+      "raw_hits": 1,
+      "cqr_hits": 3,
+      "fully_covered": false
+    },
+    {
+      "id": "field-and-stream-music-fest-2024",
+      "template": "remote_city__15k_50k",
+      "fields": 4,
+      "raw_hits": 3,
+      "cqr_hits": 4,
+      "fully_covered": true
+    },
+    {
+      "id": "louder-than-life-2024",
+      "template": "multiday_camping__50k_plus",
+      "fields": 4,
+      "raw_hits": 3,
+      "cqr_hits": 4,
+      "fully_covered": true
+    },
+    {
+      "id": "lovers-friends-2024",
+      "template": "city__50k_plus",
+      "fields": 4,
+      "raw_hits": 3,
+      "cqr_hits": 4,
+      "fully_covered": true
+    },
+    {
+      "id": "minnesota-yacht-club-2024",
+      "template": "city__15k_50k",
+      "fields": 4,
+      "raw_hits": 1,
+      "cqr_hits": 4,
+      "fully_covered": true
+    },
+    {
+      "id": "portola-2024",
+      "template": "city__50k_plus",
+      "fields": 4,
+      "raw_hits": 3,
+      "cqr_hits": 4,
+      "fully_covered": true
+    },
+    {
+      "id": "sand-in-my-boots-2025",
+      "template": "city__15k_50k",
+      "fields": 4,
+      "raw_hits": 0,
+      "cqr_hits": 0,
+      "fully_covered": false
+    },
+    {
+      "id": "sick-new-world-2025",
+      "template": "city__50k_plus",
+      "fields": 4,
+      "raw_hits": 1,
+      "cqr_hits": 4,
+      "fully_covered": true
+    },
+    {
+      "id": "south-star-2024",
+      "template": "city__15k_50k",
+      "fields": 4,
+      "raw_hits": 3,
+      "cqr_hits": 4,
+      "fully_covered": true
+    },
+    {
+      "id": "suenos-2024",
+      "template": "city__50k_plus",
+      "fields": 4,
+      "raw_hits": 1,
+      "cqr_hits": 4,
+      "fully_covered": true
+    },
+    {
+      "id": "texas-eclipse-2024",
+      "template": "remote_city__15k_50k",
+      "fields": 4,
+      "raw_hits": 0,
+      "cqr_hits": 2,
+      "fully_covered": false
+    }
+  ],
+  "computed_cqr_scores": {
+    "talent": [
+      -0.2613,
+      -0.2462,
+      -0.1608,
+      -0.1236,
+      -0.1124,
+      -0.0911,
+      -0.0655,
+      -0.0655,
+      -0.0503,
+      -0.0445,
+      0.0097,
+      0.1133,
+      0.216,
+      0.2635,
+      0.2723,
+      0.4558
+    ],
+    "total_expenses": [
+      -0.0825,
+      -0.0643,
+      -0.0616,
+      -0.0454,
+      -0.0429,
+      -0.0393,
+      -0.0363,
+      -0.0291,
+      -0.0026,
+      0.0122,
+      0.0151,
+      0.062,
+      0.1468,
+      0.2028,
+      0.3085,
+      0.3262,
+      0.449
+    ],
+    "revenue": [
+      -0.0415,
+      0.03,
+      0.0418,
+      0.0606,
+      0.0681,
+      0.074,
+      0.1139,
+      0.1667,
+      0.1856,
+      0.1898,
+      0.1911,
+      0.2482,
+      0.2814,
+      0.3037,
+      0.3662,
+      0.444,
+      0.4588
+    ],
+    "ticket_revenue": [
+      -0.0711,
+      -0.0691,
+      -0.0523,
+      -0.044,
+      -0.0192,
+      -0.0133,
+      -0.0107,
+      -0.0068,
+      0.0757,
+      0.0959,
+      0.1012,
+      0.1828,
+      0.1901,
+      0.2331,
+      0.2523,
+      0.3339,
+      0.3655
+    ]
   },
   "by_field": [
     {
       "field": "dept:talent",
       "n": 16,
       "main_mape": 93.9,
-      "v2_loo_mape": 32.3
+      "v2_loo_mape": 29.6,
+      "delta_pp": -64.3
     },
     {
       "field": "dept:production",
       "n": 16,
       "main_mape": 92.6,
-      "v2_loo_mape": 31.3
+      "v2_loo_mape": 23.1,
+      "delta_pp": -69.5
     },
     {
       "field": "dept:site",
       "n": 16,
       "main_mape": 64.6,
-      "v2_loo_mape": 31.6
+      "v2_loo_mape": 22.3,
+      "delta_pp": -42.4
     },
     {
       "field": "dept:staff",
       "n": 16,
       "main_mape": 78.9,
-      "v2_loo_mape": 21.2
+      "v2_loo_mape": 22.3,
+      "delta_pp": -56.6
     },
     {
       "field": "dept:marketing",
       "n": 16,
       "main_mape": 91.9,
-      "v2_loo_mape": 25.7
+      "v2_loo_mape": 23.3,
+      "delta_pp": -68.6
     },
     {
       "field": "dept:ticketing",
       "n": 15,
       "main_mape": 40.3,
-      "v2_loo_mape": 19.5
+      "v2_loo_mape": 20.5,
+      "delta_pp": -19.8
     },
     {
       "field": "dept:misc",
       "n": 16,
       "main_mape": 79.5,
-      "v2_loo_mape": 31.6
+      "v2_loo_mape": 24,
+      "delta_pp": -55.4
     },
     {
       "field": "total_expenses",
       "n": 17,
       "main_mape": 86.8,
-      "v2_loo_mape": 25.1
+      "v2_loo_mape": 19.1,
+      "delta_pp": -67.7
     },
     {
       "field": "revenue:gross",
       "n": 17,
-      "main_mape": 25.5,
-      "v2_loo_mape": 25.5
+      "main_mape": 22.2,
+      "v2_loo_mape": 22.2,
+      "delta_pp": 0
+    },
+    {
+      "field": "revenue:tickets",
+      "n": 17,
+      "main_mape": 15.5,
+      "v2_loo_mape": 15.5,
+      "delta_pp": 0
     },
     {
       "field": "dept:pre_production",
       "n": 9,
       "main_mape": 93.1,
-      "v2_loo_mape": 33.6
+      "v2_loo_mape": 21.2,
+      "delta_pp": -71.9
     }
   ],
   "by_segment": [
     {
       "segment": "camping × 15-50k",
-      "fields": 20,
-      "main_mape": 68.2,
-      "v2_loo_mape": 29.8
+      "fields": 22,
+      "main_mape": 62.9,
+      "v2_loo_mape": 28.4,
+      "delta_pp": -34.5
     },
     {
       "segment": "camping × 50k+",
-      "fields": 18,
-      "main_mape": 73.1,
-      "v2_loo_mape": 24.4
+      "fields": 20,
+      "main_mape": 65.7,
+      "v2_loo_mape": 21.9,
+      "delta_pp": -43.9
     },
     {
       "segment": "city × 15-50k",
-      "fields": 38,
-      "main_mape": 75.7,
-      "v2_loo_mape": 30.4
+      "fields": 42,
+      "main_mape": 70,
+      "v2_loo_mape": 26.7,
+      "delta_pp": -43.4
     },
     {
       "segment": "city × 50k+",
-      "fields": 57,
-      "main_mape": 74.5,
-      "v2_loo_mape": 26.1
+      "fields": 63,
+      "main_mape": 68.7,
+      "v2_loo_mape": 19.7,
+      "delta_pp": -48.9
     },
     {
       "segment": "multi-day × 50k+",
-      "fields": 21,
-      "main_mape": 74.7,
-      "v2_loo_mape": 26.7
+      "fields": 24,
+      "main_mape": 67.4,
+      "v2_loo_mape": 14.8,
+      "delta_pp": -52.6
+    }
+  ],
+  "grid": [
+    {
+      "event_type": "multiday_camping",
+      "N": 1000,
+      "selected_template": "multiday_camping__lt_5k",
+      "status": "draft",
+      "confidence": "low",
+      "out_of_range": false,
+      "n_clamped": 1000,
+      "warnings": [
+        "Draft <5k template (n=0 empirical snapshots below 20k); low-end fixed shares are illustrative floors."
+      ],
+      "base_opex": 1084328,
+      "v2_opex": 359359,
+      "base_net_p50": -773696,
+      "v2_net_p50": -43128,
+      "base_pProfit_pct": 0,
+      "v2_pProfit_pct": 6.6
+    },
+    {
+      "event_type": "multiday_camping",
+      "N": 5000,
+      "selected_template": "multiday_camping__5k_15k",
+      "status": "anchor",
+      "confidence": "baseline",
+      "out_of_range": false,
+      "n_clamped": 5000,
+      "warnings": [],
+      "base_opex": 1157695,
+      "v2_opex": 853730,
+      "base_net_p50": 202737,
+      "v2_net_p50": 519898,
+      "base_pProfit_pct": 92.4,
+      "v2_pProfit_pct": 100
+    },
+    {
+      "event_type": "multiday_camping",
+      "N": 15000,
+      "selected_template": "multiday_camping__5k_15k",
+      "status": "anchor",
+      "confidence": "baseline",
+      "out_of_range": false,
+      "n_clamped": 15000,
+      "warnings": [],
+      "base_opex": 1341114,
+      "v2_opex": 2302231,
+      "base_net_p50": 2666847,
+      "v2_net_p50": 1715849,
+      "base_pProfit_pct": 100,
+      "v2_pProfit_pct": 100
+    },
+    {
+      "event_type": "multiday_camping",
+      "N": 40000,
+      "selected_template": "multiday_camping__15k_50k",
+      "status": "draft",
+      "confidence": "low",
+      "out_of_range": false,
+      "n_clamped": 40000,
+      "warnings": [
+        "Draft template (multiday_camping__15k_50k, confidence=low, n=0 snapshots): Pooled Grade D Muse estimates (n=0 direct multi-day in 15k-50k)."
+      ],
+      "base_opex": 1799662,
+      "v2_opex": 16089872,
+      "base_net_p50": 8852954,
+      "v2_net_p50": -5417193,
+      "base_pProfit_pct": 100,
+      "v2_pProfit_pct": 0
+    },
+    {
+      "event_type": "multiday_camping",
+      "N": 100000,
+      "selected_template": "multiday_camping__50k_plus",
+      "status": "calibrated_grade_d",
+      "confidence": "low_grade_d",
+      "out_of_range": true,
+      "n_clamped": 76000,
+      "warnings": [
+        "Attendance 100000 exceeds calibrated Grade D maximum (76000); within-template scaling clamped at 76000 — add capacity_blocks or written vendor quotes for >76k scale."
+      ],
+      "base_opex": 2900176,
+      "v2_opex": 30253148,
+      "base_net_p50": 23701374,
+      "v2_net_p50": -4270808,
+      "base_pProfit_pct": 100,
+      "v2_pProfit_pct": 10
+    },
+    {
+      "event_type": "city",
+      "N": 1000,
+      "selected_template": "city__lt_5k",
+      "status": "draft",
+      "confidence": "low",
+      "out_of_range": false,
+      "n_clamped": 1000,
+      "warnings": [
+        "Draft <5k template (n=0 empirical snapshots below 20k); low-end fixed shares are illustrative floors."
+      ],
+      "base_opex": 1053170,
+      "v2_opex": 376153,
+      "base_net_p50": -790531,
+      "v2_net_p50": -106261,
+      "base_pProfit_pct": 0,
+      "v2_pProfit_pct": 0
+    },
+    {
+      "event_type": "city",
+      "N": 5000,
+      "selected_template": "city__5k_15k",
+      "status": "draft",
+      "confidence": "low",
+      "out_of_range": false,
+      "n_clamped": 5000,
+      "warnings": [
+        "Draft template (city__5k_15k, confidence=low, n=0 snapshots): City preset anchored at N=7,888 (n=0 snapshots <20k)."
+      ],
+      "base_opex": 1172842,
+      "v2_opex": 888982,
+      "base_net_p50": -45999,
+      "v2_net_p50": 250894,
+      "base_pProfit_pct": 36.4,
+      "v2_pProfit_pct": 99.6
+    },
+    {
+      "event_type": "city",
+      "N": 15000,
+      "selected_template": "city__5k_15k",
+      "status": "draft",
+      "confidence": "low",
+      "out_of_range": false,
+      "n_clamped": 15000,
+      "warnings": [
+        "Draft template (city__5k_15k, confidence=low, n=0 snapshots): City preset anchored at N=7,888 (n=0 snapshots <20k)."
+      ],
+      "base_opex": 1472022,
+      "v2_opex": 2394609,
+      "base_net_p50": 1829634,
+      "v2_net_p50": 930014,
+      "base_pProfit_pct": 100,
+      "v2_pProfit_pct": 100
+    },
+    {
+      "event_type": "city",
+      "N": 40000,
+      "selected_template": "city__15k_50k",
+      "status": "calibrated_grade_d",
+      "confidence": "low_grade_d",
+      "out_of_range": false,
+      "n_clamped": 40000,
+      "warnings": [],
+      "base_opex": 2219973,
+      "v2_opex": 16393505,
+      "base_net_p50": 6530626,
+      "v2_net_p50": -7616468,
+      "base_pProfit_pct": 100,
+      "v2_pProfit_pct": 0
+    },
+    {
+      "event_type": "city",
+      "N": 100000,
+      "selected_template": "city__50k_plus",
+      "status": "calibrated_grade_d",
+      "confidence": "low_grade_d",
+      "out_of_range": true,
+      "n_clamped": 76000,
+      "warnings": [
+        "Attendance 100000 exceeds calibrated Grade D maximum (76000); within-template scaling clamped at 76000 — add capacity_blocks or written vendor quotes for >76k scale."
+      ],
+      "base_opex": 4015054,
+      "v2_opex": 30861415,
+      "base_net_p50": 17840856,
+      "v2_net_p50": -9599530,
+      "base_pProfit_pct": 100,
+      "v2_pProfit_pct": 0
+    },
+    {
+      "event_type": "homegrown",
+      "N": 1000,
+      "selected_template": "homegrown__lt_5k",
+      "status": "draft",
+      "confidence": "low",
+      "out_of_range": false,
+      "n_clamped": 1000,
+      "warnings": [
+        "Draft <5k template (n=0 empirical snapshots below 20k); low-end fixed shares are illustrative floors."
+      ],
+      "base_opex": 386138,
+      "v2_opex": 152600,
+      "base_net_p50": -70540,
+      "v2_net_p50": 166165,
+      "base_pProfit_pct": 0,
+      "v2_pProfit_pct": 100
+    },
+    {
+      "event_type": "homegrown",
+      "N": 5000,
+      "selected_template": "homegrown__5k_15k",
+      "status": "draft",
+      "confidence": "low",
+      "out_of_range": false,
+      "n_clamped": 5000,
+      "warnings": [
+        "Draft template (homegrown__5k_15k, confidence=low, n=0 snapshots): Homegrown preset anchored at N=7,888 (n=0 snapshots; pricing uncalibrated).",
+        "Staff budget ($40,260) is below NFPA 101 + Purple Guide Tier 3 guidance ($51,000)."
+      ],
+      "base_opex": 459506,
+      "v2_opex": 361588,
+      "base_net_p50": 916738,
+      "v2_net_p50": 1018577,
+      "base_pProfit_pct": 100,
+      "v2_pProfit_pct": 100
+    },
+    {
+      "event_type": "homegrown",
+      "N": 15000,
+      "selected_template": "homegrown__5k_15k",
+      "status": "draft",
+      "confidence": "low",
+      "out_of_range": false,
+      "n_clamped": 15000,
+      "warnings": [
+        "Draft template (homegrown__5k_15k, confidence=low, n=0 snapshots): Homegrown preset anchored at N=7,888 (n=0 snapshots; pricing uncalibrated).",
+        "Staff budget ($105,540) is below NFPA 101 + Purple Guide Tier 5 guidance ($166,000)."
+      ],
+      "base_opex": 642925,
+      "v2_opex": 974538,
+      "base_net_p50": 3391596,
+      "v2_net_p50": 3057949,
+      "base_pProfit_pct": 100,
+      "v2_pProfit_pct": 100
+    },
+    {
+      "event_type": "homegrown",
+      "N": 40000,
+      "selected_template": "homegrown__15k_plus",
+      "status": "draft",
+      "confidence": "low",
+      "out_of_range": true,
+      "n_clamped": 15000,
+      "warnings": [
+        "Attendance 40000 exceeds homegrown template range (<=15,000); clamped to 15,000 preset scale.",
+        "Draft template (homegrown__15k_plus, confidence=low, n=0 snapshots): Out of homegrown scope (>15k); clamped to 15k preset scale.",
+        "Staff budget ($105,540) is below NFPA 101 + Purple Guide Tier 5 guidance ($461,000)."
+      ],
+      "base_opex": 1101472,
+      "v2_opex": 974538,
+      "base_net_p50": 9575289,
+      "v2_net_p50": 9692137,
+      "base_pProfit_pct": 100,
+      "v2_pProfit_pct": 100
+    },
+    {
+      "event_type": "homegrown",
+      "N": 100000,
+      "selected_template": "homegrown__15k_plus",
+      "status": "draft",
+      "confidence": "low",
+      "out_of_range": true,
+      "n_clamped": 15000,
+      "warnings": [
+        "Attendance 100000 exceeds homegrown template range (<=15,000); clamped to 15,000 preset scale.",
+        "Draft template (homegrown__15k_plus, confidence=low, n=0 snapshots): Out of homegrown scope (>15k); clamped to 15k preset scale.",
+        "Staff budget ($105,540) is below NFPA 101 + Purple Guide Tier 5 guidance ($1,169,000).",
+        "Site budget ($234,879) is below Purple Guide sanitation guidance ($292,800)."
+      ],
+      "base_opex": 2201987,
+      "v2_opex": 974538,
+      "base_net_p50": 24398865,
+      "v2_net_p50": 25643569,
+      "base_pProfit_pct": 100,
+      "v2_pProfit_pct": 100
+    },
+    {
+      "event_type": "remote_city",
+      "N": 1000,
+      "selected_template": "remote_city__lt_5k",
+      "status": "draft",
+      "confidence": "low",
+      "out_of_range": false,
+      "n_clamped": 1000,
+      "warnings": [
+        "Draft <5k template (n=0 empirical snapshots below 20k); low-end fixed shares are illustrative floors."
+      ],
+      "base_opex": 1138267,
+      "v2_opex": 398284,
+      "base_net_p50": -827179,
+      "v2_net_p50": -81651,
+      "base_pProfit_pct": 0,
+      "v2_pProfit_pct": 0
+    },
+    {
+      "event_type": "remote_city",
+      "N": 5000,
+      "selected_template": "remote_city__5k_15k",
+      "status": "draft",
+      "confidence": "low",
+      "out_of_range": false,
+      "n_clamped": 5000,
+      "warnings": [
+        "Draft template (remote_city__5k_15k, confidence=low, n=0 snapshots): Remote camping preset anchored at N=7,888 (n=0 snapshots <20k)."
+      ],
+      "base_opex": 1254264,
+      "v2_opex": 944005,
+      "base_net_p50": 107181,
+      "v2_net_p50": 430363,
+      "base_pProfit_pct": 80.6,
+      "v2_pProfit_pct": 100
+    },
+    {
+      "event_type": "remote_city",
+      "N": 15000,
+      "selected_template": "remote_city__5k_15k",
+      "status": "draft",
+      "confidence": "low",
+      "out_of_range": false,
+      "n_clamped": 15000,
+      "warnings": [
+        "Draft template (remote_city__5k_15k, confidence=low, n=0 snapshots): Remote camping preset anchored at N=7,888 (n=0 snapshots <20k)."
+      ],
+      "base_opex": 1544258,
+      "v2_opex": 2544399,
+      "base_net_p50": 2463082,
+      "v2_net_p50": 1475659,
+      "base_pProfit_pct": 100,
+      "v2_pProfit_pct": 100
+    },
+    {
+      "event_type": "remote_city",
+      "N": 40000,
+      "selected_template": "remote_city__15k_50k",
+      "status": "calibrated_grade_d",
+      "confidence": "low_grade_d",
+      "out_of_range": false,
+      "n_clamped": 40000,
+      "warnings": [],
+      "base_opex": 2269244,
+      "v2_opex": 15618342,
+      "base_net_p50": 8378478,
+      "v2_net_p50": -4960186,
+      "base_pProfit_pct": 100,
+      "v2_pProfit_pct": 0
+    },
+    {
+      "event_type": "remote_city",
+      "N": 100000,
+      "selected_template": "remote_city__50k_plus",
+      "status": "calibrated_grade_d",
+      "confidence": "low_grade_d",
+      "out_of_range": true,
+      "n_clamped": 76000,
+      "warnings": [
+        "Attendance 100000 exceeds calibrated Grade D maximum (76000); within-template scaling clamped at 76000 — add capacity_blocks or written vendor quotes for >76k scale."
+      ],
+      "base_opex": 4009208,
+      "v2_opex": 29298941,
+      "base_net_p50": 22604759,
+      "v2_net_p50": -3309577,
+      "base_pProfit_pct": 100,
+      "v2_pProfit_pct": 14.4
     }
   ]
 }

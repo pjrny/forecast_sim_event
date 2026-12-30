@@ -9,13 +9,15 @@ const root = path.resolve(__dirname, "..");
 const sim = loadSim(root);
 const C = require(path.join(root, "js/calibration_v2.js"));
 const snapDir = path.join(root, "data/snapshots");
-const snapshots = fs.readdirSync(snapDir).filter((f) => f.endsWith(".json") && !f.startsWith("example-")).sort()
+const snapshots = fs.readdirSync(snapDir)
+  .filter((f) => f.endsWith(".json") && !f.startsWith("example-"))
+  .sort()
   .map((f) => JSON.parse(fs.readFileSync(path.join(snapDir, f), "utf8")));
 
-const N0 = 7888, D0 = 3, S0 = 3;
+const N0 = 7888, D0 = 3, S0 = 3, N_REF = C.N_REF_LARGE;
 const deptList = ["talent", "production", "site", "staff", "marketing", "ticketing", "misc", "pre_production"];
 const useDaysMap = { production: true, site: true, staff: true };
-const dStagesMap = { talent: 0.15, production: 0.20, site: 0, staff: 0, marketing: 0, ticketing: 0, misc: 0, pre_production: 0, annual_ops: 0 };
+const dStagesMap = { talent: 0.15, production: 0.20, site: 0, staff: 0, marketing: 0, ticketing: 0, misc: 0, pre_production: 0 };
 
 function mean(arr) { return arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : NaN; }
 function median(arr) {
@@ -28,8 +30,17 @@ function p90p10Ratio(b) {
   if (!(b.p10 > 0) || !(b.p90 > 0)) return NaN;
   return b.p90 / b.p10;
 }
+/** 95% Wilson score binomial confidence interval (in %). */
+function wilsonCI(k, n, z = 1.959964) {
+  if (!(n > 0)) return [NaN, NaN];
+  const p = k / n;
+  const denom = 1 + (z * z) / n;
+  const center = (p + (z * z) / (2 * n)) / denom;
+  const half = (z * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n))) / denom;
+  return [Number((Math.max(0, center - half) * 100).toFixed(1)), Number((Math.min(1, center + half) * 100).toFixed(1))];
+}
 
-// Extract clean row objects for LOO fitting against preset-at-N0 bases (matches shipped engine)
+// Prepare rows from all 17 Grade D Muse snapshots
 const rows = snapshots.map((s) => {
   const cfg = configure(s, sim);
   const mStg = (s.notes || "").match(/(\d+)\s*stages?/i);
@@ -38,63 +49,85 @@ const rows = snapshots.map((s) => {
   const baseAtN0 = sim.E.compute(sim.model, { preset: cfg.opts.preset || null, N: N0 }).departments;
   const wiz = cfg.opts.wizard || {};
   const campMult = (wiz.camping === true || wiz.camping === "on" || wiz.camping === "yes") ? 1.1 : 1.0;
-  const wizMult = { site: campMult, annual_ops: campMult };
   return {
     s, cfg, N: cfg.N, days: cfg.config.show_days || 2, stages,
-    et: presetEt, baseAtN0, wizMult,
+    et: presetEt, baseAtN0, wizMult: { site: campMult, annual_ops: campMult },
     seg: `${s.event_type} × ${sizeBand(cfg.N)}`,
   };
 });
 
-function fitParams(train) {
-  const out = {};
-  const types = ["city", "multiday_camping", "remote_city"];
-  const lambda = 3;
-  for (const dept of deptList) {
-    const pts = train.filter((r) => r.s.budget && r.s.budget.departments && r.s.budget.departments[dept] > 0);
-    const dStg = dStagesMap[dept] || 0;
-    const xN = pts.map((r) => Math.log(r.N / N0));
-    const xD = pts.map((r) => Math.log(r.days / D0));
-    const y = pts.map((r) => {
-      const wm = r.wizMult[dept] || 1.0;
-      const b0 = r.baseAtN0[dept] * wm;
-      return Math.log(r.s.budget.departments[dept] / b0) - dStg * Math.log(r.stages / S0);
+// 1. Free OLS vs Anchored slope diagnostic (3rd brain point 3)
+function slopeComparison() {
+  const out = [];
+  for (const d of [...deptList, "total_expenses"]) {
+    const pts = rows.filter((r) => d === "total_expenses" ? (r.s.budget && r.s.budget.total_expenses > 0) : (r.s.budget && r.s.budget.departments && r.s.budget.departments[d] > 0));
+    const xs = pts.map((r) => Math.log(r.N / N0));
+    const ys = pts.map((r) => {
+      const act = d === "total_expenses" ? r.s.budget.total_expenses : r.s.budget.departments[d];
+      const b0 = d === "total_expenses" ? 1210666.5716 : r.baseAtN0[d] * (r.wizMult[d] || 1);
+      return Math.log(act / b0);
     });
-    let bPool = 1.0, cDays = 0.0;
-    const sNN = xN.reduce((a, x) => a + x * x, 0);
-    if (!useDaysMap[dept]) {
-      bPool = xN.reduce((a, x, i) => a + x * y[i], 0) / sNN;
-    } else {
-      const sDD = xD.reduce((a, x) => a + x * x, 0);
-      const sND = xN.reduce((a, x, i) => a + x * xD[i], 0);
-      const sNy = xN.reduce((a, x, i) => a + x * y[i], 0);
-      const sDy = xD.reduce((a, x, i) => a + x * y[i], 0);
-      const det = sNN * sDD - sND * sND;
-      if (Math.abs(det) > 1e-9) {
-        cDays = Math.max(0, Math.min(0.6, (sNN * sDy - sND * sNy) / det));
-        bPool = xN.reduce((a, x, i) => a + x * (y[i] - cDays * xD[i]), 0) / sNN;
-      }
-    }
-    const bByType = {};
-    for (const t of types) {
-      const idxs = pts.map((r, i) => (r.et === t ? i : -1)).filter((i) => i >= 0);
-      if (!idxs.length) { bByType[t] = bPool; continue; }
-      const num = idxs.reduce((a, i) => a + xN[i] * (y[i] - cDays * xD[i]), 0);
-      const den = idxs.reduce((a, i) => a + xN[i] * xN[i], 0);
-      const bRaw = num / den;
-      bByType[t] = (idxs.length * bRaw + lambda * bPool) / (idxs.length + lambda);
-    }
-    bByType.homegrown = bPool;
-    out[dept] = { bPool, bByType, cDays, dStages: dStg };
+    const bAnchored = xs.reduce((s, x, i) => s + x * ys[i], 0) / xs.reduce((s, x) => s + x * x, 0);
+    const mx = mean(xs), my = mean(ys);
+    const bFree = xs.reduce((s, x, i) => s + (x - mx) * (ys[i] - my), 0) / xs.reduce((s, x) => s + (x - mx) ** 2, 0);
+    const aFree = my - bFree * mx;
+    out.push({
+      line: d,
+      n: pts.length,
+      anchored_slope_thru_7888: Number(bAnchored.toFixed(3)),
+      free_ols_slope: Number(bFree.toFixed(3)),
+      free_intercept_mult_at_7888: Number(Math.exp(aFree).toFixed(2)),
+    });
   }
-  out.annual_ops = C.PARAMS.annual_ops;
   return out;
 }
 
-// Run BOTH baseline and shipped-engine calibrationV2 (with LOO-fitted params passed into the real engine)
+// 2. Unanchored template fit for LOO cross-validation (matches LARGE_TEMPLATE_PARAMS structure)
+function fitLargeTemplate(train) {
+  const out = {};
+  const types = ["city", "multiday_camping", "remote_city"];
+  const lambda = 3;
+  for (const d of deptList) {
+    const pts = train.filter((r) => r.s.budget && r.s.budget.departments && r.s.budget.departments[d] > 0);
+    const dS = dStagesMap[d] || 0;
+    const xN = pts.map((r) => Math.log(r.N / N_REF));
+    const xD = pts.map((r) => Math.log(r.days / D0));
+    const y = pts.map((r) => Math.log(r.s.budget.departments[d] / (r.wizMult[d] || 1)) - dS * Math.log(r.stages / S0));
+    const mxN = mean(xN), mxD = mean(xD), my = mean(y);
+    let b = 1.0, c = 0.0;
+    const sNN = xN.reduce((s, x) => s + (x - mxN) ** 2, 0);
+    if (!useDaysMap[d]) {
+      const sNy = xN.reduce((s, x, i) => s + (x - mxN) * (y[i] - my), 0);
+      b = Math.max(0.4, Math.min(1.3, sNy / sNN));
+    } else {
+      const sDD = xD.reduce((s, x) => s + (x - mxD) ** 2, 0);
+      const sND = xN.reduce((s, x, i) => s + (x - mxN) * (xD[i] - mxD), 0);
+      const sNy = xN.reduce((s, x, i) => s + (x - mxN) * (y[i] - my), 0);
+      const sDy = xD.reduce((s, x, i) => s + (x - mxD) * (y[i] - my), 0);
+      const det = sNN * sDD - sND * sND;
+      if (Math.abs(det) > 1e-9) {
+        c = Math.max(0, Math.min(0.6, (sNN * sDy - sND * sNy) / det));
+        b = Math.max(0.4, Math.min(1.3, (sNy - c * sND) / sNN));
+      }
+    }
+    const aPool = mean(y.map((yi, i) => yi - b * xN[i] - c * xD[i]));
+    const baseByType = {};
+    for (const t of types) {
+      const idxs = pts.map((r, i) => (r.et === t ? i : -1)).filter((i) => i >= 0);
+      if (!idxs.length) { baseByType[t] = Math.exp(aPool); continue; }
+      const aRaw = mean(idxs.map((i) => y[i] - b * xN[i] - c * xD[i]));
+      baseByType[t] = Math.exp((idxs.length * aRaw + lambda * aPool) / (idxs.length + lambda));
+    }
+    out[d] = { basePool: Math.exp(aPool), baseByType, bWithin: b, cDays: c, dStages: dS };
+  }
+  out.annual_ops = C.LARGE_TEMPLATE_PARAMS.annual_ops;
+  return out;
+}
+
+// 3. Run shipped engine (baseline + LOO Calibration v2) on all 17 snapshots
 const perSnap = rows.map((r, idx) => {
   const train = rows.filter((_, j) => j !== idx);
-  const looParams = fitParams(train);
+  const looParams = fitLargeTemplate(train);
   const runBase = runScenario(sim, r.cfg.opts, { draws: 1000, seed: 42 });
   const v2Opts = Object.assign({}, r.cfg.opts, {
     calibrationV2: true,
@@ -104,8 +137,6 @@ const perSnap = rows.map((r, idx) => {
     calibrationV2Params: looParams,
   });
   const runV2 = runScenario(sim, v2Opts, { draws: 1000, seed: 42 });
-
-  // Talent MC bands directly from shipped MC draws
   const baseMc = sim.MC.run(sim.model, r.cfg.opts, { draws: 1000, seed: 42 });
   const v2Mc = sim.MC.run(sim.model, v2Opts, { draws: 1000, seed: 42 });
   const baseTalBand = band(baseMc.drawsDetail.map((d) => runBase.det.departments.talent * d.shocks.talentMult));
@@ -113,7 +144,7 @@ const perSnap = rows.map((r, idx) => {
   return { r, runBase, runV2, baseTalBand, v2TalBand };
 });
 
-// True CQR signed conformity scores: E_i = max((rawP10_i - y_i)/scale_i, (y_i - rawP90_i)/scale_i)
+// 4. Signed log-CQR conformity scores: E_i = max(ln(P10_i / y_i), ln(y_i / P90_i))
 const scoreLists = { total_expenses: [], talent: [], revenue: [], ticket_revenue: [] };
 for (const p of perSnap) {
   const b = p.r.s.budget || {}, rev = p.r.s.revenue || {};
@@ -123,7 +154,6 @@ for (const p of perSnap) {
   if (b.departments && b.departments.talent > 0) {
     scoreLists.talent.push({ id: p.r.s.id, score: C.cqrLogScore(p.v2TalBand, b.departments.talent) });
   }
-  const v2Gross = p.runV2.det.K22 + (p.runV2.det.ancTotal || 0) + (p.runV2.det.sponsors_booths_income || 0);
   if (rev.gross > 0) {
     scoreLists.revenue.push({ id: p.r.s.id, score: C.cqrLogScore(p.runV2.bands.revenue, rev.gross) });
   }
@@ -133,38 +163,33 @@ for (const p of perSnap) {
   }
 }
 
-function looCqrQ(metric, excludeId, alpha = 0.20) {
-  const arr = scoreLists[metric].filter((x) => x.id !== excludeId).map((x) => x.score);
-  // Clamp at >= 0 so we never shrink raw MC bands below their intrinsic stochastic spread
-  return Math.max(0, C.conformalQuantile(arr, alpha));
-}
-function fullCqrQ(metric, alpha = 0.20) {
-  return Math.max(0, C.conformalQuantile(scoreLists[metric].map((x) => x.score), alpha));
-}
-
 const baseAllApes = [], v2AllApes = [];
 const baseByField = {}, v2ByField = {};
 const baseBySeg = {}, v2BySeg = {};
-const covByMetric = {};
-const widthByMetric = {};
+const covByMetric = {}, widthByMetric = {};
+const perFestivalCov = [];
 function addErr(map, k, v) { if (!map[k]) map[k] = []; map[k].push(v); }
 function trackBand(metric, actual, rawBaseBand, rawV2Band, cqrBand) {
   if (!covByMetric[metric]) covByMetric[metric] = { baseIn: 0, rawIn: 0, cqrIn: 0, n: 0 };
   if (!widthByMetric[metric]) widthByMetric[metric] = { rawRatios: [], cqrRatios: [] };
   const c = covByMetric[metric];
   c.n++;
-  if (actual >= rawBaseBand.p10 && actual <= rawBaseBand.p90) c.baseIn++;
-  if (actual >= rawV2Band.p10 && actual <= rawV2Band.p90) c.rawIn++;
-  if (actual >= cqrBand.p10 && actual <= cqrBand.p90) c.cqrIn++;
-  const rr = p90p10Ratio(rawV2Band);
-  const cr = p90p10Ratio(cqrBand);
+  const bIn = actual >= rawBaseBand.p10 && actual <= rawBaseBand.p90;
+  const rIn = actual >= rawV2Band.p10 && actual <= rawV2Band.p90;
+  const qIn = actual >= cqrBand.p10 && actual <= cqrBand.p90;
+  if (bIn) c.baseIn++;
+  if (rIn) c.rawIn++;
+  if (qIn) c.cqrIn++;
+  const rr = p90p10Ratio(rawV2Band), cr = p90p10Ratio(cqrBand);
   if (Number.isFinite(rr)) widthByMetric[metric].rawRatios.push(rr);
   if (Number.isFinite(cr)) widthByMetric[metric].cqrRatios.push(cr);
+  return { bIn, rIn, qIn };
 }
 
 for (const p of perSnap) {
   const s = p.r.s, b = s.budget || {}, rev = s.revenue || {};
   const seg = p.r.seg;
+  let festN = 0, festCqrIn = 0, festRawIn = 0;
 
   for (const d of deptList) {
     const act = b.departments && b.departments[d];
@@ -175,9 +200,10 @@ for (const p of perSnap) {
     addErr(baseByField, "dept:" + d, apeB); addErr(v2ByField, "dept:" + d, apeV);
     addErr(baseBySeg, seg, apeB); addErr(v2BySeg, seg, apeV);
     if (d === "talent") {
-      const q = looCqrQ("talent", s.id);
-      const cqrBand = C.conformalizeBand(p.v2TalBand, p.runV2.det.departments.talent, "talent", q);
-      trackBand("talent", act, p.baseTalBand, p.v2TalBand, cqrBand);
+      const trScores = scoreLists.talent.filter((x) => x.id !== s.id).map((x) => x.score);
+      const cqrBand = C.conformalizeBand(p.v2TalBand, p.runV2.det.departments.talent, "talent", trScores, 0.20);
+      const hit = trackBand("talent", act, p.baseTalBand, p.v2TalBand, cqrBand);
+      festN++; if (hit.qIn) festCqrIn++; if (hit.rIn) festRawIn++;
     }
   }
   if (b.total_expenses > 0) {
@@ -187,9 +213,10 @@ for (const p of perSnap) {
     baseAllApes.push(apeB); v2AllApes.push(apeV);
     addErr(baseByField, "total_expenses", apeB); addErr(v2ByField, "total_expenses", apeV);
     addErr(baseBySeg, seg, apeB); addErr(v2BySeg, seg, apeV);
-    const q = looCqrQ("total_expenses", s.id);
-    const cqrBand = C.conformalizeBand(p.runV2.bands.expenses, p.runV2.det.total_opex, "total_expenses", q);
-    trackBand("total_expenses", act, p.runBase.bands.expenses, p.runV2.bands.expenses, cqrBand);
+    const trScores = scoreLists.total_expenses.filter((x) => x.id !== s.id).map((x) => x.score);
+    const cqrBand = C.conformalizeBand(p.runV2.bands.expenses, p.runV2.det.total_opex, "total_expenses", trScores, 0.20);
+    const hit = trackBand("total_expenses", act, p.runBase.bands.expenses, p.runV2.bands.expenses, cqrBand);
+    festN++; if (hit.qIn) festCqrIn++; if (hit.rIn) festRawIn++;
   }
   const baseGross = p.runBase.det.K22 + (p.runBase.det.ancTotal || 0) + (p.runBase.det.sponsors_booths_income || 0);
   const v2Gross = p.runV2.det.K22 + (p.runV2.det.ancTotal || 0) + (p.runV2.det.sponsors_booths_income || 0);
@@ -200,9 +227,10 @@ for (const p of perSnap) {
     baseAllApes.push(apeB); v2AllApes.push(apeV);
     addErr(baseByField, "revenue:gross", apeB); addErr(v2ByField, "revenue:gross", apeV);
     addErr(baseBySeg, seg, apeB); addErr(v2BySeg, seg, apeV);
-    const q = looCqrQ("revenue", s.id);
-    const cqrBand = C.conformalizeBand(p.runV2.bands.revenue, v2Gross, "revenue", q);
-    trackBand("revenue", act, p.runBase.bands.revenue, p.runV2.bands.revenue, cqrBand);
+    const trScores = scoreLists.revenue.filter((x) => x.id !== s.id).map((x) => x.score);
+    const cqrBand = C.conformalizeBand(p.runV2.bands.revenue, v2Gross, "revenue", trScores, 0.20);
+    const hit = trackBand("revenue", act, p.runBase.bands.revenue, p.runV2.bands.revenue, cqrBand);
+    festN++; if (hit.qIn) festCqrIn++; if (hit.rIn) festRawIn++;
   }
   const actTkt = rev.by_stream && rev.by_stream.tickets;
   if (actTkt > 0) {
@@ -211,20 +239,33 @@ for (const p of perSnap) {
     baseAllApes.push(apeB); v2AllApes.push(apeV);
     addErr(baseByField, "revenue:tickets", apeB); addErr(v2ByField, "revenue:tickets", apeV);
     addErr(baseBySeg, seg, apeB); addErr(v2BySeg, seg, apeV);
-    const q = looCqrQ("ticket_revenue", s.id);
-    const cqrBand = C.conformalizeBand(p.runV2.bands.ticket_revenue, p.runV2.det.K22, "ticket_revenue", q);
-    trackBand("ticket_revenue", actTkt, p.runBase.bands.ticket_revenue, p.runV2.bands.ticket_revenue, cqrBand);
+    const trScores = scoreLists.ticket_revenue.filter((x) => x.id !== s.id).map((x) => x.score);
+    const cqrBand = C.conformalizeBand(p.runV2.bands.ticket_revenue, p.runV2.det.K22, "ticket_revenue", trScores, 0.20);
+    const hit = trackBand("ticket_revenue", actTkt, p.runBase.bands.ticket_revenue, p.runV2.bands.ticket_revenue, cqrBand);
+    festN++; if (hit.qIn) festCqrIn++; if (hit.rIn) festRawIn++;
   }
+  perFestivalCov.push({
+    id: s.id,
+    template: p.runV2.det.calibrationV2Meta.selected_template,
+    fields: festN,
+    raw_hits: festRawIn,
+    cqr_hits: festCqrIn,
+    fully_covered: festCqrIn === festN,
+  });
 }
 
 let totBaseIn = 0, totRawIn = 0, totCqrIn = 0, totN = 0;
 const allRawRatios = [], allCqrRatios = [];
 const coverageSummary = {};
+const computedScoreArrays = {};
 for (const m of Object.keys(covByMetric)) {
   const c = covByMetric[m], w = widthByMetric[m];
   totBaseIn += c.baseIn; totRawIn += c.rawIn; totCqrIn += c.cqrIn; totN += c.n;
   allRawRatios.push(...w.rawRatios);
   allCqrRatios.push(...w.cqrRatios);
+  const sortedScores = scoreLists[m].map((x) => Number(x.score.toFixed(4))).sort((a, b) => a - b);
+  computedScoreArrays[m] = sortedScores;
+  const qFull = Math.max(0, C.conformalQuantile(sortedScores, 0.20));
   coverageSummary[m] = {
     n: c.n,
     main_hits: `${c.baseIn}/${c.n}`,
@@ -233,27 +274,37 @@ for (const m of Object.keys(covByMetric)) {
     v2_raw_pct: Number(((c.rawIn / c.n) * 100).toFixed(1)),
     v2_cqr_hits: `${c.cqrIn}/${c.n}`,
     v2_cqr_pct: Number(((c.cqrIn / c.n) * 100).toFixed(1)),
+    v2_cqr_wilson_95_ci: wilsonCI(c.cqrIn, c.n),
     raw_median_p90_p10: Number(median(w.rawRatios).toFixed(2)),
     cqr_median_p90_p10: Number(median(w.cqrRatios).toFixed(2)),
-    full_sample_q_log: Number(fullCqrQ(m).toFixed(3)),
+    full_sample_q_log: Number(qFull.toFixed(4)),
+    full_sample_mult: Number(Math.exp(qFull).toFixed(2)),
   };
 }
+const festFullCount = perFestivalCov.filter((x) => x.fully_covered).length;
 
-// Opt-in grid sanity check: 4 event types x N = 1k, 5k, 15k, 40k
+// 5. Opt-in 5-size grid: N = 1k, 5k, 15k, 40k, 100k x 4 festival types
 const gridTypes = ["multiday_camping", "city", "homegrown", "remote_city"];
-const gridNs = [1000, 5000, 15000, 40000];
+const gridNs = [1000, 5000, 15000, 40000, 100000];
 const grid = [];
 for (const et of gridTypes) {
   const res = sim.P.resolve({ event_type: et, lineup_status: "zero" }, sim.model);
   for (const N of gridNs) {
-    const stages = N >= 40000 ? 4 : N >= 15000 ? 3 : N >= 5000 ? 2 : 1;
+    const stages = N >= 50000 ? 5 : N >= 40000 ? 4 : N >= 15000 ? 3 : N >= 5000 ? 2 : 1;
     const baseOpts = Object.assign({}, res.options, { preset: res.patch, N, show_days: 3, stages, event_type: et });
     const v2Opts = Object.assign({}, baseOpts, { calibrationV2: true });
     const rBase = runScenario(sim, baseOpts, { draws: 500, seed: 42 });
     const rV2 = runScenario(sim, v2Opts, { draws: 500, seed: 42 });
+    const meta = rV2.det.calibrationV2Meta;
     grid.push({
       event_type: et,
       N,
+      selected_template: meta.selected_template,
+      status: meta.status,
+      confidence: meta.confidence,
+      out_of_range: meta.out_of_range,
+      n_clamped: meta.n_clamped,
+      warnings: meta.warnings,
       base_opex: Math.round(rBase.det.total_opex),
       v2_opex: Math.round(rV2.det.total_opex),
       base_net_p50: Math.round(rBase.mc.P50),
@@ -265,8 +316,10 @@ for (const et of gridTypes) {
 }
 
 const out = {
+  note: "Agreement with Grade D Muse festival estimates (n=17 reconstructed P&Ls, N=20k-76k, not audited books). Experimental opt-in Calibration v2 Template Bank.",
   snapshots_scored: rows.length,
   fields_scored: baseAllApes.length,
+  clustering_note: "67 banded fields are clustered within n=17 festivals (3-4 correlated fields per festival); per-festival full-coverage CI reflects independent festival count.",
   overall: {
     main_mape: Number(mean(baseAllApes).toFixed(1)),
     v2_loo_mape: Number(mean(v2AllApes).toFixed(1)),
@@ -278,10 +331,17 @@ const out = {
     v2_raw_p10_p90_hits: `${totRawIn}/${totN}`,
     v2_cqr_loo_coverage_pct: Number(((totCqrIn / totN) * 100).toFixed(1)),
     v2_cqr_loo_hits: `${totCqrIn}/${totN}`,
+    v2_cqr_overall_wilson_95_ci: wilsonCI(totCqrIn, totN),
+    per_festival_fully_covered_hits: `${festFullCount}/${perFestivalCov.length}`,
+    per_festival_fully_covered_pct: Number(((festFullCount / perFestivalCov.length) * 100).toFixed(1)),
+    per_festival_fully_covered_wilson_95_ci: wilsonCI(festFullCount, perFestivalCov.length),
     raw_median_p90_p10: Number(median(allRawRatios).toFixed(2)),
     cqr_median_p90_p10: Number(median(allCqrRatios).toFixed(2)),
   },
+  free_vs_anchored_slopes: slopeComparison(),
   coverage_by_metric: coverageSummary,
+  per_festival_coverage: perFestivalCov,
+  computed_cqr_scores: computedScoreArrays,
   by_field: Object.keys(baseByField).map((f) => ({
     field: f,
     n: baseByField[f].length,
@@ -299,4 +359,6 @@ const out = {
   grid,
 };
 
+// Regenerate data/benchmarks/calibration_v2_eval.json
+fs.writeFileSync(path.join(root, "data/benchmarks/calibration_v2_eval.json"), JSON.stringify(out, null, 2) + "\n", "utf8");
 console.log(JSON.stringify(out, null, 2));

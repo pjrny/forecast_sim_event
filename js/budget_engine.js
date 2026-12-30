@@ -305,15 +305,15 @@
       // are never double-scaled by the Calibration v2 N power law.
       const rev0 = ticketRevenueK22({
         N: N0,
-        ticket: d.ticket,
-        camp_fee: d.camp_fee,
-        p_camp: d.p_camp,
-        service_fee_rate: d.service_fee_rate,
-        camper_processing: d.camper_processing,
-        noncamper_processing: d.noncamper_processing,
+        ticket,
+        camp_fee,
+        p_camp,
+        service_fee_rate,
+        camper_processing,
+        noncamper_processing,
       });
       const { K2: K2_0 } = computeBreakEvenK2(model, N0);
-      const ctx0 = { revenue: rev0.R, k2: K2_0, ccFeeRate: d.cc_fee_rate, N0 };
+      const ctx0 = { revenue: rev0.R, k2: K2_0, ccFeeRate, N0 };
       const baseAtN0 = {
         site: sumDept(depts.site, N0, ctx0),
         production: sumDept(depts.production, N0, ctx0),
@@ -338,6 +338,12 @@
           event_type: options.event_type || (options.preset && options.preset.event_type),
           hasPreset: !isEmptyPatch(presetPatch),
           rawAtN,
+          paid_tickets: options.paid_tickets != null ? options.paid_tickets : (options.attendance_basis && options.attendance_basis.paid_tickets),
+          comps: options.comps != null ? options.comps : (options.attendance_basis && options.attendance_basis.comps),
+          unique_attendees: options.unique_attendees != null ? options.unique_attendees : (options.attendance_basis && options.attendance_basis.unique_attendees),
+          peak_occupancy: options.peak_occupancy != null ? options.peak_occupancy : (options.attendance_basis && options.attendance_basis.peak_occupancy),
+          capacity_blocks: options.capacity_blocks || null,
+          template_id: options.calibrationV2TemplateId || null,
           paramsOverride: options.calibrationV2Params || null,
         }
       );
@@ -664,6 +670,7 @@
       marketingHardCap: Number.isFinite(marketingHardCap) ? marketingHardCap : null,
       marketingNote,
       warnings,
+      calibrationV2Meta,
       cells: {
         C17: site,
         C48: talent,
