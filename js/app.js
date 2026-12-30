@@ -987,6 +987,51 @@
     };
   }
 
+  // Shared by deterministic recalculation and Monte Carlo. Default (off) leaves options unchanged.
+  function applyCalibrationV2(options, form) {
+    if (!form.calibrationV2) return options;
+    options.calibrationV2 = true;
+    const C = typeof CalibrationV2 !== "undefined" ? CalibrationV2 : null;
+    const val = function (sel) { const el = $(sel); return el && el.value != null ? String(el.value).trim() : ""; };
+    const optional = function (sel, min) {
+      const raw = val(sel);
+      if (raw === "") return undefined;
+      const n = Number(raw);
+      return Number.isFinite(n) && n >= min ? n : undefined;
+    };
+
+    const presetId = form.baselineMode ? "multiday_camping" : (form.preset && form.preset.event_type) || "multiday_camping";
+    const override = val("#calibrationV2Type");
+    let type = override || presetId;
+    if (!override && !form.baselineMode && presetId === "multiday_camping" && C) {
+      // Free-text profile only selects draft non-festival types; its default "Camping"
+      // subtype must not override the Multi-day camping preset.
+      const profileTypes = [form.profile.type, form.profile.subtype].map(function (t) { return C.mapPresetType(t); });
+      for (const t of profileTypes) {
+        if (t === "conference" || t === "film" || t === "food_wine" || t === "road_race") { type = t; break; }
+      }
+    }
+    options.event_type = C ? C.normalizeEventType(type) : type;
+
+    const days = optional("#showDays", 1);
+    const dateDays = eventShowDays();
+    const rfidDays = form.rfid ? optional("#rfidShowDays", 1) : undefined;
+    options.show_days = days != null ? days : dateDays != null ? dateDays : rfidDays != null ? rfidDays : 3;
+    const stages = optional("#calibrationV2Stages", 1);
+    options.stages = stages != null ? stages : 3;
+    const hours = optional("#calibrationV2Hours", 0.1);
+    if (hours != null) options.hours_per_day = hours;
+
+    // Forward only entered breakdown fields so Monte Carlo draws vary attendance otherwise.
+    options.attendance_basis = {
+      paid_tickets: optional("#calibrationV2Paid", 0),
+      comps: optional("#calibrationV2Comps", 0),
+      unique_attendees: optional("#calibrationV2Unique", 1),
+      peak_occupancy: optional("#peakOccupancy", 1),
+    };
+    return options;
+  }
+
   function recalculate() {
     if (typeof renderPresetHint === "function") renderPresetHint();
     if (!model) return;
@@ -1020,7 +1065,7 @@
     options.ticketBuild = form.options.ticketBuild;
     options.limit_registrations = form.options.limit_registrations;
     options.tiers = form.options.tiers;
-    options.calibrationV2 = !!form.options.calibrationV2;
+    applyCalibrationV2(options, form);
     const r = BudgetEngine.compute(model, options);
     const calStatusEl = $("#calibrationV2Status");
     if (calStatusEl) {
@@ -1392,6 +1437,7 @@
     options.state = form.profile.state;
     options.city = form.profile.city;
     options.start_date = form.profile.start_date;
+    applyCalibrationV2(options, form);
     const preset = $("#mcPreset").value;
     $("#mcStatus").textContent = "Running 5,000 draws…";
     // Yield to UI
@@ -1644,6 +1690,13 @@
       if (el && el.type === "number") el.addEventListener("input", recalculate);
     });
     // ===== END Safety / Weather listeners =====
+
+    ["calibrationV2Enabled", "calibrationV2Type", "calibrationV2Stages", "calibrationV2Hours", "calibrationV2Paid", "calibrationV2Comps", "calibrationV2Unique"].forEach(function (id) {
+      const el = $("#" + id);
+      if (!el) return;
+      el.addEventListener("change", recalculate);
+      if (el.type === "number") el.addEventListener("input", recalculate);
+    });
 
     $("#btnRecalc").addEventListener("click", recalculate);
     $("#btnReconcile").addEventListener("click", runReconcile);

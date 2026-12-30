@@ -108,7 +108,6 @@
     // --- homegrown ---
     { id: "homegrown__lt_5k", event_type: "homegrown", size_band: "<5k", n_min: 1, n_max: 4999, calibrated_min: 250, calibrated_max: 5000, n_ref: 7888, mode: "anchor_preset", status: "draft", confidence: "low", n_snapshots: 0, evidence_grade: "NO_DATA_FOUND", data_source: "Homegrown preset + illustrative low-end floors (n=0 snapshots; pricing uncalibrated)" },
     { id: "homegrown__5k_15k", event_type: "homegrown", size_band: "5k-15k", n_min: 5000, n_max: 15000, calibrated_min: 5000, calibrated_max: 15000, n_ref: 7888, mode: "anchor_preset", status: "draft", confidence: "low", n_snapshots: 0, evidence_grade: "Preset", data_source: "Homegrown preset anchored at N=7,888 (n=0 snapshots; pricing uncalibrated)" },
-    { id: "homegrown__15k_plus", event_type: "homegrown", size_band: "15k+", n_min: 15001, n_max: Infinity, calibrated_min: 5000, calibrated_max: 15000, n_ref: 7888, mode: "anchor_preset", status: "draft", confidence: "low", n_snapshots: 0, evidence_grade: "NO_DATA_FOUND", data_source: "Out of homegrown scope (>15k); clamped to 15k preset scale" },
 
     // --- Non-festival draft templates (wired from data/benchmarks/presets_v2/*.v2.draft.json) ---
     { id: "conference__draft", event_type: "conference", size_band: "all", n_min: 1, n_max: Infinity, calibrated_min: 250, calibrated_max: 5000, n_ref: 7888, mode: "draft_non_festival", status: "draft", confidence: "low", n_snapshots: 0, evidence_grade: "NO_DATA_FOUND", data_source: "presets_v2/conference.v2.draft.json (NO_DATA_FOUND single-event P&Ls; org 990 context only)" },
@@ -137,17 +136,31 @@
     return Number.isFinite(n) ? n : fb;
   }
 
+
+  // UI preset ids (presets_model.json) and accepted aliases -> template-bank types.
+  const PRESET_TYPE_MAP = {
+    multiday_camping: "multiday_camping",
+    multi_day: "multiday_camping",
+    multiday: "multiday_camping",
+    city: "city",
+    homegrown: "homegrown",
+    remote_city: "remote_city",
+    camping: "remote_city",
+    conference: "conference",
+    film: "film",
+    food_wine: "food_wine",
+    food_and_wine: "food_wine",
+    road_race: "road_race",
+  };
+
+  function mapPresetType(et) {
+    if (!et) return null;
+    const key = String(et).toLowerCase().trim().replace(/[&\/\s-]+/g, "_");
+    return Object.prototype.hasOwnProperty.call(PRESET_TYPE_MAP, key) ? PRESET_TYPE_MAP[key] : null;
+  }
+
   function normalizeEventType(et) {
-    if (!et) return "multiday_camping";
-    const s = String(et).toLowerCase().trim();
-    if (s === "city") return "city";
-    if (s === "homegrown") return "homegrown";
-    if (s === "remote_city" || s === "camping") return "remote_city";
-    if (s === "conference") return "conference";
-    if (s === "film") return "film";
-    if (s === "food_wine" || s === "food-wine") return "food_wine";
-    if (s === "road_race" || s === "road-race") return "road_race";
-    return "multiday_camping";
+    return mapPresetType(et) || "multiday_camping";
   }
 
   /** NFPA 101 Life Safety Code: 1 crowd manager min for >50; +1 per 250 above 250 (Grade A). */
@@ -247,7 +260,22 @@
     const eventType = normalizeEventType(ctx.event_type);
     const locked = ctx.template_id ? TEMPLATE_BANK.find((t) => t.id === ctx.template_id) : null;
     const candidates = TEMPLATE_BANK.filter((t) => t.event_type === eventType);
-    const tpl = locked || candidates.find((t) => N >= t.n_min && N <= t.n_max) || candidates[candidates.length - 1] || TEMPLATE_BANK[1];
+    // No homegrown data exists above 15,000. Fall back to city, the commercial type with the most
+    // snapshots, rather than extrapolating the homegrown preset or freezing its 15,000-person cost.
+    const pool = eventType === "homegrown" && N > 15000
+      ? TEMPLATE_BANK.filter((t) => t.event_type === "city")
+      : candidates;
+    let tpl = locked || pool.find((t) => N >= t.n_min && N <= t.n_max) || pool[pool.length - 1] || TEMPLATE_BANK[1];
+    const fallback = eventType === "homegrown" && tpl.event_type === "city";
+    if (fallback) {
+      tpl = Object.assign({}, tpl, {
+        status: "draft",
+        confidence: "low",
+        n_snapshots: 0,
+        evidence_grade: "NO_DATA_FOUND",
+        data_source: "Homegrown >15,000: no homegrown data; fallback to " + tpl.id + " (" + tpl.data_source + ")",
+      });
+    }
 
     const warnings = [];
     let outOfRange = false;
@@ -263,10 +291,6 @@
         nClamped = CALIBRATED_RANGE_LARGE.max;
         warnings.push("Attendance " + N + " exceeds calibrated Grade D maximum (" + CALIBRATED_RANGE_LARGE.max + "); within-template scaling clamped at " + nClamped + " — add capacity_blocks or written vendor quotes for >76k scale.");
       }
-    } else if (tpl.id === "homegrown__15k_plus") {
-      outOfRange = true;
-      nClamped = 15000;
-      warnings.push("Attendance " + N + " exceeds homegrown template range (<=15,000); clamped to 15,000 preset scale.");
     } else if (tpl.mode === "draft_non_festival") {
       if (N < tpl.calibrated_min || N > tpl.calibrated_max) {
         outOfRange = true;
@@ -277,12 +301,35 @@
       warnings.push("Draft <5k template (n=0 empirical snapshots below 20k); low-end fixed shares are illustrative floors.");
     }
 
-    if (tpl.status === "draft" && tpl.size_band !== "<5k") {
+    if (fallback) {
+      outOfRange = true;
+      warnings.unshift("Attendance " + N + " exceeds the homegrown template range (<=15,000); falling back to " + tpl.id + " with low confidence.");
+    } else if (tpl.size_band === "<5k") {
+      outOfRange = true;
+      warnings[warnings.length - 1] = "Attendance " + N + " is below the 5,000 attendance range of the preset template. " + warnings[warnings.length - 1];
+    }
+
+    // Days and stages adjust costs within the selected type x size template.
+    if (tpl.mode === "empirical_grade_d") {
+      const dd = ctx.show_days != null ? Number(ctx.show_days) : ANCHOR.D0;
+      const ss = ctx.stages != null ? Number(ctx.stages) : ANCHOR.S0;
+      if (dd < 1 || dd > 5 || ss < 2 || ss > 7) {
+        outOfRange = true;
+        warnings.push("Days (" + dd + ") or stages (" + ss + ") are outside the observed Grade D range (1-5 days, 2-7 stages).");
+      }
+    }
+
+    if (tpl.status === "draft" && tpl.size_band !== "<5k" && !fallback) {
       warnings.push("Draft template (" + tpl.id + ", confidence=" + tpl.confidence + ", n=" + tpl.n_snapshots + " snapshots): " + tpl.data_source + ".");
+    }
+
+    for (let i = 0; i < warnings.length; i++) {
+      if (warnings[i].indexOf("Attendance ") === 0 || warnings[i].indexOf("Days (") === 0) warnings[i] = "out_of_range: " + warnings[i];
     }
 
     return {
       template: tpl,
+      fallback: fallback,
       event_type: eventType,
       size_band: tpl.size_band,
       n_requested: N,
@@ -315,7 +362,7 @@
     const uniqueAttendees = Math.max(1, num(ctx.unique_attendees, paidTickets + comps));
     const peakOccupancy = Math.max(1, num(ctx.peak_occupancy, uniqueAttendees));
 
-    const sel = selectTemplate({ N: uniqueAttendees, event_type: ctx.event_type, template_id: ctx.template_id || null });
+    const sel = selectTemplate({ N: uniqueAttendees, event_type: ctx.event_type, template_id: ctx.template_id || null, show_days: days, stages: stages });
     const tpl = sel.template;
     const isCamping = sel.event_type === "multiday_camping" || sel.event_type === "remote_city";
     const san = sanitationFloor(peakOccupancy, days, hoursPerDay, isCamping);
@@ -328,6 +375,9 @@
       version: "calibration_v2_template_bank",
       experimental: true,
       selected_template: tpl.id,
+      fallback: sel.fallback,
+      show_days: days,
+      stages: stages,
       event_type: sel.event_type,
       size_band: tpl.size_band,
       status: tpl.status,
@@ -380,7 +430,8 @@
           out.annual_ops = b0 * (sel.n_clamped / N0);
           continue;
         }
-        const base = p.baseByType && p.baseByType[sel.event_type] != null ? p.baseByType[sel.event_type] : p.basePool;
+        const calcType = sel.fallback ? tpl.event_type : sel.event_type;
+        const base = p.baseByType && p.baseByType[calcType] != null ? p.baseByType[calcType] : p.basePool;
         let scaled = base * Math.pow(nScale, p.bWithin) * Math.pow(dRatio, p.cDays || 0) * Math.pow(sRatio, p.dStages || 0);
         if (deptId === "ticketing") {
           // 50/50 blend with dynamic revenue-based fee floor (3% CC + $2.50/head) inside commercial templates
@@ -405,6 +456,52 @@
           nMult = nRatio;
         }
         out[deptId] = baseVal * nMult;
+      }
+    }
+
+    // A clamp above the upper bound must never cost less than the top in-range value.
+    let upper = null;
+    if (tpl.mode === "empirical_grade_d") upper = CALIBRATED_RANGE_LARGE.max;
+    else if (tpl.mode === "draft_non_festival") upper = tpl.calibrated_max;
+    if (upper != null && uniqueAttendees > upper && !ctx._atUpperBound) {
+      const top = scaleDepartments(baseDeptsAtN0, Object.assign({}, ctx, {
+        N: upper,
+        paid_tickets: Math.min(paidTickets, upper),
+        comps: 0,
+        unique_attendees: upper,
+        peak_occupancy: upper,
+        revenue: revenue * (upper / uniqueAttendees),
+        capacity_blocks: null,
+        template_id: tpl.id,
+        _atUpperBound: true,
+      }));
+      for (const deptId of Object.keys(out)) {
+        if (out[deptId] < top.departments[deptId]) out[deptId] = top.departments[deptId];
+      }
+    }
+
+    // Moving into a larger commercial template must not reduce total department costs
+    // below the cost at the top of the preceding preset template (15,000).
+    if (tpl.mode === "empirical_grade_d" && !ctx._atUpperBound && !ctx._skipTransitionFloor) {
+      const prevId = sel.event_type + "__5k_15k";
+      const prev = TEMPLATE_BANK.find((t) => t.id === prevId);
+      if (prev) {
+        const topPrev = scaleDepartments(baseDeptsAtN0, Object.assign({}, ctx, {
+          N: 15000,
+          paid_tickets: 15000,
+          comps: 0,
+          unique_attendees: 15000,
+          peak_occupancy: 15000,
+          revenue: revenue * (15000 / uniqueAttendees),
+          capacity_blocks: null,
+          template_id: prevId,
+          _skipTransitionFloor: true,
+        })).departments;
+        const sum = (d) => Object.keys(BASE_DEPTS).reduce((acc, k) => acc + num(d[k], 0), 0);
+        const currentSum = sum(out), prevSum = sum(topPrev);
+        if (currentSum > 0 && currentSum < prevSum) {
+          for (const deptId of Object.keys(out)) out[deptId] *= prevSum / currentSum;
+        }
       }
     }
 
@@ -505,6 +602,8 @@
     LARGE_TEMPLATE_PARAMS,
     TEMPLATE_BANK,
     CQR_CALIBRATION_SCORES,
+    PRESET_TYPE_MAP,
+    mapPresetType,
     normalizeEventType,
     selectTemplate,
     nfpaCrowdManagers,

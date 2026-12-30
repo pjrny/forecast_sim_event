@@ -78,4 +78,123 @@ const mcV2 = MC.run(sim.model, { N: 50000, show_days: 3, event_type: "city", tic
 assert(mcV2.conformal && mcV2.conformal.bands.total_expenses.conformal_mode === "log_cqr" && mcV2.conformal.bands.net.conformal_mode === "uncalibrated_residual",
   "Calibration v2 MC exposes log_cqr positive bands and honestly labeled uncalibrated_residual net band");
 
+
+// UI path: drive js/app.js itself. Only UI controls are set here; no explicit event_type is passed.
+{
+  const { loadUi, presetUiState } = require("./lib/calibration_ui");
+  const fs = require("fs");
+  const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  const calPos = html.indexOf('src="js/calibration_v2.js"');
+  assert(calPos >= 0 && calPos < html.indexOf('src="js/budget_engine.js"'), "index.html loads calibration_v2.js before budget_engine.js");
+
+  const ui = loadUi(sim);
+  const aliases = {
+    multiday_camping: "multiday_camping",
+    city: "city",
+    homegrown: "homegrown",
+    remote_city: "remote_city",
+  };
+  for (const preset of Object.keys(sim.presetsModel.event_types)) {
+    assert(Object.prototype.hasOwnProperty.call(aliases, preset), "UI test covers preset " + preset);
+    const maps = [[1000, "lt_5k"], [5000, "5k_15k"], [15000, "5k_15k"], [40000, "15k_50k"], [100000, "50k_plus"]];
+    let prev = null;
+    for (const [N, band] of maps) {
+      const q = ui.run(presetUiState(sim, preset, N), { draws: 50 });
+      const fallback = preset === "homegrown" && N > 15000;
+      const expected = (fallback ? "city" : aliases[preset]) + "__" + band;
+      const m = q.det.calibrationV2Meta;
+      assert(m && m.selected_template === expected,
+        "UI preset " + preset + " N=" + N + " selects " + expected + " (got " + (m && m.selected_template) + ")");
+      assert(q.mcOptions && q.mcOptions.calibrationV2 === true && q.mcOptions.event_type === q.options.event_type && q.mc.conformal,
+        "UI Monte Carlo uses the same Calibration v2 inputs for " + preset + " N=" + N);
+      if (fallback) {
+        assert(m.out_of_range && m.confidence === "low" && m.warnings.some((w) => w.startsWith("out_of_range:") && w.includes("falling back")),
+          "UI homegrown fallback at " + N + " is low confidence and warns out_of_range");
+      }
+      if (N === 100000) {
+        assert(m.out_of_range && m.warnings.some((w) => w.startsWith("out_of_range:")), "UI " + preset + " N=100000 warns out_of_range");
+      }
+      if (prev != null) assert(q.det.total_opex + 0.01 >= prev, "UI " + preset + " expenses do not decrease at N=" + N);
+      prev = q.det.total_opex;
+    }
+    const off = ui.run(Object.assign(presetUiState(sim, preset, 40000), { calibrationV2Enabled: false }), { draws: 20 });
+    assert(!off.det.calibrationV2Meta && off.options.event_type === undefined && off.mcOptions.calibrationV2 !== true,
+      "UI toggle off leaves default path for " + preset);
+    const onAgain = ui.run(Object.assign(presetUiState(sim, preset, 7888)), false);
+    const offAnchor = loadUi(sim).run(Object.assign(presetUiState(sim, preset, 7888), { calibrationV2Enabled: false }), false);
+    assert(Math.abs(onAgain.det.total_opex - offAnchor.det.total_opex) < 0.01 && Math.abs(onAgain.det.K47 - offAnchor.det.K47) < 0.01,
+      "UI preset " + preset + " preserves N=7888 anchor through the UI wizard");
+  }
+
+  const aliasUi = loadUi(sim);
+  for (const [alias, expected] of [["camping", "remote_city"], ["multi-day", "multiday_camping"], ["city", "city"]]) {
+    const q = aliasUi.run(presetUiState(sim, alias, 40000), false);
+    assert(q.det.calibrationV2Meta.selected_template === expected + "__15k_50k", "UI alias " + alias + " maps to " + expected);
+  }
+  for (const t of ["conference", "film", "food_wine", "road_race"]) {
+    const q = loadUi(sim).run(Object.assign(presetUiState(sim, "multiday_camping", 5000), { calibrationV2Type: t }), false);
+    assert(q.det.calibrationV2Meta.selected_template === t + "__draft", "UI template selector chooses draft " + t);
+    const inferred = loadUi(sim).run(Object.assign(presetUiState(sim, "multiday_camping", 5000), { festType: t }), false);
+    assert(inferred.det.calibrationV2Meta.selected_template === t + "__draft", "UI profile type chooses draft " + t);
+  }
+
+  const custom = loadUi(sim);
+  const c1 = custom.run(presetUiState(sim, "city", 40000), false);
+  const c2 = custom.run({
+    showDays: 4, calibrationV2Stages: 5, calibrationV2Hours: 8,
+    calibrationV2Paid: 38000, calibrationV2Comps: 1000, calibrationV2Unique: 39000, peakOccupancy: 30000,
+  }, { draws: 50 });
+  const cm = c2.det.calibrationV2Meta;
+  assert(cm.show_days === 4 && cm.stages === 5 && c2.options.hours_per_day === 8 && c2.det.total_opex > c1.det.total_opex,
+    "UI passes show days, stages and hours per day");
+  assert(cm.attendance_basis.paid_tickets === 38000 && cm.attendance_basis.comps === 1000 &&
+    cm.attendance_basis.unique_attendees === 39000 && cm.attendance_basis.peak_occupancy === 30000,
+    "UI passes paid tickets, comps, unique attendees and peak occupancy");
+  const dateUi = loadUi(sim).run(Object.assign(presetUiState(sim, "city", 40000), { showDays: "", startDate: "2027-06-01", endDate: "2027-06-02" }), false);
+  assert(dateUi.det.calibrationV2Meta.show_days === 2, "UI derives show days from event dates when Show days is blank");
+
+  // Preset patch alone (without an explicit type) must also identify the preset.
+  for (const preset of ["city", "homegrown", "remote_city"]) {
+    const res = P.resolve({ event_type: preset, lineup_status: "zero" }, sim.model);
+    const d = E.compute(sim.model, { preset: res.patch, N: 10000, calibrationV2: true });
+    assert(d.calibrationV2Meta.selected_template === preset + "__5k_15k", "Engine infers template type from " + preset + " preset patch");
+  }
+
+  // Every type: expenses must be non-decreasing from 1,000 to 100,000, including template boundaries.
+  const ns = new Set();
+  for (let n = 1000; n <= 100000; n += 1000) ns.add(n);
+  for (const b of [5000, 7888, 10000, 15000, 15001, 20000, 25000, 50000, 52000, 65000, 76000, 100000]) {
+    ns.add(b - 1); ns.add(b); ns.add(b + 1);
+  }
+  const scan = [...ns].filter((n) => n >= 1000 && n <= 100000).sort((a, b) => a - b);
+  for (const type of ["multiday_camping", "city", "homegrown", "remote_city", "conference", "film", "food_wine", "road_race"]) {
+    for (const [days, stages] of [[3, 3], [1, 2], [5, 7]]) {
+      const res = P.resolve({ event_type: type, lineup_status: "zero" }, sim.model);
+      let prev = null;
+      let bad = null;
+      for (const N of scan) {
+        const d = E.compute(sim.model, Object.assign({}, res.options, {
+          preset: res.patch, N, show_days: days, stages, event_type: type, calibrationV2: true,
+        }));
+        if (prev && d.total_opex < prev.total_opex - 0.01) { bad = { before: prev, after: d }; break; }
+        prev = d;
+      }
+      if (bad) console.error(type, days, stages, bad.before.N, bad.before.total_opex, "->", bad.after.N, bad.after.total_opex);
+      assert(!bad, "Monotonic expenses 1k-100k for " + type + " (" + days + " days, " + stages + " stages)");
+    }
+  }
+
+  // Above the upper bound, costs equal or exceed the cost at the top in-range value.
+  for (const [type, top] of [["multiday_camping", 76000], ["city", 76000], ["homegrown", 76000], ["remote_city", 76000],
+    ["conference", 5000], ["film", 15000], ["food_wine", 10000], ["road_race", 25000]]) {
+    const res = P.resolve({ event_type: type, lineup_status: "zero" }, sim.model);
+    const baseOpts = Object.assign({}, res.options, { preset: res.patch, show_days: 3, stages: 3, event_type: type, calibrationV2: true });
+    const atTop = E.compute(sim.model, Object.assign({}, baseOpts, { N: top }));
+    const above = E.compute(sim.model, Object.assign({}, baseOpts, { N: 100000 }));
+    assert(above.total_opex + 0.01 >= atTop.total_opex && above.calibrationV2Meta.out_of_range &&
+      above.calibrationV2Meta.warnings.some((w) => w.startsWith("out_of_range:")),
+      type + " above its range is never cheaper than N=" + top + " and warns out_of_range");
+  }
+}
+
 console.log("ALL CALIBRATION V2 CHECKS PASSED");

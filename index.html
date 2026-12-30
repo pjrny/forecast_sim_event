@@ -178,6 +178,29 @@
         <details class="addon-acc" id="calibrationV2Card">
           <summary>Calibration v2 (Experimental) <span class="cell-ref">opt-in</span></summary>
           <label class="row"><input type="checkbox" id="calibrationV2Enabled" /> Enable Template Bank scaling &amp; Log-CQR bands</label>
+          <label>Template type
+            <select id="calibrationV2Type">
+              <option value="" selected>Use Event model</option>
+              <option value="multiday_camping">Multi-day camping</option>
+              <option value="city">City event</option>
+              <option value="homegrown">Homegrown</option>
+              <option value="remote_city">Build-a-city (remote camping)</option>
+              <option value="conference">Conference (draft)</option>
+              <option value="film">Film (draft)</option>
+              <option value="food_wine">Food &amp; wine (draft)</option>
+              <option value="road_race">Road race (draft)</option>
+            </select>
+          </label>
+          <p class="footer-note" style="text-align:left;padding:0.25rem 0;margin:0">
+            Uses Show days, Peak occupancy and Attendance above. If paid tickets and comps are entered, their sum is used as unique attendees unless unique attendees is set. Revenue still uses Attendance N.
+          </p>
+          <div class="grid-2">
+            <label>Stages <input type="number" id="calibrationV2Stages" min="1" step="1" placeholder="3" /></label>
+            <label>Hours per day <input type="number" id="calibrationV2Hours" min="0.1" step="0.5" placeholder="10" /></label>
+            <label>Paid tickets <input type="number" id="calibrationV2Paid" min="0" step="1" placeholder="defaults to N" /></label>
+            <label>Comps <input type="number" id="calibrationV2Comps" min="0" step="1" placeholder="0" /></label>
+            <label>Unique attendees <input type="number" id="calibrationV2Unique" min="1" step="1" placeholder="paid + comps" /></label>
+          </div>
           <p class="footer-note" id="calibrationV2Status" style="text-align:left;padding:0.25rem 0;margin:0">
             Off by default (Master Budget workbook unchanged). Experimental: calibrated on 17 Grade D festival estimates (20k–76k); drafts marked low-confidence.
           </p>

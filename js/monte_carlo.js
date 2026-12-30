@@ -94,6 +94,23 @@
    * shocks: attendance triangular, avg ticket, talent lognormal, production,
    * sponsor beta, camp mix, on-site spend.
    */
+  // Scale user-entered attendance breakdowns with each Calibration v2 Monte Carlo draw.
+  function scaleCalibrationAttendance(o, baseN, drawN) {
+    const ratio = baseN > 0 ? drawN / baseN : 1;
+    const out = {};
+    const ab = o.attendance_basis;
+    if (ab) {
+      out.attendance_basis = Object.assign({}, ab);
+      for (const k of ["paid_tickets", "comps", "unique_attendees", "peak_occupancy"]) {
+        if (ab[k] != null) out.attendance_basis[k] = ab[k] * ratio;
+      }
+    }
+    for (const k of ["paid_tickets", "comps", "unique_attendees", "peak_occupancy"]) {
+      if (o[k] != null) out[k] = o[k] * ratio;
+    }
+    return out;
+  }
+
   function run(model, baseOptions, opts) {
     opts = opts || {};
     const draws = opts.draws || 5000;
@@ -175,6 +192,7 @@
       const r = engine.compute(model, {
         ...baseOptions,
         ...(baseOptions && baseOptions.calibrationV2 === true && base.calibrationV2Meta ? { calibrationV2TemplateId: base.calibrationV2Meta.selected_template } : {}),
+        ...(baseOptions && baseOptions.calibrationV2 === true ? scaleCalibrationAttendance(baseOptions, base.N, N) : {}),
         N,
         ticket,
         p_camp: campMix,

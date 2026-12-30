@@ -161,6 +161,9 @@
       !Object.keys(patch.line_rate).length && !Object.keys(patch.line_per_head).length &&
       !patch.adders.length && !Object.keys(patch.ancillary_mult).length && patch.talent_amount == null;
 
+    // Non-enumerable so default serialization and default calculations stay unchanged.
+    Object.defineProperty(patch, "event_type", { value: etId, enumerable: false, configurable: true });
+
     return {
       event_type: etId,
       lineup_status: lsId,

@@ -315,6 +315,29 @@ for (const et of gridTypes) {
   }
 }
 
+// UI-path grid: the same js/app.js readForm()/recalculate()/runMonteCarlo() path as the browser.
+const { loadUi, presetUiState } = require("./lib/calibration_ui");
+const uiGrid = [];
+for (const preset of gridTypes) {
+  const ui = loadUi(sim);
+  for (const N of gridNs) {
+    const q = ui.run(presetUiState(sim, preset, N), { draws: 500, seed: 42 });
+    const meta = q.det.calibrationV2Meta;
+    uiGrid.push({
+      preset,
+      N,
+      selected_template: meta.selected_template,
+      status: meta.status,
+      confidence: meta.confidence,
+      out_of_range: meta.out_of_range,
+      warnings: meta.warnings,
+      v2_opex: Math.round(q.det.total_opex),
+      v2_net_p50: Math.round(q.mc.P50),
+      v2_pProfit_pct: Number((q.mc.pProfit * 100).toFixed(1)),
+    });
+  }
+}
+
 const out = {
   note: "Agreement with Grade D Muse festival estimates (n=17 reconstructed P&Ls, N=20k-76k, not audited books). Experimental opt-in Calibration v2 Template Bank.",
   snapshots_scored: rows.length,
@@ -357,6 +380,7 @@ const out = {
     delta_pp: Number((mean(v2BySeg[seg]) - mean(baseBySeg[seg])).toFixed(1)),
   })),
   grid,
+  ui_grid: uiGrid,
 };
 
 // Regenerate data/benchmarks/calibration_v2_eval.json
