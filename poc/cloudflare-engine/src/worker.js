@@ -43,6 +43,13 @@ const ENUMS = {
   event_types: Object.keys(presetsModel.event_types || {}),
   lineup_statuses: Object.keys(presetsModel.lineup_statuses || {}),
   mc_presets: ["conservative", "base", "aggressive"],
+  addon_ids: {
+    depts: budgetModel.departments.map((x) => x.id),
+    lines: budgetModel.departments.flatMap((x) => x.lines.map((l) => l.id)),
+    ancillaries: (budgetModel.ancillaries || []).map((x) => x.id),
+    rfid: rfidModel.catalog.filter((x) => x.id !== "truss").map((x) => x.id),
+    weather: swModel.catalog.map((x) => x.id),
+  },
 };
 
 export const DEFINITIONS = {

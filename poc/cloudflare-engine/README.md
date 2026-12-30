@@ -15,6 +15,7 @@ drift from the browser engine. The only runtime shim is the banner `globalThis.g
 | `src/lib/http.js` | JSON responses, 64 KB body limit (header + bytes read), canonical JSON, SHA-256 |
 | `src/lib/auth.js` | Bearer auth, constant-time compare against `SIM_TOKENS_JSON`, scopes |
 | `src/lib/validate.js` | strict schema validation (unknown fields, types, NaN/Infinity, ranges, draws 1..20000) |
+| `src/lib/addons.js` | strict per-field validation for every add-on and modifier block |
 | `schema/simulations_db.sql` | D1 `simulations_db` design (run_id / input_sha256 / engine_version, sim_domain) — not created |
 | `.dev.vars.example` | token map template with placeholders; copy to `.dev.vars` (gitignored) for local tests |
 
@@ -40,6 +41,11 @@ drift from the browser engine. The only runtime shim is the banner `globalThis.g
 | `POST /v1/festival/reconcile` | `festival:read` | Master Budget check at N=7888 (`BudgetEngine.reconcileAtN0`); body empty or `{}` |
 | `POST /v1/festival/simulate` | `festival:write` | `{options?, preset?: {event_type, lineup_status?}, mc?: {draws?: 1..20000, seed?, preset?} \| false}` → deterministic P&L, MC net P10/P50/P90, P(profit), bands (revenue, expenses, net, ticket_revenue, **break_even_per_head**) + `definitions`, `run_id`, `input_sha256`, `engine_version`, Master Budget check |
 | `/v1/polecon/*` | `polecon:read` / `polecon:write` | reserved → 501 |
+
+Token holders: only **Festival Forecaster Builder** and **Political-Economic Simulator** (see
+[docs/CLOUDFLARE_ENGINE.md](../../docs/CLOUDFLARE_ENGINE.md), section 2.7).
+
+After `node build.mjs`, run `node scripts/verify_cloudflare_validation.js` from the repository root to test add-on validation.
 
 Errors: 401 missing/invalid token · 403 missing scope · 400 `invalid_json` / `validation_failed` (with field list) ·
 413 body > 65,536 bytes (Content-Length or bytes read) · 404 / 405 · 500 `{"error":"internal_error"}` only.

@@ -3,11 +3,11 @@
  * - unknown fields are rejected at every declared level
  * - numbers must be finite (JSON like 1e999 parses to Infinity and is rejected); integers where declared
  * - ranges are enforced; violations -> 400 {error:"validation_failed", details:[...]}
- * Add-on blocks (rfid, safetyWeather, sponsorsBooths, ticketBuild, wizard, ancillaryOverrides, preset patch) are
- * passed to the unchanged engine; here they are checked generically (plain JSON, finite numbers, depth/size caps).
- * Phase 1 replaces the generic check with one JSON Schema per add-on (js/schema_lite.js or @cfworker/json-schema).
+ * Add-on blocks (rfid, safetyWeather, sponsorsBooths, ticketBuild, wizard, ancillaryOverrides, preset patch) have
+ * strict per-field schemas in ./addons.js, in addition to plain-JSON depth/size caps.
  */
 import { HttpError } from "./http.js";
+import { checkAddon } from "./addons.js";
 
 export const MAX_DRAWS = 20000;
 export const DEFAULT_DRAWS = 2000;
@@ -111,9 +111,22 @@ export function validateSimulate(body, enums) {
         const p = "$.options." + k;
         if (spec.kind === "number") checkNumber(v, spec, p, errs);
         else if (spec.kind === "boolean") { if (typeof v !== "boolean") errs.push(p + ": expected boolean"); }
-        else if (spec.kind === "free") { if (!isObj(v)) errs.push(p + ": expected object"); else checkFree(v, p, errs); }
+        else if (spec.kind === "free") {
+          if (!isObj(v) && !(k === "ticketBuild" && Array.isArray(v))) errs.push(p + ": expected object");
+          else {
+            const before = errs.length;
+            checkFree(v, p, errs);
+            if (errs.length === before) checkAddon(k, v, p, errs, enums);
+          }
+        }
         options[k] = v;
       }
+    }
+  }
+
+  for (const [a, b] of [["safetyWeather", "safety_weather"], ["sponsorsBooths", "sponsors_booths"]]) {
+    if (Object.prototype.hasOwnProperty.call(options, a) && Object.prototype.hasOwnProperty.call(options, b)) {
+      errs.push("$.options." + b + ": cannot be combined with $.options." + a);
     }
   }
 

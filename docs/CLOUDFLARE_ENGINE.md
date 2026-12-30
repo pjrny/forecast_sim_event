@@ -157,10 +157,15 @@ Phase 1 ships only `/health`, `/reconcile` and `/simulate` (all three exist in t
 | Anything unexpected | caught by one wrapper, logged server-side only | `500 {"error":"internal_error"}` — no message, no stack |
 
 Validation is zero-dependency (`src/lib/validate.js`): every declared option has a type and range (e.g. `N`
-integer 1..1,000,000, rates 0..1, `marketingPct` 0..100). Engine add-on blocks (`rfid`, `safetyWeather`,
-`sponsorsBooths`, `ticketBuild`, `wizard`, `ancillaryOverrides`, `preset` patch) are checked generically in the PoC
-(plain JSON objects, finite numbers, depth ≤ 6, ≤ 200 keys, strings ≤ 200 chars, forbidden `__proto__`); phase 1
-replaces that with one JSON Schema per add-on (`js/schema_lite.js` or `@cfworker/json-schema`).
+integer 1..1,000,000, rates 0..1, `marketingPct` 0..100). Engine add-on blocks (`rfid`, `safetyWeather`, `safety_weather`, `sponsorsBooths`, `sponsors_booths`,
+`ticketBuild`, `wizard`, `ancillaryOverrides`, `preset` patch) use per-field schemas (`src/lib/addons.js`) with the
+same strict validation: unknown fields, wrong types, negative or out-of-range numbers, and non-finite numbers → 400,
+even when the add-on is disabled. Values are not coerced. Supplying both aliases of one add-on is rejected.
+`cancellation_reserve_pct` is a percentage (0..100); adoption rates must be fractions (0..1). The current engine has
+no RFID adoption input, so that field is rejected as unknown (with an additional error if it is not a valid fraction).
+`ticketBuild` is an array of rows with `price` and `qty` (or `{}` for none). JSON size limits still apply
+(depth ≤ 6, ≤ 200 keys, ≤ 500 array items, strings ≤ 200 chars, forbidden `__proto__`).
+Run `node scripts/verify_cloudflare_validation.js` after building the PoC.
 
 #### 2.3.2 Run id scheme (one scheme everywhere)
 
@@ -250,17 +255,14 @@ t-digest) and merge percentiles. Keep the default 2,000 draws / fixed seeds so b
   Cloudflare Rate Limiting binding per token, Cloudflare Access service tokens in front of the Worker.
 - The public UI keeps running fully in the browser; it does not need the private API.
 
-**Proposed token holders (decision for Oscar; Oscar creates the secrets himself):**
+**Token holders (Oscar creates the secrets himself):**
 
 | Bot | Scopes | Why |
 |---|---|---|
-| Nightly routine (Festival Forecaster Builder) | `festival:read`, `festival:write` | runs nightly eval/benchmark/simulate and writes the Run log |
-| PR benchmark check | `festival:read`, `festival:write` | runs the 48-cell grid for PRs (creates runs) |
-| Muse/Meta intake (snapshot importer) | `festival:write` | posts validated snapshots / decisions snapshots only |
-| 3rd brain (reviewer) | `festival:read` | reads runs and suggestions for review; cannot create runs |
-| Event | none at first | UI stays in the browser; add `festival:read` via service binding only if needed |
-| HR bot, other bots | none | no need |
+| Festival Forecaster Builder | `festival:read`, `festival:write` | runs nightly eval/benchmark/simulate and writes the Run log |
 | Political-Economic Simulator | `polecon:*` later | only when that domain is built |
+
+No other bot or service holds a key.
 
 ## 3. Agent contract
 
@@ -455,7 +457,7 @@ tags; nightly cadence; no OpenRouter.
 Still open:
 
 1. 3rd brain re-review of revision 2 (go / no-go for phase 1).
-2. Which bots get tokens — proposal in 2.7; Oscar creates the secrets.
+2. Token holders — only Festival Forecaster Builder and Political-Economic Simulator (2.7); Oscar creates the secrets.
 3. Approval to create `simulations_db` and deploy phase 1 to a staging name (not done in this PR).
 4. The benchmark replication loop (per-festival decisions snapshots and a standard Muse/Meta intake Excel template
    with a GitHub drop folder) is planned as a separate PR that feeds `/v1/festival/snapshot` and the nightly batch.
