@@ -1,0 +1,72 @@
+{
+  "schema": "snapshot.v1",
+  "id": "point-break-2024",
+  "event": {
+    "name": "Point Break Festival",
+    "year": 2024,
+    "edition": "inaugural edition, June 1-2, 2024 at the beach at 5th Street, Virginia Beach Oceanfront, VA; curated by Silverback Music, produced by IMGoing; two stages, no camping",
+    "city": "Virginia Beach",
+    "state": "VA",
+    "country": "US"
+  },
+  "source": {
+    "name": "Muse AI daily festival-history run: Point Break Festival 2024 (inputs.json, budget.json, monte_carlo.json, cost_lens.json, cost_lens.md, report.md, method_run.json, method_run.md, log.md)",
+    "url": "",
+    "muse_report_date": "2026-12-30",
+    "muse_report_folder": "2026-12-30_point_break_2024",
+    "retrieved": "2026-12-30"
+  },
+  "event_type": "city",
+  "attendance": {
+    "value": 15000,
+    "basis": "estimated",
+    "confidence": "low"
+  },
+  "show_days": 2,
+  "camping": false,
+  "talent_tier": "major-headliner",
+  "headliners": [
+    {
+      "name": "Sublime",
+      "tier": "major-headliner"
+    },
+    {
+      "name": "Rebelution",
+      "tier": "major-headliner"
+    }
+  ],
+  "ticket_prices": {
+    "ga": 185,
+    "day_pass": 99,
+    "blended_effective": 190,
+    "currency": "USD"
+  },
+  "budget": {
+    "confidence": "low",
+    "departments": {
+      "talent": 1750000,
+      "production": 700000,
+      "site": 420000,
+      "marketing": 240000,
+      "staff": 300000,
+      "ticketing": 110000,
+      "pre_production": 150000,
+      "misc": 130000
+    },
+    "total_expenses": 4080000,
+    "notes": "Base budget at 15,000 unique, ALL ESTIMATED (Muse mode values; Triangular: talent $1,300,000/$1,750,000/$2,400,000, production $500,000/$700,000/$950,000, site $300,000/$420,000/$600,000, marketing $160,000/$240,000/$360,000, staff $200,000/$300,000/$420,000, safety_medical_security $190,000/$280,000/$420,000, ticketing $70,000/$110,000/$160,000, preproduction $100,000/$150,000/$230,000, misc $80,000/$130,000/$210,000). Talent split out from Production; not double counted. Safety/medical/security $280,000 included in total_expenses ($4,080,000) but not mapped to a snapshot department (no safety department in schema); preproduction mapped to pre_production. Report: Grade D exploratory, do NOT tune defaults."
+  },
+  "revenue": {
+    "confidence": "low",
+    "gross": 3750000,
+    "by_stream": {
+      "tickets": 2850000,
+      "ancillary": 900000
+    }
+  },
+  "completeness": {
+    "level": "partial",
+    "note": "Muse completeness: Identity 97%, P&L weighted HARD 20%, Grade D exploratory only. 8,000 tickets sold by Apr 25, 2024 (city Oceanfront Enhancement Committee minutes); anticipated daily attendance over 10,000/day and 15,000/day was anticipated, not actual. Unique attendance is estimated. Revenue and budget are the Muse base case (15,000 unique EST x $190 blended EST + $60/unique ancillary EST; base net -$330,000). No actual P&L is published, so no outcome block is scored."
+  },
+  "notes": "Inaugural edition held June 1-2, 2024 at the beach at 5th Street, Virginia Beach Oceanfront, VA; curated by Silverback Music, produced by IMGoing. 2-day non-camping city beach festival (mapped to event_type 'city', show_days=2, camping=false); two stages in the sand, more than 20 bands. Lineup also included Wiz Khalifa, Stephen Marley and Steel Pulse. Unique attendance Triangular(11,500 / 15,000 / 17,500) ESTIMATED, assumed 1.7 days per unique; mode 15,000 used as N. Ticket tiers HARD: single-day $99, weekend $185. VIP existed and Tier 2 VIP sold out, but the 2024 VIP face price was not found; VIP omitted. Talent tier major-headliner inferred from the lineup, consistent with prior snapshots; no published talent fees. Scenario ranges ESTIMATED: Sublime $450k-$750k, Wiz Khalifa $300k-$500k, Rebelution $200k-$350k, Stephen Marley $125k-$225k, Steel Pulse $75k-$125k, remaining 18 acts combined $300k-$550k. Blended ticket Tri($165 / $190 / $215) ESTIMATED; ancillary per unique Tri($35 / $60 / $85) ESTIMATED (kept as unscored stream 'ancillary'). Base: revenue $3,750,000, cost $4,080,000, net -$330,000, break-even ticket $212.00, break-even unique 16,320. Sponsorship and city in-kind services are outside the model; a modeled loss is not a claim about final promoter P&L. Muse Monte Carlo (20,000 draws, seed 20240601, independent Triangular flagged): net mean -$576,488, SD $455,587, P10 -$1,169,483, P50 -$571,452, P90 $9,517, P(profit) 10.3%. Sensitivity: attendance +0.670, talent -0.482, blended ticket +0.324, ancillary +0.320, production -0.199, site -0.139. Safety and weather: Norfolk NWS Jun 1 high 80F, Jun 2 high 85F, 0.00 in precipitation both days; no hold, evacuation, arrests or medical count published in sources found. No chairs or umbrellas, shade tents, re-entry until 6pm. Primary lens: event safety; safety scenario about 130 posts/day at $45/hr loaded, medical scenario 13-38 encounters. Marketing: announced Mar 5, presale Mar 7, on sale Mar 8. Cancellation scenarios: A before on-sale sunk $420,000; B after on-sale before show sunk $1,650,000 plus full refund face $2,850,000; C mid-show sunk $3,400,000 plus 25% refund $712,500 or 50% refund $1,425,000. Method run W407 depth-2: attendance_unique <= 14,500, left talent <= 1,800,000, right talent <= 1,800,000, R2 fidelity 0.4586 (depth-1 0.2970); split-half OOS R2 0.4536 and 0.4632; bootstrap root attendance 36/50, talent 14/50; exact structure 36%. RFID not stated. Patronjourney.com/event checked 2026-12-30: site search returned no results, not listed. Report: Grade D exploratory, do NOT tune simulator defaults."
+}
