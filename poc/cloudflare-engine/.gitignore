@@ -1,0 +1,9 @@
+src/*.js
+!src/worker.js
+src/*.json
+dist/
+.wrangler/
+node_modules/
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
