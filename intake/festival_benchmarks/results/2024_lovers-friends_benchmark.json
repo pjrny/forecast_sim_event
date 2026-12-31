@@ -1,0 +1,898 @@
+{
+  "file": "2024_lovers-friends_benchmark.xlsx",
+  "id": "lovers-friends-2024",
+  "template_version": "benchmark.v1",
+  "sim_commit": "8de7ec5",
+  "draws": 2000,
+  "seed": 42,
+  "counts": {
+    "decisions": {
+      "sourced": 24,
+      "assumed": 3,
+      "unknown": 2,
+      "filled": 28,
+      "pct_sourced": 88.9,
+      "pct_assumed": 11.1
+    },
+    "settings": {
+      "sourced": 4,
+      "assumed": 5,
+      "unknown": 0,
+      "filled": 9,
+      "pct_sourced": 44.4,
+      "pct_assumed": 55.6
+    },
+    "actuals": {
+      "sourced": 2,
+      "assumed": 12,
+      "unknown": 0,
+      "filled": 14,
+      "pct_sourced": 14.3,
+      "pct_assumed": 85.7
+    }
+  },
+  "decisions": {
+    "festival_name": {
+      "value": "Lovers & Friends Festival",
+      "status": "sourced",
+      "note": "Muse report 2026-12-14_lovers_friends_2024",
+      "label": "Festival name"
+    },
+    "slug": {
+      "value": "lovers-friends",
+      "status": "sourced",
+      "note": "matches data/snapshots/lovers-friends-2024.json",
+      "label": "File slug"
+    },
+    "year": {
+      "value": 2024,
+      "status": "sourced",
+      "note": "May 4, 2024",
+      "label": "Edition year"
+    },
+    "edition_note": {
+      "value": "3rd annual (2nd held edition); cancelled",
+      "status": "sourced",
+      "note": "Muse report",
+      "label": "Edition note"
+    },
+    "festival_type": {
+      "value": "city",
+      "status": "sourced",
+      "note": "single-day urban festival",
+      "label": "Festival type (simulator preset)"
+    },
+    "city": {
+      "value": "Las Vegas",
+      "status": "sourced",
+      "note": "Muse report",
+      "label": "City"
+    },
+    "state_region": {
+      "value": "NV",
+      "status": "sourced",
+      "note": "Muse report",
+      "label": "State / region"
+    },
+    "country": {
+      "value": "US",
+      "status": "sourced",
+      "note": "Muse report",
+      "label": "Country"
+    },
+    "venue_type": {
+      "value": "festival_grounds",
+      "status": "sourced",
+      "note": "Las Vegas Festival Grounds",
+      "label": "Venue type"
+    },
+    "site_size_acres": {
+      "value": 37.0,
+      "status": "sourced",
+      "note": "Muse report",
+      "label": "Site size (acres)"
+    },
+    "show_days": {
+      "value": 1,
+      "status": "sourced",
+      "note": "single day",
+      "label": "Show days"
+    },
+    "attendance": {
+      "value": 65000.0,
+      "status": "assumed",
+      "note": "Triangular 60k/65k/70k (ESTIMATED)",
+      "label": "Attendance (per day peak / unique)"
+    },
+    "capacity": {
+      "value": 85000.0,
+      "status": "sourced",
+      "note": "85,000 max capacity (Muse report)",
+      "label": "Capacity"
+    },
+    "sold_out": {
+      "value": "yes",
+      "status": "sourced",
+      "note": "sold out reported",
+      "label": "Sold out?"
+    },
+    "ticket_ga_price": {
+      "value": 325.0,
+      "status": "sourced",
+      "note": "HARD: GA general $325",
+      "label": "GA ticket price (multi-day pass, face, USD)"
+    },
+    "ticket_ga_early_price": {
+      "value": 235.0,
+      "status": "sourced",
+      "note": "HARD",
+      "label": "GA early / presale price"
+    },
+    "ticket_ga_plus_price": {
+      "value": 595.0,
+      "status": "sourced",
+      "note": "HARD",
+      "label": "GA+ price"
+    },
+    "ticket_vip_price": {
+      "value": 695.0,
+      "status": "sourced",
+      "note": "HARD",
+      "label": "VIP price (per person)"
+    },
+    "ticket_platinum_price": {
+      "value": null,
+      "status": null,
+      "note": null,
+      "label": "Platinum / top tier price"
+    },
+    "ticket_day_pass_price": {
+      "value": null,
+      "status": null,
+      "note": null,
+      "label": "Single-day pass price"
+    },
+    "ticket_blended_effective": {
+      "value": 355.0,
+      "status": "assumed",
+      "note": "85% GA ~$310 + 10% GA+ + 5% VIP (ESTIMATED)",
+      "label": "Blended effective ticket (all tiers)"
+    },
+    "camping": {
+      "value": "no",
+      "status": "sourced",
+      "note": "urban, no camping",
+      "label": "Camping offered?"
+    },
+    "camping_fee": {
+      "value": null,
+      "status": null,
+      "note": null,
+      "label": "Camping fee per camper (0 = included)"
+    },
+    "camping_share": {
+      "value": null,
+      "status": null,
+      "note": null,
+      "label": "Share of attendees camping"
+    },
+    "lineup_status_at_onsale": {
+      "value": null,
+      "status": "unknown",
+      "note": "not stated",
+      "label": "Lineup known at on-sale (%)"
+    },
+    "headliner_tier": {
+      "value": "major-headliner",
+      "status": "sourced",
+      "note": "headliners HARD (names in snapshot JSON)",
+      "label": "Headliner tier"
+    },
+    "headliner_count": {
+      "value": 3,
+      "status": "sourced",
+      "note": "HARD",
+      "label": "Number of headliners"
+    },
+    "act_count": {
+      "value": null,
+      "status": null,
+      "note": null,
+      "label": "Total acts"
+    },
+    "talent_budget": {
+      "value": 10500000.0,
+      "status": "assumed",
+      "note": "Muse if-held talent estimate (ESTIMATED) \u2014 not fed into Part 2",
+      "label": "Talent budget (decided / reported)"
+    },
+    "rfid": {
+      "value": "unknown",
+      "status": "unknown",
+      "note": "not stated",
+      "label": "RFID / cashless wristbands"
+    },
+    "sponsors": {
+      "value": null,
+      "status": null,
+      "note": null,
+      "label": "Sponsorship approach"
+    },
+    "fnb_model": {
+      "value": null,
+      "status": null,
+      "note": null,
+      "label": "Food & beverage model"
+    },
+    "merch_model": {
+      "value": null,
+      "status": null,
+      "note": null,
+      "label": "Merch model"
+    },
+    "parking_transport": {
+      "value": null,
+      "status": null,
+      "note": null,
+      "label": "Parking / transport"
+    },
+    "site_ops": {
+      "value": null,
+      "status": null,
+      "note": null,
+      "label": "Site & ops choices"
+    },
+    "safety_weather_plan": {
+      "value": "Cancelled evening before on high-wind warning; full refund within 30 days",
+      "status": "sourced",
+      "note": "Muse report",
+      "label": "Safety / weather plan"
+    },
+    "outcome_status": {
+      "value": "cancelled",
+      "status": "sourced",
+      "note": "cancelled May 3, 2024 (wind)",
+      "label": "What happened"
+    },
+    "source_report": {
+      "value": "Muse AI daily festival-history run: Lovers & Friends 2024",
+      "status": "sourced",
+      "note": "Drive folder 2026-12-14_lovers_friends_2024",
+      "label": "Research source"
+    },
+    "muse_report_date": {
+      "value": "2026-12-14",
+      "status": "sourced",
+      "note": null,
+      "label": "Research date"
+    }
+  },
+  "settings": {
+    "preset_type": {
+      "value": "city",
+      "status": "sourced",
+      "note": "Part 1 festival_type",
+      "label": "Simulator event type preset"
+    },
+    "lineup_status": {
+      "value": "0",
+      "status": "assumed",
+      "note": "Methodology: talent is PREDICTED by the simulator (not fed in) so the talent delta is a real test",
+      "label": "Lineup status"
+    },
+    "N": {
+      "value": 65000.0,
+      "status": "assumed",
+      "note": "Part 1 attendance (ESTIMATED)",
+      "label": "Attendance N (K1)"
+    },
+    "show_days": {
+      "value": 1,
+      "status": "sourced",
+      "note": "Part 1 show_days",
+      "label": "Show days"
+    },
+    "camping": {
+      "value": "off",
+      "status": "sourced",
+      "note": "Part 1 camping = no",
+      "label": "Camping"
+    },
+    "ticket_price": {
+      "value": 325.0,
+      "status": "sourced",
+      "note": "Part 1 GA price \u2192 K7",
+      "label": "GA ticket price (K7)"
+    },
+    "camp_fee": {
+      "value": null,
+      "status": null,
+      "note": null,
+      "label": "Camping fee (K6)"
+    },
+    "p_camp": {
+      "value": null,
+      "status": null,
+      "note": null,
+      "label": "Share camping (K8)"
+    },
+    "known_talent_fees": {
+      "value": null,
+      "status": null,
+      "note": null,
+      "label": "Known talent fees total"
+    },
+    "rfid": {
+      "value": "off",
+      "status": "assumed",
+      "note": "RFID not stated \u2192 off",
+      "label": "RFID add-on"
+    },
+    "safety_weather": {
+      "value": "off",
+      "status": "assumed",
+      "note": "add-on off",
+      "label": "Safety & weather add-on"
+    },
+    "sponsors_booths": {
+      "value": "off",
+      "status": "assumed",
+      "note": "add-on off",
+      "label": "Sponsors & booths add-on"
+    },
+    "service_fee_rate": {
+      "value": null,
+      "status": null,
+      "note": null,
+      "label": "Service fee rate"
+    }
+  },
+  "actuals": {
+    "total_revenue": {
+      "value": 26000000.0,
+      "status": "assumed",
+      "note": "IF-HELD base case: 65k x $355 + $45/head (ESTIMATED; event cancelled)",
+      "label": "Total revenue"
+    },
+    "ticket_revenue": {
+      "value": 23075000.0,
+      "status": "assumed",
+      "note": "IF-HELD (ESTIMATED)",
+      "label": "Ticket (+ camping) revenue"
+    },
+    "ancillary_revenue": {
+      "value": 2925000.0,
+      "status": "assumed",
+      "note": "IF-HELD $45/head (ESTIMATED)",
+      "label": "All non-ticket revenue"
+    },
+    "sponsorship_revenue": {
+      "value": null,
+      "status": null,
+      "note": null,
+      "label": "Sponsorship"
+    },
+    "fnb_revenue": {
+      "value": null,
+      "status": null,
+      "note": null,
+      "label": "Food & beverage (organizer net)"
+    },
+    "merch_revenue": {
+      "value": null,
+      "status": null,
+      "note": null,
+      "label": "Merch (net)"
+    },
+    "vendor_fee_revenue": {
+      "value": null,
+      "status": null,
+      "note": null,
+      "label": "Vendor fees"
+    },
+    "parking_revenue": {
+      "value": null,
+      "status": null,
+      "note": null,
+      "label": "Parking"
+    },
+    "total_expenses": {
+      "value": 21500000.0,
+      "status": "assumed",
+      "note": "IF-HELD 'cost ~$21.5M point' (ESTIMATED)",
+      "label": "Total expenses"
+    },
+    "talent_cost": {
+      "value": 10500000.0,
+      "status": "assumed",
+      "note": "IF-HELD (ESTIMATED)",
+      "label": "Talent cost"
+    },
+    "production_cost": {
+      "value": 3500000.0,
+      "status": "assumed",
+      "note": "IF-HELD ex-talent (ESTIMATED)",
+      "label": "Production (ex-talent)"
+    },
+    "site_cost": {
+      "value": 2200000.0,
+      "status": "assumed",
+      "note": "IF-HELD (ESTIMATED)",
+      "label": "Site / ops"
+    },
+    "marketing_cost": {
+      "value": 1800000.0,
+      "status": "assumed",
+      "note": "IF-HELD (ESTIMATED)",
+      "label": "Marketing"
+    },
+    "staff_cost": {
+      "value": 1200000.0,
+      "status": "assumed",
+      "note": "IF-HELD (ESTIMATED)",
+      "label": "Staff / security"
+    },
+    "ticketing_cost": {
+      "value": null,
+      "status": null,
+      "note": null,
+      "label": "Ticketing"
+    },
+    "pre_production_cost": {
+      "value": null,
+      "status": null,
+      "note": null,
+      "label": "Pre-production"
+    },
+    "misc_cost": {
+      "value": 1000000.0,
+      "status": "assumed",
+      "note": "IF-HELD 'other / pre-prod / misc / annual' bundle (ESTIMATED)",
+      "label": "Misc"
+    },
+    "annual_ops_cost": {
+      "value": null,
+      "status": null,
+      "note": null,
+      "label": "Annual ops"
+    },
+    "net_profit_loss": {
+      "value": 4500000.0,
+      "status": "assumed",
+      "note": "DERIVED: if-held gross $26.0M \u2212 cost $21.5M (Muse MC mean net $3.43M)",
+      "label": "Net profit / loss"
+    },
+    "break_even_attendance": {
+      "value": null,
+      "status": null,
+      "note": null,
+      "label": "Break-even attendance"
+    },
+    "break_even_ticket_price": {
+      "value": 302.49,
+      "status": "assumed",
+      "note": "Muse if-held MC mean break-even ticket (ESTIMATED)",
+      "label": "Break-even ticket price"
+    },
+    "break_even_per_head": {
+      "value": null,
+      "status": null,
+      "note": null,
+      "label": "Break-even cost per head"
+    },
+    "muse_grade": {
+      "value": "D",
+      "status": "sourced",
+      "note": "Muse grade D exploratory",
+      "label": "Research grade"
+    },
+    "muse_confidence": {
+      "value": "low",
+      "status": "sourced",
+      "note": null,
+      "label": "Research confidence"
+    }
+  },
+  "config": {
+    "preset_type": "city",
+    "lineup_status": "zero",
+    "N": 65000,
+    "size_band": "50k+",
+    "show_days": 1,
+    "camping": false,
+    "rfid": false,
+    "ticket": 325,
+    "camp_fee": 0,
+    "p_camp": 0,
+    "known_talent_fees": 0,
+    "safety_weather": false,
+    "sponsors_booths": false,
+    "warnings": []
+  },
+  "det": {
+    "G3": 3220994.4025,
+    "total_opex": 3220994.4025,
+    "K22": 21823750,
+    "K47": 19602925.475796144,
+    "K2": 82.01374615384616,
+    "ancTotal": 945169.8782961459,
+    "talent": 450000,
+    "departments": {
+      "site": 1157475,
+      "production": 222500,
+      "talent": 450000,
+      "production_incl_talent": 672500,
+      "marketing": 81900,
+      "pre_production": 46150,
+      "misc": 67100,
+      "misc_guest": 113250,
+      "ticketing": 656962.5,
+      "staff": 451818.5,
+      "annual_ops": 87088.4025
+    }
+  },
+  "mc": {
+    "draws": 2000,
+    "P10": 17498433.05366877,
+    "P50": 19278173.24713688,
+    "P90": 21218191.923555076,
+    "pProfit": 1
+  },
+  "bands": {
+    "revenue": {
+      "p10": 20500015.267269243,
+      "p50": 22443467.15692311,
+      "p90": 24470620.643217903
+    },
+    "expenses": {
+      "p10": 2999587.5883975998,
+      "p50": 3206512.143965723,
+      "p90": 3406351.3235122827
+    },
+    "net": {
+      "p10": 17498433.05366877,
+      "p50": 19278173.24713688,
+      "p90": 21218191.923555076
+    },
+    "ticket_revenue": {
+      "p10": 19585875.588937387,
+      "p50": 21506295.301952764,
+      "p90": 23523299.54238486
+    },
+    "break_even_per_head": {
+      "p10": 47.987438443489715,
+      "p50": 50.05295595562022,
+      "p90": 52.66502427358748
+    },
+    "talent": {
+      "p10": 339439.45074249763,
+      "p50": 450000,
+      "p90": 596571.7878609775
+    }
+  },
+  "rows": [
+    {
+      "metric_key": "total_revenue",
+      "label": "Total revenue (tickets + ancillaries + sponsors/booths)",
+      "actual": 26000000,
+      "sim_det": 22768919.878296144,
+      "sim_p10": 20500015.267269243,
+      "sim_p50": 22443467.15692311,
+      "sim_p90": 24470620.643217903,
+      "delta": -3231080.1217038557,
+      "delta_pct": -12.427231237322523,
+      "abs_pct": 12.427231237322523,
+      "in_band": false,
+      "band": "MC revenue P10\u2013P90",
+      "excluded_from_mape": null
+    },
+    {
+      "metric_key": "ticket_revenue",
+      "label": "Ticket + camping revenue (K22)",
+      "actual": 23075000,
+      "sim_det": 21823750,
+      "sim_p10": 19585875.588937387,
+      "sim_p50": 21506295.301952764,
+      "sim_p90": 23523299.54238486,
+      "delta": -1251250,
+      "delta_pct": -5.422535211267605,
+      "abs_pct": 5.422535211267605,
+      "in_band": true,
+      "band": "MC ticket_revenue P10\u2013P90",
+      "excluded_from_mape": null
+    },
+    {
+      "metric_key": "ancillary_revenue",
+      "label": "All non-ticket revenue (ancillaries + sponsors/booths)",
+      "actual": 2925000,
+      "sim_det": 945169.8782961459,
+      "sim_p10": null,
+      "sim_p50": null,
+      "sim_p90": null,
+      "delta": -1979830.121703854,
+      "delta_pct": -67.68649988731124,
+      "abs_pct": 67.68649988731124,
+      "in_band": null,
+      "band": "none",
+      "excluded_from_mape": null
+    },
+    {
+      "metric_key": "total_expenses",
+      "label": "Total expenses (G3 + add-ons)",
+      "actual": 21500000,
+      "sim_det": 3220994.4025,
+      "sim_p10": 2999587.5883975998,
+      "sim_p50": 3206512.143965723,
+      "sim_p90": 3406351.3235122827,
+      "delta": -18279005.5975,
+      "delta_pct": -85.01863068604652,
+      "abs_pct": 85.01863068604652,
+      "in_band": false,
+      "band": "MC expenses P10\u2013P90",
+      "excluded_from_mape": null
+    },
+    {
+      "metric_key": "talent_cost",
+      "label": "Talent",
+      "actual": 10500000,
+      "sim_det": 450000,
+      "sim_p10": 339439.45074249763,
+      "sim_p50": 450000,
+      "sim_p90": 596571.7878609775,
+      "delta": -10050000,
+      "delta_pct": -95.71428571428572,
+      "abs_pct": 95.71428571428572,
+      "in_band": false,
+      "band": "talent lognormal P10\u2013P90",
+      "excluded_from_mape": null
+    },
+    {
+      "metric_key": "production_cost",
+      "label": "Production (ex-talent)",
+      "actual": 3500000,
+      "sim_det": 222500,
+      "sim_p10": null,
+      "sim_p50": null,
+      "sim_p90": null,
+      "delta": -3277500,
+      "delta_pct": -93.64285714285714,
+      "abs_pct": 93.64285714285714,
+      "in_band": null,
+      "band": "none",
+      "excluded_from_mape": null
+    },
+    {
+      "metric_key": "site_cost",
+      "label": "Site / ops",
+      "actual": 2200000,
+      "sim_det": 1157475,
+      "sim_p10": null,
+      "sim_p50": null,
+      "sim_p90": null,
+      "delta": -1042525,
+      "delta_pct": -47.387499999999996,
+      "abs_pct": 47.387499999999996,
+      "in_band": null,
+      "band": "none",
+      "excluded_from_mape": null
+    },
+    {
+      "metric_key": "marketing_cost",
+      "label": "Marketing",
+      "actual": 1800000,
+      "sim_det": 81900,
+      "sim_p10": null,
+      "sim_p50": null,
+      "sim_p90": null,
+      "delta": -1718100,
+      "delta_pct": -95.45,
+      "abs_pct": 95.45,
+      "in_band": null,
+      "band": "none",
+      "excluded_from_mape": null
+    },
+    {
+      "metric_key": "staff_cost",
+      "label": "Staff / security",
+      "actual": 1200000,
+      "sim_det": 451818.5,
+      "sim_p10": null,
+      "sim_p50": null,
+      "sim_p90": null,
+      "delta": -748181.5,
+      "delta_pct": -62.34845833333333,
+      "abs_pct": 62.34845833333333,
+      "in_band": null,
+      "band": "none",
+      "excluded_from_mape": null
+    },
+    {
+      "metric_key": "misc_cost",
+      "label": "Misc",
+      "actual": 1000000,
+      "sim_det": 67100,
+      "sim_p10": null,
+      "sim_p50": null,
+      "sim_p90": null,
+      "delta": -932900,
+      "delta_pct": -93.28999999999999,
+      "abs_pct": 93.28999999999999,
+      "in_band": null,
+      "band": "none",
+      "excluded_from_mape": null
+    },
+    {
+      "metric_key": "net_profit_loss",
+      "label": "Net profit / loss (K47)",
+      "actual": 4500000,
+      "sim_det": 19602925.475796144,
+      "sim_p10": 17498433.05366877,
+      "sim_p50": 19278173.24713688,
+      "sim_p90": 21218191.923555076,
+      "delta": 15102925.475796144,
+      "delta_pct": 335.6205661288032,
+      "abs_pct": 335.6205661288032,
+      "in_band": false,
+      "band": "MC net P10\u2013P90",
+      "excluded_from_mape": null
+    },
+    {
+      "metric_key": "break_even_ticket_price",
+      "label": "Break-even ticket price (K2, Master Budget per-ticket rollup)",
+      "actual": 302.49,
+      "sim_det": 82.01374615384616,
+      "sim_p10": null,
+      "sim_p50": null,
+      "sim_p90": null,
+      "delta": -220.47625384615384,
+      "delta_pct": -72.88712150687753,
+      "abs_pct": 72.88712150687753,
+      "in_band": null,
+      "band": "none",
+      "excluded_from_mape": null
+    }
+  ],
+  "summary": {
+    "n_scored": 12,
+    "mape": 88.90797382067541,
+    "n_banded": 5,
+    "coverage": 0.2
+  },
+  "parity_with_snapshot_eval": {
+    "snapshot_file": "data/snapshots/lovers-friends-2024.json",
+    "fields": 9,
+    "max_abs_diff": 0,
+    "compared": [
+      {
+        "field": "talent_cost",
+        "snapshot_eval_det": 450000,
+        "benchmark_det": 450000,
+        "diff": 0,
+        "p10_diff": 0,
+        "p90_diff": 0
+      },
+      {
+        "field": "production_cost",
+        "snapshot_eval_det": 222500,
+        "benchmark_det": 222500,
+        "diff": 0,
+        "p10_diff": null,
+        "p90_diff": null
+      },
+      {
+        "field": "site_cost",
+        "snapshot_eval_det": 1157475,
+        "benchmark_det": 1157475,
+        "diff": 0,
+        "p10_diff": null,
+        "p90_diff": null
+      },
+      {
+        "field": "marketing_cost",
+        "snapshot_eval_det": 81900,
+        "benchmark_det": 81900,
+        "diff": 0,
+        "p10_diff": null,
+        "p90_diff": null
+      },
+      {
+        "field": "staff_cost",
+        "snapshot_eval_det": 451818.5,
+        "benchmark_det": 451818.5,
+        "diff": 0,
+        "p10_diff": null,
+        "p90_diff": null
+      },
+      {
+        "field": "misc_cost",
+        "snapshot_eval_det": 67100,
+        "benchmark_det": 67100,
+        "diff": 0,
+        "p10_diff": null,
+        "p90_diff": null
+      },
+      {
+        "field": "total_expenses",
+        "snapshot_eval_det": 3220994.4025,
+        "benchmark_det": 3220994.4025,
+        "diff": 0,
+        "p10_diff": 0,
+        "p90_diff": 0
+      },
+      {
+        "field": "total_revenue",
+        "snapshot_eval_det": 22768919.878296144,
+        "benchmark_det": 22768919.878296144,
+        "diff": 0,
+        "p10_diff": 0,
+        "p90_diff": 0
+      },
+      {
+        "field": "ticket_revenue",
+        "snapshot_eval_det": 21823750,
+        "benchmark_det": 21823750,
+        "diff": 0,
+        "p10_diff": 0,
+        "p90_diff": 0
+      }
+    ]
+  },
+  "snapshot": {
+    "schema": "snapshot.v1",
+    "id": "lovers-friends-2024",
+    "event": {
+      "name": "Lovers & Friends Festival",
+      "year": 2024,
+      "edition": "3rd annual (2nd held edition); cancelled",
+      "city": "Las Vegas",
+      "state": "NV",
+      "country": "US"
+    },
+    "source": {
+      "name": "Benchmark intake 2024_lovers-friends_benchmark.xlsx: Muse AI daily festival-history run: Lovers & Friends 2024",
+      "url": "",
+      "retrieved": "2026-12-14",
+      "muse_report_date": "2026-12-14"
+    },
+    "event_type": "city",
+    "attendance": {
+      "value": 65000.0,
+      "basis": "estimated",
+      "confidence": "low"
+    },
+    "show_days": 1,
+    "camping": false,
+    "talent_tier": "major-headliner",
+    "ticket_prices": {
+      "ga": 325.0,
+      "vip": 695.0,
+      "ga_plus": 595.0,
+      "blended_effective": 355.0,
+      "currency": "USD"
+    },
+    "budget": {
+      "confidence": "low",
+      "departments": {
+        "talent": 10500000.0,
+        "production": 3500000.0,
+        "site": 2200000.0,
+        "marketing": 1800000.0,
+        "staff": 1200000.0,
+        "misc": 1000000.0
+      },
+      "total_expenses": 21500000.0
+    },
+    "revenue": {
+      "confidence": "low",
+      "gross": 26000000.0,
+      "by_stream": {
+        "tickets": 23075000.0
+      }
+    },
+    "completeness": {
+      "level": "partial",
+      "note": "Generated from benchmark workbook 2024_lovers-friends_benchmark.xlsx"
+    }
+  },
+  "warnings": []
+}

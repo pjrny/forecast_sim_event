@@ -1,0 +1,954 @@
+{
+  "file": "2025_bonnaroo_benchmark.xlsx",
+  "id": "bonnaroo-2025",
+  "template_version": "benchmark.v1",
+  "sim_commit": "8de7ec5",
+  "draws": 2000,
+  "seed": 42,
+  "counts": {
+    "decisions": {
+      "sourced": 24,
+      "assumed": 5,
+      "unknown": 3,
+      "filled": 31,
+      "pct_sourced": 82.8,
+      "pct_assumed": 17.2
+    },
+    "settings": {
+      "sourced": 5,
+      "assumed": 6,
+      "unknown": 0,
+      "filled": 10,
+      "pct_sourced": 45.5,
+      "pct_assumed": 54.5
+    },
+    "actuals": {
+      "sourced": 2,
+      "assumed": 15,
+      "unknown": 0,
+      "filled": 17,
+      "pct_sourced": 11.8,
+      "pct_assumed": 88.2
+    }
+  },
+  "decisions": {
+    "festival_name": {
+      "value": "Bonnaroo Music & Arts Festival",
+      "status": "sourced",
+      "note": "Muse report 2026-12-15_bonnaroo_2025",
+      "label": "Festival name"
+    },
+    "slug": {
+      "value": "bonnaroo",
+      "status": "sourced",
+      "note": "matches data/snapshots/bonnaroo-2025.json",
+      "label": "File slug"
+    },
+    "year": {
+      "value": 2025,
+      "status": "sourced",
+      "note": "scheduled June 12-15, 2025",
+      "label": "Edition year"
+    },
+    "edition_note": {
+      "value": "scheduled 4 days, held 1 day (Thu); remainder cancelled (weather)",
+      "status": "sourced",
+      "note": "Muse report",
+      "label": "Edition note"
+    },
+    "festival_type": {
+      "value": "multiday_camping",
+      "status": "sourced",
+      "note": "4-day camping festival",
+      "label": "Festival type (simulator preset)"
+    },
+    "city": {
+      "value": "Manchester",
+      "status": "sourced",
+      "note": "Muse report",
+      "label": "City"
+    },
+    "state_region": {
+      "value": "TN",
+      "status": "sourced",
+      "note": "Muse report",
+      "label": "State / region"
+    },
+    "country": {
+      "value": "US",
+      "status": "sourced",
+      "note": "Muse report",
+      "label": "Country"
+    },
+    "venue_type": {
+      "value": "greenfield_farm",
+      "status": "sourced",
+      "note": "Great Stage Park (The Farm)",
+      "label": "Venue type"
+    },
+    "site_size_acres": {
+      "value": 700.0,
+      "status": "sourced",
+      "note": "Muse report",
+      "label": "Site size (acres)"
+    },
+    "show_days": {
+      "value": 4,
+      "status": "sourced",
+      "note": "scheduled show days",
+      "label": "Show days"
+    },
+    "attendance": {
+      "value": 73000.0,
+      "status": "assumed",
+      "note": "Triangular 65k/73k/80k (ESTIMATED; Pollstar 70-80k/day expected)",
+      "label": "Attendance (per day peak / unique)"
+    },
+    "capacity": {
+      "value": 80000.0,
+      "status": "sourced",
+      "note": "capacity 80,000 (Muse report)",
+      "label": "Capacity"
+    },
+    "sold_out": {
+      "value": "unknown",
+      "status": "unknown",
+      "note": "campgrounds sold out; passes not stated",
+      "label": "Sold out?"
+    },
+    "ticket_ga_price": {
+      "value": 420.0,
+      "status": "sourced",
+      "note": "HARD: GA 4-day $420 + fees",
+      "label": "GA ticket price (multi-day pass, face, USD)"
+    },
+    "ticket_ga_early_price": {
+      "value": null,
+      "status": null,
+      "note": null,
+      "label": "GA early / presale price"
+    },
+    "ticket_ga_plus_price": {
+      "value": 695.0,
+      "status": "sourced",
+      "note": "HARD",
+      "label": "GA+ price"
+    },
+    "ticket_vip_price": {
+      "value": 999.0,
+      "status": "sourced",
+      "note": "HARD",
+      "label": "VIP price (per person)"
+    },
+    "ticket_platinum_price": {
+      "value": 3995.0,
+      "status": "sourced",
+      "note": "HARD",
+      "label": "Platinum / top tier price"
+    },
+    "ticket_day_pass_price": {
+      "value": 200.0,
+      "status": "assumed",
+      "note": "single-day ~$200 (ESTIMATED)",
+      "label": "Single-day pass price"
+    },
+    "ticket_blended_effective": {
+      "value": 506.0,
+      "status": "assumed",
+      "note": "85% GA / 10% GA+ / 4% VIP / 1% Platinum (ESTIMATED)",
+      "label": "Blended effective ticket (all tiers)"
+    },
+    "camping": {
+      "value": "yes",
+      "status": "sourced",
+      "note": "camping included",
+      "label": "Camping offered?"
+    },
+    "camping_fee": {
+      "value": 0.0,
+      "status": "sourced",
+      "note": "camp fee $0 (included)",
+      "label": "Camping fee per camper (0 = included)"
+    },
+    "camping_share": {
+      "value": 0.9,
+      "status": "assumed",
+      "note": "camping share 90% (ESTIMATED)",
+      "label": "Share of attendees camping"
+    },
+    "lineup_status_at_onsale": {
+      "value": null,
+      "status": "unknown",
+      "note": "not stated",
+      "label": "Lineup known at on-sale (%)"
+    },
+    "headliner_tier": {
+      "value": "major-headliner",
+      "status": "sourced",
+      "note": "headliners HARD (names in snapshot JSON)",
+      "label": "Headliner tier"
+    },
+    "headliner_count": {
+      "value": 4,
+      "status": "sourced",
+      "note": "HARD",
+      "label": "Number of headliners"
+    },
+    "act_count": {
+      "value": null,
+      "status": null,
+      "note": null,
+      "label": "Total acts"
+    },
+    "talent_budget": {
+      "value": 13500000.0,
+      "status": "assumed",
+      "note": "Muse if-held talent estimate (ESTIMATED) \u2014 not fed into Part 2",
+      "label": "Talent budget (decided / reported)"
+    },
+    "rfid": {
+      "value": "unknown",
+      "status": "unknown",
+      "note": "RFID not stated",
+      "label": "RFID / cashless wristbands"
+    },
+    "sponsors": {
+      "value": null,
+      "status": null,
+      "note": null,
+      "label": "Sponsorship approach"
+    },
+    "fnb_model": {
+      "value": null,
+      "status": null,
+      "note": null,
+      "label": "Food & beverage model"
+    },
+    "merch_model": {
+      "value": null,
+      "status": null,
+      "note": null,
+      "label": "Merch model"
+    },
+    "parking_transport": {
+      "value": null,
+      "status": null,
+      "note": null,
+      "label": "Parking / transport"
+    },
+    "site_ops": {
+      "value": null,
+      "status": null,
+      "note": null,
+      "label": "Site & ops choices"
+    },
+    "safety_weather_plan": {
+      "value": "Lightning evacuation Fri; remaining days cancelled on precipitation forecast; 100% refunds",
+      "status": "sourced",
+      "note": "Muse report; lesson: model antecedent rainfall",
+      "label": "Safety / weather plan"
+    },
+    "outcome_status": {
+      "value": "partially_held",
+      "status": "sourced",
+      "note": "held Thu only; rest cancelled (weather)",
+      "label": "What happened"
+    },
+    "source_report": {
+      "value": "Muse AI daily festival-history run: Bonnaroo 2025",
+      "status": "sourced",
+      "note": "Drive folder 2026-12-15_bonnaroo_2025",
+      "label": "Research source"
+    },
+    "muse_report_date": {
+      "value": "2026-12-15",
+      "status": "sourced",
+      "note": null,
+      "label": "Research date"
+    }
+  },
+  "settings": {
+    "preset_type": {
+      "value": "multiday_camping",
+      "status": "sourced",
+      "note": "Part 1 festival_type",
+      "label": "Simulator event type preset"
+    },
+    "lineup_status": {
+      "value": "0",
+      "status": "assumed",
+      "note": "Methodology: talent is PREDICTED by the simulator (not fed in) so the talent delta is a real test",
+      "label": "Lineup status"
+    },
+    "N": {
+      "value": 73000.0,
+      "status": "assumed",
+      "note": "Part 1 attendance (ESTIMATED)",
+      "label": "Attendance N (K1)"
+    },
+    "show_days": {
+      "value": 4,
+      "status": "sourced",
+      "note": "Part 1 show_days (scheduled)",
+      "label": "Show days"
+    },
+    "camping": {
+      "value": "on",
+      "status": "sourced",
+      "note": "Part 1 camping = yes",
+      "label": "Camping"
+    },
+    "ticket_price": {
+      "value": 420.0,
+      "status": "sourced",
+      "note": "Part 1 GA price \u2192 K7",
+      "label": "GA ticket price (K7)"
+    },
+    "camp_fee": {
+      "value": 0.0,
+      "status": "sourced",
+      "note": "included \u2192 K6 = 0",
+      "label": "Camping fee (K6)"
+    },
+    "p_camp": {
+      "value": null,
+      "status": "assumed",
+      "note": "blank = K8 default 0.9 (Muse estimate also 0.9)",
+      "label": "Share camping (K8)"
+    },
+    "known_talent_fees": {
+      "value": null,
+      "status": null,
+      "note": null,
+      "label": "Known talent fees total"
+    },
+    "rfid": {
+      "value": "off",
+      "status": "assumed",
+      "note": "RFID not stated \u2192 off",
+      "label": "RFID add-on"
+    },
+    "safety_weather": {
+      "value": "off",
+      "status": "assumed",
+      "note": "add-on off",
+      "label": "Safety & weather add-on"
+    },
+    "sponsors_booths": {
+      "value": "off",
+      "status": "assumed",
+      "note": "add-on off",
+      "label": "Sponsors & booths add-on"
+    },
+    "service_fee_rate": {
+      "value": null,
+      "status": null,
+      "note": null,
+      "label": "Service fee rate"
+    }
+  },
+  "actuals": {
+    "total_revenue": {
+      "value": 42048000.0,
+      "status": "assumed",
+      "note": "IF-HELD base case: 73k x $506 + $70/head ancillary (ESTIMATED; event mostly cancelled)",
+      "label": "Total revenue"
+    },
+    "ticket_revenue": {
+      "value": 36938000.0,
+      "status": "assumed",
+      "note": "IF-HELD base case (ESTIMATED)",
+      "label": "Ticket (+ camping) revenue"
+    },
+    "ancillary_revenue": {
+      "value": 5110000.0,
+      "status": "assumed",
+      "note": "IF-HELD $70/head (ESTIMATED)",
+      "label": "All non-ticket revenue"
+    },
+    "sponsorship_revenue": {
+      "value": null,
+      "status": null,
+      "note": null,
+      "label": "Sponsorship"
+    },
+    "fnb_revenue": {
+      "value": null,
+      "status": null,
+      "note": null,
+      "label": "Food & beverage (organizer net)"
+    },
+    "merch_revenue": {
+      "value": null,
+      "status": null,
+      "note": null,
+      "label": "Merch (net)"
+    },
+    "vendor_fee_revenue": {
+      "value": null,
+      "status": null,
+      "note": null,
+      "label": "Vendor fees"
+    },
+    "parking_revenue": {
+      "value": null,
+      "status": null,
+      "note": null,
+      "label": "Parking"
+    },
+    "total_expenses": {
+      "value": 35260000.0,
+      "status": "assumed",
+      "note": "IF-HELD planning budget (ESTIMATED)",
+      "label": "Total expenses"
+    },
+    "talent_cost": {
+      "value": 13500000.0,
+      "status": "assumed",
+      "note": "IF-HELD (ESTIMATED)",
+      "label": "Talent cost"
+    },
+    "production_cost": {
+      "value": 5800000.0,
+      "status": "assumed",
+      "note": "IF-HELD (ESTIMATED)",
+      "label": "Production (ex-talent)"
+    },
+    "site_cost": {
+      "value": 4000000.0,
+      "status": "assumed",
+      "note": "IF-HELD (ESTIMATED)",
+      "label": "Site / ops"
+    },
+    "marketing_cost": {
+      "value": 2100000.0,
+      "status": "assumed",
+      "note": "IF-HELD (ESTIMATED)",
+      "label": "Marketing"
+    },
+    "staff_cost": {
+      "value": 3000000.0,
+      "status": "assumed",
+      "note": "IF-HELD (ESTIMATED)",
+      "label": "Staff / security"
+    },
+    "ticketing_cost": {
+      "value": 1500000.0,
+      "status": "assumed",
+      "note": "IF-HELD (ESTIMATED)",
+      "label": "Ticketing"
+    },
+    "pre_production_cost": {
+      "value": 1200000.0,
+      "status": "assumed",
+      "note": "IF-HELD (ESTIMATED)",
+      "label": "Pre-production"
+    },
+    "misc_cost": {
+      "value": 1100000.0,
+      "status": "assumed",
+      "note": "IF-HELD (ESTIMATED)",
+      "label": "Misc"
+    },
+    "annual_ops_cost": {
+      "value": null,
+      "status": null,
+      "note": null,
+      "label": "Annual ops"
+    },
+    "net_profit_loss": {
+      "value": 6788000.0,
+      "status": "assumed",
+      "note": "IF-HELD base case net stated by Muse (= revenue \u2212 expenses). Actual cancelled net est. \u2212$25.5M is NOT used",
+      "label": "Net profit / loss"
+    },
+    "break_even_attendance": {
+      "value": 61292.0,
+      "status": "assumed",
+      "note": "Muse if-held MC mean break-even attendance",
+      "label": "Break-even attendance"
+    },
+    "break_even_ticket_price": {
+      "value": 414.25,
+      "status": "assumed",
+      "note": "Muse if-held base case break-even ticket (MC mean $417.05)",
+      "label": "Break-even ticket price"
+    },
+    "break_even_per_head": {
+      "value": null,
+      "status": null,
+      "note": null,
+      "label": "Break-even cost per head"
+    },
+    "muse_grade": {
+      "value": "D",
+      "status": "sourced",
+      "note": "Muse grade D exploratory (HARD share 22%)",
+      "label": "Research grade"
+    },
+    "muse_confidence": {
+      "value": "low",
+      "status": "sourced",
+      "note": null,
+      "label": "Research confidence"
+    }
+  },
+  "config": {
+    "preset_type": "multiday_camping",
+    "lineup_status": "zero",
+    "N": 73000,
+    "size_band": "50k+",
+    "show_days": 4,
+    "camping": true,
+    "rfid": false,
+    "ticket": 420,
+    "camp_fee": 0,
+    "p_camp": 0.9,
+    "known_talent_fees": 0,
+    "safety_weather": false,
+    "sponsors_booths": false,
+    "warnings": []
+  },
+  "det": {
+    "G3": 2811083.475,
+    "total_opex": 2811083.475,
+    "K22": 31784200,
+    "K47": 30359848.269421905,
+    "K2": 68.31732876712329,
+    "ancTotal": 1331731.7444219063,
+    "talent": 450000,
+    "departments": {
+      "site": 792475,
+      "production": 222500,
+      "talent": 450000,
+      "production_incl_talent": 672500,
+      "marketing": 81900,
+      "pre_production": 46150,
+      "misc": 69350,
+      "misc_guest": 115500,
+      "ticketing": 955776,
+      "staff": 111000,
+      "annual_ops": 81932.47499999999
+    }
+  },
+  "mc": {
+    "draws": 2000,
+    "P10": 27202270.456791498,
+    "P50": 29876171.466080047,
+    "P90": 32712490.750520047,
+    "pProfit": 1
+  },
+  "bands": {
+    "revenue": {
+      "p10": 29808868.169627246,
+      "p50": 32631545.482771292,
+      "p90": 35588618.51119565
+    },
+    "expenses": {
+      "p10": 2622694.9409824163,
+      "p50": 2804667.474989346,
+      "p90": 2993736.1364728864
+    },
+    "net": {
+      "p10": 27202270.4567915,
+      "p50": 29876171.466080047,
+      "p90": 32712490.750520047
+    },
+    "ticket_revenue": {
+      "p10": 28521361.214140184,
+      "p50": 31312657.11646597,
+      "p90": 34245487.319492415
+    },
+    "break_even_per_head": {
+      "p10": 37.027653266059474,
+      "p50": 38.99417355543763,
+      "p90": 41.389390724776405
+    },
+    "talent": {
+      "p10": 339439.45074249763,
+      "p50": 450000,
+      "p90": 596571.7878609775
+    }
+  },
+  "rows": [
+    {
+      "metric_key": "total_revenue",
+      "label": "Total revenue (tickets + ancillaries + sponsors/booths)",
+      "actual": 42048000,
+      "sim_det": 33115931.744421907,
+      "sim_p10": 29808868.169627246,
+      "sim_p50": 32631545.482771292,
+      "sim_p90": 35588618.51119565,
+      "delta": -8932068.255578093,
+      "delta_pct": -21.242551977687626,
+      "abs_pct": 21.242551977687626,
+      "in_band": false,
+      "band": "MC revenue P10\u2013P90",
+      "excluded_from_mape": null
+    },
+    {
+      "metric_key": "ticket_revenue",
+      "label": "Ticket + camping revenue (K22)",
+      "actual": 36938000,
+      "sim_det": 31784200,
+      "sim_p10": 28521361.214140184,
+      "sim_p50": 31312657.11646597,
+      "sim_p90": 34245487.319492415,
+      "delta": -5153800,
+      "delta_pct": -13.952569169960475,
+      "abs_pct": 13.952569169960475,
+      "in_band": false,
+      "band": "MC ticket_revenue P10\u2013P90",
+      "excluded_from_mape": null
+    },
+    {
+      "metric_key": "ancillary_revenue",
+      "label": "All non-ticket revenue (ancillaries + sponsors/booths)",
+      "actual": 5110000,
+      "sim_det": 1331731.7444219063,
+      "sim_p10": null,
+      "sim_p50": null,
+      "sim_p90": null,
+      "delta": -3778268.2555780937,
+      "delta_pct": -73.93871341640104,
+      "abs_pct": 73.93871341640104,
+      "in_band": null,
+      "band": "none",
+      "excluded_from_mape": null
+    },
+    {
+      "metric_key": "total_expenses",
+      "label": "Total expenses (G3 + add-ons)",
+      "actual": 35260000,
+      "sim_det": 2811083.475,
+      "sim_p10": 2622694.9409824163,
+      "sim_p50": 2804667.474989346,
+      "sim_p90": 2993736.1364728864,
+      "delta": -32448916.525,
+      "delta_pct": -92.02755679239931,
+      "abs_pct": 92.02755679239931,
+      "in_band": false,
+      "band": "MC expenses P10\u2013P90",
+      "excluded_from_mape": null
+    },
+    {
+      "metric_key": "talent_cost",
+      "label": "Talent",
+      "actual": 13500000,
+      "sim_det": 450000,
+      "sim_p10": 339439.45074249763,
+      "sim_p50": 450000,
+      "sim_p90": 596571.7878609775,
+      "delta": -13050000,
+      "delta_pct": -96.66666666666667,
+      "abs_pct": 96.66666666666667,
+      "in_band": false,
+      "band": "talent lognormal P10\u2013P90",
+      "excluded_from_mape": null
+    },
+    {
+      "metric_key": "production_cost",
+      "label": "Production (ex-talent)",
+      "actual": 5800000,
+      "sim_det": 222500,
+      "sim_p10": null,
+      "sim_p50": null,
+      "sim_p90": null,
+      "delta": -5577500,
+      "delta_pct": -96.16379310344828,
+      "abs_pct": 96.16379310344828,
+      "in_band": null,
+      "band": "none",
+      "excluded_from_mape": null
+    },
+    {
+      "metric_key": "site_cost",
+      "label": "Site / ops",
+      "actual": 4000000,
+      "sim_det": 792475,
+      "sim_p10": null,
+      "sim_p50": null,
+      "sim_p90": null,
+      "delta": -3207525,
+      "delta_pct": -80.188125,
+      "abs_pct": 80.188125,
+      "in_band": null,
+      "band": "none",
+      "excluded_from_mape": null
+    },
+    {
+      "metric_key": "marketing_cost",
+      "label": "Marketing",
+      "actual": 2100000,
+      "sim_det": 81900,
+      "sim_p10": null,
+      "sim_p50": null,
+      "sim_p90": null,
+      "delta": -2018100,
+      "delta_pct": -96.1,
+      "abs_pct": 96.1,
+      "in_band": null,
+      "band": "none",
+      "excluded_from_mape": null
+    },
+    {
+      "metric_key": "staff_cost",
+      "label": "Staff / security",
+      "actual": 3000000,
+      "sim_det": 111000,
+      "sim_p10": null,
+      "sim_p50": null,
+      "sim_p90": null,
+      "delta": -2889000,
+      "delta_pct": -96.3,
+      "abs_pct": 96.3,
+      "in_band": null,
+      "band": "none",
+      "excluded_from_mape": null
+    },
+    {
+      "metric_key": "ticketing_cost",
+      "label": "Ticketing",
+      "actual": 1500000,
+      "sim_det": 955776,
+      "sim_p10": null,
+      "sim_p50": null,
+      "sim_p90": null,
+      "delta": -544224,
+      "delta_pct": -36.281600000000005,
+      "abs_pct": 36.281600000000005,
+      "in_band": null,
+      "band": "none",
+      "excluded_from_mape": null
+    },
+    {
+      "metric_key": "pre_production_cost",
+      "label": "Pre-production",
+      "actual": 1200000,
+      "sim_det": 46150,
+      "sim_p10": null,
+      "sim_p50": null,
+      "sim_p90": null,
+      "delta": -1153850,
+      "delta_pct": -96.15416666666667,
+      "abs_pct": 96.15416666666667,
+      "in_band": null,
+      "band": "none",
+      "excluded_from_mape": null
+    },
+    {
+      "metric_key": "misc_cost",
+      "label": "Misc",
+      "actual": 1100000,
+      "sim_det": 69350,
+      "sim_p10": null,
+      "sim_p50": null,
+      "sim_p90": null,
+      "delta": -1030650,
+      "delta_pct": -93.69545454545455,
+      "abs_pct": 93.69545454545455,
+      "in_band": null,
+      "band": "none",
+      "excluded_from_mape": null
+    },
+    {
+      "metric_key": "net_profit_loss",
+      "label": "Net profit / loss (K47)",
+      "actual": 6788000,
+      "sim_det": 30359848.269421905,
+      "sim_p10": 27202270.4567915,
+      "sim_p50": 29876171.466080047,
+      "sim_p90": 32712490.750520047,
+      "delta": 23571848.269421905,
+      "delta_pct": 347.25763508282125,
+      "abs_pct": 347.25763508282125,
+      "in_band": false,
+      "band": "MC net P10\u2013P90",
+      "excluded_from_mape": null
+    },
+    {
+      "metric_key": "break_even_attendance",
+      "label": "break_even_attendance",
+      "actual": 61292,
+      "unscored": "no simulator counterpart"
+    },
+    {
+      "metric_key": "break_even_ticket_price",
+      "label": "Break-even ticket price (K2, Master Budget per-ticket rollup)",
+      "actual": 414.25,
+      "sim_det": 68.31732876712329,
+      "sim_p10": null,
+      "sim_p50": null,
+      "sim_p90": null,
+      "delta": -345.9326712328767,
+      "delta_pct": -83.50818858971073,
+      "abs_pct": 83.50818858971073,
+      "in_band": null,
+      "band": "none",
+      "excluded_from_mape": null
+    }
+  ],
+  "summary": {
+    "n_scored": 14,
+    "mape": 94.53407292937263,
+    "n_banded": 5,
+    "coverage": 0
+  },
+  "parity_with_snapshot_eval": {
+    "snapshot_file": "data/snapshots/bonnaroo-2025.json",
+    "fields": 11,
+    "max_abs_diff": 0,
+    "compared": [
+      {
+        "field": "talent_cost",
+        "snapshot_eval_det": 450000,
+        "benchmark_det": 450000,
+        "diff": 0,
+        "p10_diff": 0,
+        "p90_diff": 0
+      },
+      {
+        "field": "production_cost",
+        "snapshot_eval_det": 222500,
+        "benchmark_det": 222500,
+        "diff": 0,
+        "p10_diff": null,
+        "p90_diff": null
+      },
+      {
+        "field": "site_cost",
+        "snapshot_eval_det": 792475,
+        "benchmark_det": 792475,
+        "diff": 0,
+        "p10_diff": null,
+        "p90_diff": null
+      },
+      {
+        "field": "marketing_cost",
+        "snapshot_eval_det": 81900,
+        "benchmark_det": 81900,
+        "diff": 0,
+        "p10_diff": null,
+        "p90_diff": null
+      },
+      {
+        "field": "staff_cost",
+        "snapshot_eval_det": 111000,
+        "benchmark_det": 111000,
+        "diff": 0,
+        "p10_diff": null,
+        "p90_diff": null
+      },
+      {
+        "field": "ticketing_cost",
+        "snapshot_eval_det": 955776,
+        "benchmark_det": 955776,
+        "diff": 0,
+        "p10_diff": null,
+        "p90_diff": null
+      },
+      {
+        "field": "pre_production_cost",
+        "snapshot_eval_det": 46150,
+        "benchmark_det": 46150,
+        "diff": 0,
+        "p10_diff": null,
+        "p90_diff": null
+      },
+      {
+        "field": "misc_cost",
+        "snapshot_eval_det": 69350,
+        "benchmark_det": 69350,
+        "diff": 0,
+        "p10_diff": null,
+        "p90_diff": null
+      },
+      {
+        "field": "total_expenses",
+        "snapshot_eval_det": 2811083.475,
+        "benchmark_det": 2811083.475,
+        "diff": 0,
+        "p10_diff": 0,
+        "p90_diff": 0
+      },
+      {
+        "field": "total_revenue",
+        "snapshot_eval_det": 33115931.744421907,
+        "benchmark_det": 33115931.744421907,
+        "diff": 0,
+        "p10_diff": 0,
+        "p90_diff": 0
+      },
+      {
+        "field": "ticket_revenue",
+        "snapshot_eval_det": 31784200,
+        "benchmark_det": 31784200,
+        "diff": 0,
+        "p10_diff": 0,
+        "p90_diff": 0
+      }
+    ]
+  },
+  "snapshot": {
+    "schema": "snapshot.v1",
+    "id": "bonnaroo-2025",
+    "event": {
+      "name": "Bonnaroo Music & Arts Festival",
+      "year": 2025,
+      "edition": "scheduled 4 days, held 1 day (Thu); remainder cancelled (weather)",
+      "city": "Manchester",
+      "state": "TN",
+      "country": "US"
+    },
+    "source": {
+      "name": "Benchmark intake 2025_bonnaroo_benchmark.xlsx: Muse AI daily festival-history run: Bonnaroo 2025",
+      "url": "",
+      "retrieved": "2026-12-15",
+      "muse_report_date": "2026-12-15"
+    },
+    "event_type": "multi-day",
+    "attendance": {
+      "value": 73000.0,
+      "basis": "estimated",
+      "confidence": "low"
+    },
+    "show_days": 4,
+    "camping": true,
+    "talent_tier": "major-headliner",
+    "ticket_prices": {
+      "ga": 420.0,
+      "vip": 999.0,
+      "day_pass": 200.0,
+      "ga_plus": 695.0,
+      "blended_effective": 506.0,
+      "camping": 0.0,
+      "currency": "USD"
+    },
+    "budget": {
+      "confidence": "low",
+      "departments": {
+        "talent": 13500000.0,
+        "production": 5800000.0,
+        "site": 4000000.0,
+        "marketing": 2100000.0,
+        "staff": 3000000.0,
+        "ticketing": 1500000.0,
+        "pre_production": 1200000.0,
+        "misc": 1100000.0
+      },
+      "total_expenses": 35260000.0
+    },
+    "revenue": {
+      "confidence": "low",
+      "gross": 42048000.0,
+      "by_stream": {
+        "tickets": 36938000.0
+      }
+    },
+    "completeness": {
+      "level": "partial",
+      "note": "Generated from benchmark workbook 2025_bonnaroo_benchmark.xlsx"
+    }
+  },
+  "warnings": []
+}
