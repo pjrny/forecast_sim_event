@@ -1,0 +1,96 @@
+{
+  "schema": "snapshot.v1",
+  "id": "power-trip-2023",
+  "event": {
+    "name": "Power Trip",
+    "year": 2023,
+    "edition": "inaugural/one-off edition, Oct 6-8, 2023, Empire Polo Club, Indio, CA; single-stage rock and metal camping festival produced by Goldenvoice",
+    "city": "Indio",
+    "state": "CA",
+    "country": "US"
+  },
+  "source": {
+    "name": "Muse AI daily festival-history run: Power Trip 2023 (inputs.json, budget.json, monte_carlo.json, cost_lens.json, cost_lens.md, report.md, method_run.json, method_run.md, log.md)",
+    "url": "",
+    "muse_report_date": "2026-12-31",
+    "muse_report_folder": "2026-12-31_power-trip_2023",
+    "retrieved": "2026-12-31"
+  },
+  "event_type": "camping",
+  "attendance": {
+    "value": 78000,
+    "basis": "estimated",
+    "confidence": "low"
+  },
+  "show_days": 3,
+  "camping": true,
+  "talent_tier": "major-headliner",
+  "headliners": [
+    {
+      "name": "Iron Maiden",
+      "tier": "major-headliner"
+    },
+    {
+      "name": "Guns N' Roses",
+      "tier": "major-headliner"
+    },
+    {
+      "name": "Judas Priest",
+      "tier": "major-headliner"
+    },
+    {
+      "name": "AC/DC",
+      "tier": "major-headliner"
+    },
+    {
+      "name": "Tool",
+      "tier": "major-headliner"
+    },
+    {
+      "name": "Metallica",
+      "tier": "major-headliner"
+    }
+  ],
+  "ticket_prices": {
+    "ga": 599,
+    "ga_plus": 699,
+    "reserved_floor": 799,
+    "reserved_floor_up_to": 1599,
+    "pit": 1599,
+    "vip": 1749,
+    "vip_up_to": 2999,
+    "camping_low": 199,
+    "camping_high": 299,
+    "camping_rv": 1199,
+    "blended_effective": 790,
+    "currency": "USD"
+  },
+  "budget": {
+    "confidence": "low",
+    "departments": {
+      "talent": 32000000,
+      "production": 9000000,
+      "site": 6000000,
+      "marketing": 2000000,
+      "staff": 4000000,
+      "ticketing": 2800000,
+      "pre_production": 1800000,
+      "misc": 2200000
+    },
+    "total_expenses": 63000000,
+    "notes": "Base budget at 78,000 unique, ALL ESTIMATED (Muse mode values). Talent Triangular($24,000,000 / $32,000,000 / $42,000,000), anchored to a Desert Trip comparable (six-act talent over $35M reported), not a Power Trip fee fact. Talent split out from Production (inside Production in real P&L); not double counted. Safety/medical/security $3,200,000 included in total_expenses ($63,000,000) but not mapped to a snapshot department (no safety department in schema); preproduction mapped to pre_production. Report: Grade D exploratory, do NOT tune defaults."
+  },
+  "revenue": {
+    "confidence": "low",
+    "gross": 73320000,
+    "by_stream": {
+      "tickets": 61620000,
+      "ancillary": 11700000
+    }
+  },
+  "completeness": {
+    "level": "partial",
+    "note": "Muse completeness: Identity 98%, P&L weighted HARD 22.5%, Grade D exploratory only. Reported attendance up to/about 80,000 per day, ESTIMATED. Unique attendance is estimated. Revenue and budget are the Muse base case (78,000 unique EST x $790 blended EST + $150/unique ancillary EST; base net $10,320,000). No actual P&L is published, so no outcome block is scored."
+  },
+  "notes": "Inaugural/one-off edition Oct 6-8, 2023, Empire Polo Club, Indio, CA; produced by Goldenvoice. Single stage, two headliners nightly; camping yes (mapped to event_type 'camping', show_days=3, camping=true). Friday Iron Maiden and Guns N' Roses; Saturday Judas Priest and AC/DC; Sunday Tool and Metallica. A lineup change occurred in July 2023; Judas Priest replaced a withdrawn act. Announced Mar 30, public on sale Apr 6, 2023. Attendance Triangular(68,000 / 78,000 / 85,000) ESTIMATED; reported up to/about 80,000 per day. Ticket tiers HARD: GA $599, GA + shuttle $699, reserved floor $799-$1,599, pit $1,599, VIP $1,749-$2,999 (vip records the starting price), camping $199/$299, RV $1,199. No single camping price is fed to the simulator because camping has several tiers. Talent tier major-headliner inferred from the lineup; no talent fees reported. Blended ticket Tri($680 / $790 / $930) ESTIMATED; ancillary per unique Tri($100 / $150 / $210) ESTIMATED (kept as unscored stream 'ancillary'). Base: revenue $73,320,000, cost $63,000,000, net $10,320,000, break-even ticket $657.69, break-even unique 67,021. Muse Monte Carlo (20,000 draws, seed 20231006, independent Triangular flagged): net mean $8,306,789, P10 -$611,661, P50 $8,276,810, P90 $17,166,800, P(profit) 88.3%; break-even ticket P10 $604.60 / P50 $691.40 / P90 $788.18; break-even unique P10 61,026 / P50 68,220 / P90 76,422. Sensitivity: blended ticket +0.573, talent -0.549, attendance +0.489, ancillary +0.257, production -0.174. Modeled ranges, not audited profit. Indio local impact excluded. Primary lens: production costs; mode production $9.0M plus site $6.0M = $64.10 per attendee-day, mostly fixed. Safety: 102-103F day 1 gate wait in heat; no published arrests/medical count found. Marketing CPA $25.64 per unique; no sellout claim found. Method run W407 depth-2: blended_ticket <= 810, both children talent <= 33,500,000, R2 fidelity 0.4215 (depth-1 0.2231); bootstrap root blended ticket 36/50, talent 14/50, exact structure 24%. RFID not stated. Patronjourney.com/event checked 2026-12-31: site search returned no results, not listed. Report: Grade D exploratory, do NOT tune simulator defaults."
+}
